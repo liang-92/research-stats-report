@@ -1,0 +1,71 @@
+{
+  "contract_version": "1.0",
+  "task": "research-stats",
+  "case_id": "case-minimal",
+  "db": "assay.db",
+  "table": "assay",
+  "provenance": "synthetic demo for README",
+  "analysis_plan": [
+    {
+      "id": "A1",
+      "type": "group_compare",
+      "outcome": "response",
+      "group": "group_label"
+    },
+    {
+      "id": "A2",
+      "type": "correlation",
+      "x": "baseline",
+      "y": "response"
+    }
+  ],
+  "derive": [],
+  "group_order": {
+    "group_label": [
+      "control",
+      "low",
+      "mid",
+      "high"
+    ]
+  },
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "case_id",
+      "status",
+      "outputs",
+      "n_rows",
+      "variables",
+      "key_findings",
+      "assumptions"
+    ],
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "partial",
+          "failed"
+        ]
+      },
+      "outputs": {
+        "type": "object"
+      },
+      "n_rows": {
+        "type": "integer"
+      },
+      "variables": {
+        "type": "array"
+      },
+      "key_findings": {
+        "type": "array"
+      },
+      "assumptions": {
+        "type": "array"
+      }
+    }
+  }
+}

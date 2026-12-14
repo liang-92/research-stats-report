@@ -1,0 +1,243 @@
+{
+  "report": "verify_claims",
+  "alpha": 0.05,
+  "checked": 9,
+  "failed": 0,
+  "status": "pass",
+  "claims": [
+    {
+      "id": "A1",
+      "type": "group_compare",
+      "parsed": {
+        "raw": "4 组（<=7d, 8-28d, 29-90d, >90d）的 strength 经 kruskal_wallis 检验，统计量=354.683729849，df=3，p<1e-16，组间差异有统计学意义；epsilon_squared=0.342771667（large）。校正后仍显著的组对：<=7d vs 8-28d；<=7d vs 29-90d；<=7d vs >90d；8-28d vs 29-90d；8-28d vs >90d。",
+        "method": "kruskal_wallis",
+        "statistic": 354.683729849,
+        "df": [
+          3.0
+        ],
+        "p_text": "p<1e-16",
+        "effect_name": "epsilon_squared",
+        "effect_value": 0.342771667,
+        "n": null,
+        "k_groups": 4,
+        "has_sig_word": true,
+        "p_value": 1e-16,
+        "p_relation": "<"
+      },
+      "problems": [],
+      "passed": true,
+      "case": "case-concrete"
+    },
+    {
+      "id": "A2",
+      "type": "correlation",
+      "parsed": {
+        "raw": "cement 与 strength 的 spearman_rho=0.477601157（medium，n=1030），95% CI [0.429034342, 0.523414578]，相关有统计学意义。Pearson r=0.497832722（p<1e-16），Spearman rho=0.477601157（p<1e-16）。",
+        "method": null,
+        "statistic": null,
+        "df": null,
+        "p_text": "p<1e-16",
+        "effect_name": "spearman_rho",
+        "effect_value": 0.477601157,
+        "n": 1030,
+        "k_groups": null,
+        "has_sig_word": false,
+        "p_value": 1e-16,
+        "p_relation": "<"
+      },
+      "problems": [],
+      "passed": true,
+      "case": "case-concrete"
+    },
+    {
+      "id": "A3",
+      "type": "correlation",
+      "parsed": {
+        "raw": "water 与 strength 的 spearman_rho=-0.308370669（medium，n=1030），95% CI [-0.362623407, -0.252034855]，相关有统计学意义。Pearson r=-0.289613476（p<1e-16），Spearman rho=-0.308370669（p<1e-16）。",
+        "method": null,
+        "statistic": null,
+        "df": null,
+        "p_text": "p<1e-16",
+        "effect_name": "spearman_rho",
+        "effect_value": -0.308370669,
+        "n": 1030,
+        "k_groups": null,
+        "has_sig_word": false,
+        "p_value": 1e-16,
+        "p_relation": "<"
+      },
+      "problems": [],
+      "passed": true,
+      "case": "case-concrete"
+    },
+    {
+      "id": "A1",
+      "type": "group_compare",
+      "parsed": {
+        "raw": "3 组（Iris-setosa, Iris-versicolor, Iris-virginica）的 petal_length 经 welch_anova 检验，统计量=1828.091945086，df=[2, 78.072955484]，p<1e-16，组间差异有统计学意义；eta_squared=0.941371719（large）。校正后仍显著的组对：Iris-setosa vs Iris-versicolor；Iris-setosa vs Iris-virginica；Iris-versicolor vs Iris-virginica。",
+        "method": "welch_anova",
+        "statistic": 1828.091945086,
+        "df": [
+          2.0,
+          78.072955484
+        ],
+        "p_text": "p<1e-16",
+        "effect_name": "eta_squared",
+        "effect_value": 0.941371719,
+        "n": null,
+        "k_groups": 3,
+        "has_sig_word": true,
+        "p_value": 1e-16,
+        "p_relation": "<"
+      },
+      "problems": [],
+      "passed": true,
+      "case": "case-iris"
+    },
+    {
+      "id": "A2",
+      "type": "group_compare",
+      "parsed": {
+        "raw": "3 组（Iris-setosa, Iris-versicolor, Iris-virginica）的 sepal_width 经 oneway_anova 检验，统计量=49.16004009，df=[2, 147]，p<1e-16，组间差异有统计学意义；eta_squared=0.400782847（large）。校正后仍显著的组对：Iris-setosa vs Iris-versicolor；Iris-setosa vs Iris-virginica；Iris-versicolor vs Iris-virginica。",
+        "method": "oneway_anova",
+        "statistic": 49.16004009,
+        "df": [
+          2.0,
+          147.0
+        ],
+        "p_text": "p<1e-16",
+        "effect_name": "eta_squared",
+        "effect_value": 0.400782847,
+        "n": null,
+        "k_groups": 3,
+        "has_sig_word": true,
+        "p_value": 1e-16,
+        "p_relation": "<"
+      },
+      "problems": [],
+      "passed": true,
+      "case": "case-iris"
+    },
+    {
+      "id": "A3",
+      "type": "correlation",
+      "parsed": {
+        "raw": "petal_length 与 petal_width 的 spearman_rho=0.937666824（large，n=150），95% CI [0.914887141, 0.954494615]，相关有统计学意义。Pearson r=0.962865431（p<1e-16），Spearman rho=0.937666824（p<1e-16）。",
+        "method": null,
+        "statistic": null,
+        "df": null,
+        "p_text": "p<1e-16",
+        "effect_name": "spearman_rho",
+        "effect_value": 0.937666824,
+        "n": 150,
+        "k_groups": null,
+        "has_sig_word": false,
+        "p_value": 1e-16,
+        "p_relation": "<"
+      },
+      "problems": [],
+      "passed": true,
+      "case": "case-iris"
+    },
+    {
+      "id": "A1",
+      "type": "group_compare",
+      "parsed": {
+        "raw": "3 组（1, 2, 3）的 alcohol 经 oneway_anova 检验，统计量=135.077624243，df=[2, 175]，p<1e-16，组间差异有统计学意义；eta_squared=0.606878722（large）。校正后仍显著的组对：1 vs 2；1 vs 3；2 vs 3。",
+        "method": "oneway_anova",
+        "statistic": 135.077624243,
+        "df": [
+          2.0,
+          175.0
+        ],
+        "p_text": "p<1e-16",
+        "effect_name": "eta_squared",
+        "effect_value": 0.606878722,
+        "n": null,
+        "k_groups": 3,
+        "has_sig_word": true,
+        "p_value": 1e-16,
+        "p_relation": "<"
+      },
+      "problems": [],
+      "passed": true,
+      "case": "case-wine"
+    },
+    {
+      "id": "A2",
+      "type": "group_compare",
+      "parsed": {
+        "raw": "3 组（1, 2, 3）的 color_intensity 经 kruskal_wallis 检验，统计量=115.049783031，df=2，p<1e-16，组间差异有统计学意义；epsilon_squared=0.64599876（large）。校正后仍显著的组对：1 vs 2；1 vs 3；2 vs 3。",
+        "method": "kruskal_wallis",
+        "statistic": 115.049783031,
+        "df": [
+          2.0
+        ],
+        "p_text": "p<1e-16",
+        "effect_name": "epsilon_squared",
+        "effect_value": 0.64599876,
+        "n": null,
+        "k_groups": 3,
+        "has_sig_word": true,
+        "p_value": 1e-16,
+        "p_relation": "<"
+      },
+      "problems": [],
+      "passed": true,
+      "case": "case-wine"
+    },
+    {
+      "id": "A3",
+      "type": "correlation",
+      "parsed": {
+        "raw": "alcohol 与 color_intensity 的 spearman_rho=0.635424525（large，n=178），95% CI [0.538686091, 0.715625944]，相关有统计学意义。Pearson r=0.546364195（p=3.056e-15），Spearman rho=0.635424525（p<1e-16）。",
+        "method": null,
+        "statistic": null,
+        "df": null,
+        "p_text": "p=3.056e-15",
+        "effect_name": "spearman_rho",
+        "effect_value": 0.635424525,
+        "n": 178,
+        "k_groups": null,
+        "has_sig_word": false,
+        "p_value": 3.056e-15,
+        "p_relation": "="
+      },
+      "problems": [],
+      "passed": true,
+      "case": "case-wine"
+    }
+  ],
+  "negative_cases": [
+    {
+      "name": "R1_p=0.06 却写有统计学意义",
+      "blocked": true,
+      "problems": [
+        "R1 p=0.06 不显著，但句中用了显著类措辞",
+        "R4 p 文本不符：句中说 p<1e-16，实际 p=0.06"
+      ]
+    },
+    {
+      "name": "R4_统计量被改",
+      "blocked": true,
+      "problems": [
+        "R4 统计量不符：句中说 177.341865，结果为 354.683729849"
+      ]
+    },
+    {
+      "name": "R2_删掉效应量",
+      "blocked": true,
+      "problems": [
+        "R2 效应量名不符：句中说 None，结果为 epsilon_squared"
+      ]
+    },
+    {
+      "name": "R3_删掉样本量",
+      "blocked": true,
+      "problems": [
+        "R3 缺样本量 n"
+      ]
+    }
+  ],
+  "negative_all_blocked": true
+}

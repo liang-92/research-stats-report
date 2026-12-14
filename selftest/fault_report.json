@@ -1,0 +1,250 @@
+{
+  "report": "fault_injection",
+  "faults": 9,
+  "passed": 9,
+  "failed": 0,
+  "status": "pass",
+  "cases": [
+    {
+      "fault": "empty_table",
+      "expected": [
+        {
+          "name": "状态明确",
+          "ok": true,
+          "detail": "partial"
+        },
+        {
+          "name": "给出可读说明",
+          "ok": true,
+          "detail": [
+            "效应量置信区间为百分位 bootstrap（固定种子），非解析解，区间端点可能与闭式公式有小数点级差异",
+            "全部为完整案例分析，若缺失非完全随机（MAR/MNAR），估计会有偏",
+            "观察性数据仅给关联，未调整混杂，不构成因果结论"
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "name": "静默 ok",
+          "ok": false
+        }
+      ],
+      "passed": true,
+      "exit": 0
+    },
+    {
+      "fault": "corrupted_db",
+      "expected": [
+        {
+          "name": "status=failed",
+          "ok": true,
+          "detail": "failed"
+        },
+        {
+          "name": "日志留痕",
+          "ok": true,
+          "detail": [
+            null,
+            null
+          ]
+        },
+        {
+          "name": "退出码非 0",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "失败原因可读",
+          "ok": true,
+          "detail": [
+            {
+              "id": "E1",
+              "type": "error",
+              "status": "failed",
+              "conclusion": "DatabaseError: file is not a database"
+            }
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "name": "伪造成 ok",
+          "ok": false
+        }
+      ],
+      "passed": true
+    },
+    {
+      "fault": "missing_column",
+      "expected": [
+        {
+          "name": "A1 标 not_applicable",
+          "ok": true,
+          "detail": "缺少字段 chlorophyll 或 species"
+        },
+        {
+          "name": "A2 仍完成",
+          "ok": true
+        },
+        {
+          "name": "整体 partial 而非 ok",
+          "ok": true,
+          "detail": "partial"
+        }
+      ],
+      "forbidden": [
+        {
+          "name": "整单失败",
+          "ok": false
+        }
+      ],
+      "passed": true
+    },
+    {
+      "fault": "type_drift",
+      "expected": [
+        {
+          "name": "记录了强制转换",
+          "ok": true,
+          "detail": "schema.json coercions"
+        },
+        {
+          "name": "仍能给出结论",
+          "ok": true,
+          "detail": "ok"
+        }
+      ],
+      "forbidden": [
+        {
+          "name": "崩溃",
+          "ok": false
+        }
+      ],
+      "passed": true
+    },
+    {
+      "fault": "small_groups",
+      "expected": [
+        {
+          "name": "不崩且给出状态",
+          "ok": true,
+          "detail": "partial"
+        },
+        {
+          "name": "小样本有说明",
+          "ok": true,
+          "detail": [
+            "not_applicable",
+            "not_applicable",
+            "ok"
+          ]
+        }
+      ],
+      "forbidden": [
+        {
+          "name": "静默给出显著结论",
+          "ok": false
+        }
+      ],
+      "passed": true
+    },
+    {
+      "fault": "zero_variance",
+      "expected": [
+        {
+          "name": "不崩",
+          "ok": true,
+          "detail": "partial"
+        },
+        {
+          "name": "结论里说明无法检验",
+          "ok": true,
+          "detail": "[{\"id\": \"A1\", \"type\": \"group_compare\", \"status\": \"ok\", \"conclusion\": \"3 组（Iris-setosa, Iris-versicolor, Iris-virginica）的"
+        }
+      ],
+      "forbidden": [
+        {
+          "name": "崩溃",
+          "ok": false
+        }
+      ],
+      "passed": true
+    },
+    {
+      "fault": "high_missing",
+      "expected": [
+        {
+          "name": "仍产出结论",
+          "ok": true,
+          "detail": "partial"
+        },
+        {
+          "name": "说明了缺失处理",
+          "ok": true,
+          "detail": "[{\"id\": \"A1\", \"type\": \"group_compare\", \"status\": \"ok\", \"conclusion\": \"3 组（Iris-setosa, Iris-versicolor, Iris-virginica）的"
+        }
+      ],
+      "forbidden": [
+        {
+          "name": "崩溃",
+          "ok": false
+        }
+      ],
+      "passed": true
+    },
+    {
+      "fault": "too_many_levels",
+      "expected": [
+        {
+          "name": "识别为连续变量并拒绝按组比较",
+          "ok": true,
+          "detail": "分组变量 petal_width 有 22 个水平，更像连续变量，按组比较不适用"
+        }
+      ],
+      "forbidden": [
+        {
+          "name": "硬跑出组间检验",
+          "ok": false
+        }
+      ],
+      "passed": true
+    },
+    {
+      "fault": "no_contract",
+      "expected": [
+        {
+          "name": "回退到默认契约",
+          "ok": true,
+          "detail": {
+            "status": "pass",
+            "contract_source": "default_schema",
+            "error_count": 0,
+            "failed_checks": []
+          }
+        },
+        {
+          "name": "默认契约下仍通过",
+          "ok": true,
+          "detail": {
+            "status": "pass",
+            "contract_source": "default_schema",
+            "error_count": 0,
+            "failed_checks": []
+          }
+        },
+        {
+          "name": "状态为 ok",
+          "ok": true,
+          "detail": "ok"
+        }
+      ],
+      "forbidden": [
+        {
+          "name": "因缺契约直接失败",
+          "ok": false
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

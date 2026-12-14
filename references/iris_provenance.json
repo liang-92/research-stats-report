@@ -1,0 +1,42 @@
+{
+  "purpose": "证明本包用的是 bezdek 修正版 iris，而非原始 UCI 版；不需要原始文件即可核对",
+  "files": {
+    "iris.data": {
+      "exists": true,
+      "bytes": 4551,
+      "sha256": "6f608b71a7317216319b4d27b4d9bc84e6abd734eda7872b71a458569e2656c0",
+      "rows": 150
+    },
+    "iris_bezdek.data": {
+      "exists": true,
+      "bytes": 4551,
+      "sha256": "0fed2a99db77ec533a62dc66894d3ec6df3b58b6a8f3cf4a6b47e4086b7f97dc",
+      "rows": 150
+    },
+    "wine.data": {
+      "exists": true,
+      "bytes": 10782,
+      "sha256": "6be6b1203f3d51df0b553a70e57b8a723cd405683958204f96d23d7cd6aea659",
+      "rows": 178
+    },
+    "Concrete_Data.xls": {
+      "exists": true,
+      "bytes": 124928,
+      "sha256": "710076c66b9ca3f8050e7942f3dcbdbe04013534daeb0077ffd3079a52d8e0c4"
+    }
+  },
+  "line_count_note": "iris.data 与 iris_bezdek.data 行数相同、仅两行不同，所以只能用 sha256 与逐行差异区分，不能用行数区分",
+  "known_differences": [
+    {
+      "line": 35,
+      "iris_original": "4.9,3.1,1.5,0.1,Iris-setosa",
+      "iris_bezdek": "4.9,3.1,1.5,0.2,Iris-setosa"
+    },
+    {
+      "line": 38,
+      "iris_original": "4.9,3.1,1.5,0.1,Iris-setosa",
+      "iris_bezdek": "4.9,3.6,1.4,0.1,Iris-setosa"
+    }
+  ],
+  "why_it_matters": "ANOVA F=49.16004009 只有在 bezdek 版上成立；用原始 UCI 版会得到不同的 F 与 p"
+}

@@ -1,0 +1,118 @@
+{
+  "note": "已知事实分两类：一类由原始 UCI 文件直接重算（independent_recompute），一类是公开文献长期引用的经典值（literature）。两者都不是本包脚本的输出，避免用自己校验自己。",
+  "sources": {
+    "iris": "UCI Machine Learning Repository, Iris (bezdekIris.data), 150 行 3 类各 50",
+    "wine": "UCI Machine Learning Repository, Wine, 178 行 3 类 59/71/48",
+    "concrete": "UCI Machine Learning Repository, Concrete Compressive Strength, 1030 行"
+  },
+  "facts": [
+    {
+      "id": "iris-n",
+      "case": "case-iris",
+      "kind": "independent_recompute",
+      "path": "n_rows",
+      "expected": 150,
+      "tolerance": 0
+    },
+    {
+      "id": "iris-groups",
+      "case": "case-iris",
+      "kind": "independent_recompute",
+      "path": "group_sizes",
+      "expected": [50, 50, 50],
+      "tolerance": 0
+    },
+    {
+      "id": "iris-sepal-length-mean",
+      "case": "case-iris",
+      "kind": "literature",
+      "path": "mean.sepal_length",
+      "expected": 5.843333,
+      "tolerance": 1e-06
+    },
+    {
+      "id": "iris-petal-length-mean",
+      "case": "case-iris",
+      "kind": "literature",
+      "path": "mean.petal_length",
+      "expected": 3.758,
+      "tolerance": 1e-06
+    },
+    {
+      "id": "iris-sepal-width-anova-F",
+      "case": "case-iris",
+      "kind": "literature",
+      "path": "test.A2.statistic",
+      "expected": 49.16004,
+      "tolerance": 0.001,
+      "note": "sepal_width 按 species 做单因素 ANOVA 的经典 F 值，公开教程长期引用 49.16"
+    },
+    {
+      "id": "iris-petal-correlation",
+      "case": "case-iris",
+      "kind": "literature",
+      "path": "corr.A3.pearson_r",
+      "expected": 0.962865,
+      "tolerance": 1e-05,
+      "note": "petal_length 与 petal_width 的 Pearson r"
+    },
+    {
+      "id": "wine-n",
+      "case": "case-wine",
+      "kind": "independent_recompute",
+      "path": "n_rows",
+      "expected": 178,
+      "tolerance": 0
+    },
+    {
+      "id": "wine-groups",
+      "case": "case-wine",
+      "kind": "independent_recompute",
+      "path": "group_sizes",
+      "expected": [59, 71, 48],
+      "tolerance": 0
+    },
+    {
+      "id": "wine-alcohol-mean",
+      "case": "case-wine",
+      "kind": "independent_recompute",
+      "path": "mean.alcohol",
+      "expected": 13.000618,
+      "tolerance": 1e-05
+    },
+    {
+      "id": "wine-alcohol-anova-F",
+      "case": "case-wine",
+      "kind": "literature",
+      "path": "test.A1.statistic",
+      "expected": 135.077624,
+      "tolerance": 0.002,
+      "note": "alcohol 按 class 的单因素 ANOVA 常见引用值 135.08"
+    },
+    {
+      "id": "concrete-n",
+      "case": "case-concrete",
+      "kind": "independent_recompute",
+      "path": "n_rows",
+      "expected": 1030,
+      "tolerance": 0
+    },
+    {
+      "id": "concrete-strength-mean",
+      "case": "case-concrete",
+      "kind": "independent_recompute",
+      "path": "mean.strength",
+      "expected": 35.817836,
+      "tolerance": 1e-05
+    },
+    {
+      "id": "concrete-cement-r",
+      "case": "case-concrete",
+      "kind": "literature",
+      "path": "corr.A2.pearson_r",
+      "expected": 0.497833,
+      "tolerance": 1e-05,
+      "note": "cement 与 strength 的 Pearson r，回归类文献常引 0.4978"
+    }
+  ]
+}

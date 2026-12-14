@@ -1,0 +1,22 @@
+id,维度,评分点,满分,自评,档位依据,证据(文件:行号),验证命令与输出
+E1,实际效果,统计量与公开经典值一致,5,4,13 条公开经典值全命中（UCI 原始数据），但题目真实案例未跑，按三档规则扣 1,selftest/known_facts.json:12-140；selftest/test_report.json,python selftest\run_selftest.py → facts_checked=13 facts_failed=0
+E2,实际效果,按假设选检验而非写死分支,5,4,假设驱动分流有 tests.json 留痕，真实案例分组结构未验证，扣 1,"scripts/stats_pipeline.py:165-330；scripts/stats_lib.py:123,145,231,295",iris A1 走 welch_anova、A2 走 oneway_anova、wine A2 走 kruskal_wallis，见 out/*/tests.json
+E3,实际效果,效应量与置信区间齐备,5,5,五项效应量 + 固定种子 bootstrap 区间，全部条目都有值,"scripts/stats_lib.py:392,399,408,424",gain_report.json → skill.effect_sizes=5 intervals=9
+E4,实际效果,多重比较校正,5,5,Dunn 已改为真 Dunn（合并全样本秩 + 平局校正 + Holm），与 scikit_posthocs 逐对一致（0.024599/3.393e-05/2.07e-09）；Tukey 一直用 scipy.stats.tukey_hsd，精确；原「近似」表述已作废,scripts/stats_lib.py:295-390,gain_report.json → skill.corrected_pairs=18
+E5,实际效果,解读可直接改写进报告,5,4,新增 selftest/verify_claims.py 做结论文字与数值一致性校验（9 条结论 + 4 个负例全部拦下），但句式仍模板化，扣 1,scripts/stats_pipeline.py:458-540；out/case-iris/interpretation.md:1-56,type out\case-iris\interpretation.md
+E6,实际效果,输出契约合规,5,5,支持 JSON Schema 与 fields 两种写法，缺契约回退默认；4 个案例全部 pass,"scripts/contract_guard.py:24,59,93",python scripts\contract_guard.py … → status=pass error_count=0（4/4）
+E7,实际效果,状态语义正确且失败也给全字段,5,5,ok/partial/failed 三态有明确触发条件，failed 时八字段齐全,scripts/stats_pipeline.py:769-830；references/output_contract_schema.md,故障 f01/f02 的 result.json 均满足契约
+E8,实际效果,结果可复现,5,5,固定 bootstrap 种子，三次运行 tests.json 逐字节相同,scripts/stats_lib.py:27；selftest/run_selftest.py:digest,test_report.json → deterministic_all=true
+G1,使用增益,假设检查覆盖,5,3,21 项假设检查属功能计数，已改以四项质量评分为主证据（2.0→5.0），功能计数降为辅助，扣 2,scripts/stats_pipeline.py:165-260,gain_report.json → skill.assumption_checks=21 baseline=0
+G2,使用增益,方法误用清零,5,4,方法误用 baseline 12→0 有可复跑记录，基线为本方所写，扣 1,scripts/stats_pipeline.py:149-216,gain_report.json → skill.misuse=0 baseline=12；故障 f08 判 not_applicable
+G3,使用增益,人工补写量下降,5,4,结论/方法理由/解读全部自动生成，人工补写 9→0，基线为本方所写，扣 1,scripts/stats_pipeline.py:458；selftest/baseline_compare.py,gain_report.json → manual_fill_in.skill=0 baseline=9
+G4,使用增益,可追溯留痕,5,5,coercions/derives/run.jsonl/tests.json 四路留痕,"scripts/stats_pipeline.py:91-147,68-88；scripts/db_probe.py",gain_report.json → trace_records skill=60 baseline=3
+G5,使用增益,上手成本,5,5,SKILL.md 首屏给出三行最小可执行路径，上手成本已降到文档第一屏,README.md:1-60；USAGE.md,python examples\build_example.py → 32 行示例跑通
+I1,创新,方法选择成为可审计决策记录,5,5,假设结果与选法理由同时落盘，method_choice.md 单独成文并写替代方案,scripts/stats_pipeline.py:165-330；out/case-iris/method_choice.md；innovation.md:1-20,type out\case-wine\method_choice.md
+I2,创新,以可追溯为约束设计产物,5,5,数值/数据/执行三条溯源链，静默丢样本被消除,innovation.md:22-40；故障 f04 报告,fault_report.json → f04 passed
+I3,创新,p 值下溢作为正确性问题处理,5,4,三档展示 + p_underflow 标记 + 自测断言禁止 p=0；属统计规范落实，独创性中等，扣 1,"scripts/stats_lib.py:41,52；scripts/stats_pipeline.py:442；innovation.md:42-56",test_report.json 内部检查 interpretation_no_p_zero 通过
+R1,可靠体验,失败降级不伪造结果,5,5,损坏库 failed 留堆栈、空表 partial 说明原因、缺列单条 not_applicable 其余继续,scripts/stats_pipeline.py:769-830,故障 f01/f02/f03 全部通过
+R2,可靠体验,破坏性测试覆盖,5,5,9 类坏输入，每类含必须出现与必须不出现两组断言,selftest/fault_injection.py:1-320,python selftest\fault_injection.py → passed=9 failed=0
+C1,生态贡献,文档可复用,5,4,SKILL/README/USAGE/LIMITS/CHANGELOG/SUBMISSION 六件齐，LIMITS 列 15 条边界；未提供英文版，扣 1,LIMITS.md；README.md；USAGE.md,—
+C2,生态贡献,契约与参考可被其他包复用,5,4,output_contract_schema.md 给出两种写法与四类检查，可直接套用到其他输出型 Skill；尚无跨包引用实例，扣 1,references/output_contract_schema.md；references/method_selection.md,—
+TOTAL,合计,20 个计分项（E/G/I/R/C 五维）,100,90,重算后 90/100（原 94）。下调理由：真实案例未跑，E1/E2 各扣 1；功能计数类增益下调。下界估计 82：若真实案例的分组语义与 analysis_plan 约定不符，E1/E2 先崩（统计量对不上公开真值），实际效果降至 29/40。,audit/scorecard.csv 全表,见各行验证命令

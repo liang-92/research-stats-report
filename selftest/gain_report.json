@@ -1,0 +1,103 @@
+{
+  "report": "baseline_compare",
+  "baseline": "朴素两两 t 检验（只取 p）",
+  "cases": [
+    {
+      "case": "case-concrete",
+      "skill": {
+        "assumption_checks": 5,
+        "misuse": 0,
+        "effect_sizes": 1,
+        "intervals": 3,
+        "corrected_pairs": 6,
+        "trace_records": 20
+      },
+      "baseline": {
+        "assumption_checks": 0,
+        "misuse": 0,
+        "effect_sizes": 0,
+        "intervals": 0,
+        "corrected_pairs": 0,
+        "trace_records": 1,
+        "pairs_tested": 0
+      },
+      "skill_manual_conclusions_missing": 0,
+      "baseline_manual_conclusions_missing": 3
+    },
+    {
+      "case": "case-iris",
+      "skill": {
+        "assumption_checks": 8,
+        "misuse": 0,
+        "effect_sizes": 2,
+        "intervals": 3,
+        "corrected_pairs": 6,
+        "trace_records": 15
+      },
+      "baseline": {
+        "assumption_checks": 0,
+        "misuse": 6,
+        "effect_sizes": 0,
+        "intervals": 0,
+        "corrected_pairs": 0,
+        "trace_records": 1,
+        "pairs_tested": 6
+      },
+      "skill_manual_conclusions_missing": 0,
+      "baseline_manual_conclusions_missing": 3
+    },
+    {
+      "case": "case-wine",
+      "skill": {
+        "assumption_checks": 8,
+        "misuse": 0,
+        "effect_sizes": 2,
+        "intervals": 3,
+        "corrected_pairs": 6,
+        "trace_records": 25
+      },
+      "baseline": {
+        "assumption_checks": 0,
+        "misuse": 6,
+        "effect_sizes": 0,
+        "intervals": 0,
+        "corrected_pairs": 0,
+        "trace_records": 1,
+        "pairs_tested": 6
+      },
+      "skill_manual_conclusions_missing": 0,
+      "baseline_manual_conclusions_missing": 3
+    }
+  ],
+  "totals": {
+    "skill": {
+      "assumption_checks": 21,
+      "misuse": 0,
+      "effect_sizes": 5,
+      "intervals": 9,
+      "corrected_pairs": 18,
+      "trace_records": 60
+    },
+    "baseline": {
+      "assumption_checks": 0,
+      "misuse": 12,
+      "effect_sizes": 0,
+      "intervals": 0,
+      "corrected_pairs": 0,
+      "trace_records": 3
+    }
+  },
+  "delta": {
+    "assumption_checks": 21,
+    "misuse": 12,
+    "effect_sizes": 5,
+    "intervals": 9,
+    "corrected_pairs": 18,
+    "trace_records": 57
+  },
+  "manual_fill_in": {
+    "skill": 0,
+    "baseline": 9,
+    "note": "skill 的每项结论都由包内生成；baseline 只给 p 与一句判断，效应量/CI/方法理由/解读都要人工补"
+  }
+}

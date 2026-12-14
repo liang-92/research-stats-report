@@ -1,0 +1,166 @@
+{
+  "report": "quality_rating",
+  "scale": "四项各 1-5 分，规则见脚本头部注释",
+  "cases": [
+    {
+      "case": "case-concrete",
+      "baseline": {
+        "correctness": 1,
+        "completeness": 2,
+        "readability": 3,
+        "verifiability": 2,
+        "detail": {
+          "pairs_tested": 0,
+          "elements_provided": 4,
+          "elements_required": 22
+        }
+      },
+      "skill": {
+        "correctness": 5,
+        "completeness": 5,
+        "readability": 5,
+        "verifiability": 5,
+        "detail": {
+          "misuse": 0,
+          "elements_provided": 22,
+          "elements_required": 22,
+          "readable_items": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "verifiable_items": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "delta": {
+        "correctness": 4,
+        "completeness": 3,
+        "readability": 2,
+        "verifiability": 3
+      }
+    },
+    {
+      "case": "case-iris",
+      "baseline": {
+        "correctness": 1,
+        "completeness": 2,
+        "readability": 3,
+        "verifiability": 2,
+        "detail": {
+          "pairs_tested": 6,
+          "elements_provided": 14,
+          "elements_required": 55
+        }
+      },
+      "skill": {
+        "correctness": 5,
+        "completeness": 5,
+        "readability": 5,
+        "verifiability": 5,
+        "detail": {
+          "misuse": 0,
+          "elements_provided": 23,
+          "elements_required": 23,
+          "readable_items": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "verifiable_items": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "delta": {
+        "correctness": 4,
+        "completeness": 3,
+        "readability": 2,
+        "verifiability": 3
+      }
+    },
+    {
+      "case": "case-wine",
+      "baseline": {
+        "correctness": 1,
+        "completeness": 2,
+        "readability": 3,
+        "verifiability": 2,
+        "detail": {
+          "pairs_tested": 6,
+          "elements_provided": 14,
+          "elements_required": 55
+        }
+      },
+      "skill": {
+        "correctness": 5,
+        "completeness": 5,
+        "readability": 5,
+        "verifiability": 5,
+        "detail": {
+          "misuse": 0,
+          "elements_provided": 23,
+          "elements_required": 23,
+          "readable_items": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "verifiable_items": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "delta": {
+        "correctness": 4,
+        "completeness": 3,
+        "readability": 2,
+        "verifiability": 3
+      }
+    }
+  ],
+  "average": {
+    "baseline": {
+      "correctness": 1.0,
+      "completeness": 2.0,
+      "readability": 3.0,
+      "verifiability": 2.0
+    },
+    "skill": {
+      "correctness": 5.0,
+      "completeness": 5.0,
+      "readability": 5.0,
+      "verifiability": 5.0
+    },
+    "delta": {
+      "correctness": 4.0,
+      "completeness": 3.0,
+      "readability": 2.0,
+      "verifiability": 3.0
+    },
+    "overall": {
+      "baseline": 2.0,
+      "skill": 5.0,
+      "delta": 3.0
+    }
+  }
+}

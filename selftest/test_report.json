@@ -1,0 +1,485 @@
+{
+  "report": "selftest",
+  "repeat": 3,
+  "cases": [
+    {
+      "case": "case-concrete",
+      "runs": [
+        {
+          "run": 1,
+          "exit": 0,
+          "missing": [],
+          "log_tail": [
+            "{\"status\": \"ok\", \"case_id\": \"case-concrete\"}"
+          ]
+        },
+        {
+          "run": 2,
+          "exit": 0,
+          "missing": [],
+          "log_tail": [
+            "{\"status\": \"ok\", \"case_id\": \"case-concrete\"}"
+          ]
+        },
+        {
+          "run": 3,
+          "exit": 0,
+          "missing": [],
+          "log_tail": [
+            "{\"status\": \"ok\", \"case_id\": \"case-concrete\"}"
+          ]
+        }
+      ],
+      "files": {
+        "desc_stats.csv": 1914,
+        "tests.json": 8971,
+        "interpretation.md": 4326,
+        "method_choice.md": 1144,
+        "schema.json": 4655,
+        "manifest.json": 777,
+        "run.jsonl": 1919,
+        "result.json": 4190
+      },
+      "facts": [
+        {
+          "fact": "concrete-n",
+          "case": "case-concrete",
+          "kind": "independent_recompute",
+          "path": "n_rows",
+          "expected": 1030,
+          "actual": 1030,
+          "tolerance": 0,
+          "ok": true
+        },
+        {
+          "fact": "concrete-strength-mean",
+          "case": "case-concrete",
+          "kind": "independent_recompute",
+          "path": "mean.strength",
+          "expected": 35.817836,
+          "actual": 35.817835826,
+          "tolerance": 1e-05,
+          "ok": true
+        },
+        {
+          "fact": "concrete-cement-r",
+          "case": "case-concrete",
+          "kind": "literature",
+          "path": "corr.A2.pearson_r",
+          "expected": 0.497833,
+          "actual": 0.497832722,
+          "tolerance": 1e-05,
+          "ok": true
+        }
+      ],
+      "internal": [
+        {
+          "check": "A1_p_text_format",
+          "detail": "p<1e-16",
+          "ok": true
+        },
+        {
+          "check": "A2_p_text_format",
+          "detail": "p<1e-16",
+          "ok": true
+        },
+        {
+          "check": "A3_p_text_format",
+          "detail": "p<1e-16",
+          "ok": true
+        },
+        {
+          "check": "desc_n_le_n_rows",
+          "detail": {
+            "max_n": 1030,
+            "n_rows": 1030
+          },
+          "ok": true
+        },
+        {
+          "check": "interpretation_no_p_zero",
+          "detail": {
+            "hits": [],
+            "note": "p 值下溢应写成 p<1e-16，不应写成 p=0"
+          },
+          "ok": true
+        },
+        {
+          "check": "A1_stat_in_report",
+          "detail": "354.683729849",
+          "ok": true
+        }
+      ],
+      "deterministic": true,
+      "contract_guard": {
+        "status": "pass",
+        "contract_source": "case_json_schema",
+        "error_count": 0,
+        "failed_checks": []
+      },
+      "result_status": "ok",
+      "passed": true
+    },
+    {
+      "case": "case-iris",
+      "runs": [
+        {
+          "run": 1,
+          "exit": 0,
+          "missing": [],
+          "log_tail": [
+            "{\"status\": \"ok\", \"case_id\": \"case-iris\"}"
+          ]
+        },
+        {
+          "run": 2,
+          "exit": 0,
+          "missing": [],
+          "log_tail": [
+            "{\"status\": \"ok\", \"case_id\": \"case-iris\"}"
+          ]
+        },
+        {
+          "run": 3,
+          "exit": 0,
+          "missing": [],
+          "log_tail": [
+            "{\"status\": \"ok\", \"case_id\": \"case-iris\"}"
+          ]
+        }
+      ],
+      "files": {
+        "desc_stats.csv": 839,
+        "tests.json": 11250,
+        "interpretation.md": 5157,
+        "method_choice.md": 1624,
+        "schema.json": 2569,
+        "manifest.json": 769,
+        "run.jsonl": 1301,
+        "result.json": 5077
+      },
+      "facts": [
+        {
+          "fact": "iris-n",
+          "case": "case-iris",
+          "kind": "independent_recompute",
+          "path": "n_rows",
+          "expected": 150,
+          "actual": 150,
+          "tolerance": 0,
+          "ok": true
+        },
+        {
+          "fact": "iris-groups",
+          "case": "case-iris",
+          "kind": "independent_recompute",
+          "path": "group_sizes",
+          "expected": [
+            50,
+            50,
+            50
+          ],
+          "actual": [
+            50,
+            50,
+            50
+          ],
+          "tolerance": 0,
+          "ok": true
+        },
+        {
+          "fact": "iris-sepal-length-mean",
+          "case": "case-iris",
+          "kind": "literature",
+          "path": "mean.sepal_length",
+          "expected": 5.843333,
+          "actual": 5.843333333,
+          "tolerance": 1e-06,
+          "ok": true
+        },
+        {
+          "fact": "iris-petal-length-mean",
+          "case": "case-iris",
+          "kind": "literature",
+          "path": "mean.petal_length",
+          "expected": 3.758,
+          "actual": 3.758,
+          "tolerance": 1e-06,
+          "ok": true
+        },
+        {
+          "fact": "iris-sepal-width-anova-F",
+          "case": "case-iris",
+          "kind": "literature",
+          "path": "test.A2.statistic",
+          "expected": 49.16004,
+          "actual": 49.16004009,
+          "tolerance": 0.001,
+          "ok": true
+        },
+        {
+          "fact": "iris-petal-correlation",
+          "case": "case-iris",
+          "kind": "literature",
+          "path": "corr.A3.pearson_r",
+          "expected": 0.962865,
+          "actual": 0.962865431,
+          "tolerance": 1e-05,
+          "ok": true
+        }
+      ],
+      "internal": [
+        {
+          "check": "A1_eta2_from_ss",
+          "detail": {
+            "reported": 0.941371719,
+            "recomputed": 0.941372
+          },
+          "ok": true
+        },
+        {
+          "check": "A1_df_positive",
+          "detail": [
+            2,
+            78.072955484
+          ],
+          "ok": true
+        },
+        {
+          "check": "A1_p_text_format",
+          "detail": "p<1e-16",
+          "ok": true
+        },
+        {
+          "check": "A2_eta2_from_ss",
+          "detail": {
+            "reported": 0.400782847,
+            "recomputed": 0.400783
+          },
+          "ok": true
+        },
+        {
+          "check": "A2_df_positive",
+          "detail": [
+            2,
+            147
+          ],
+          "ok": true
+        },
+        {
+          "check": "A2_p_text_format",
+          "detail": "p<1e-16",
+          "ok": true
+        },
+        {
+          "check": "A3_p_text_format",
+          "detail": "p<1e-16",
+          "ok": true
+        },
+        {
+          "check": "desc_n_le_n_rows",
+          "detail": {
+            "max_n": 150,
+            "n_rows": 150
+          },
+          "ok": true
+        },
+        {
+          "check": "interpretation_no_p_zero",
+          "detail": {
+            "hits": [],
+            "note": "p 值下溢应写成 p<1e-16，不应写成 p=0"
+          },
+          "ok": true
+        },
+        {
+          "check": "A1_stat_in_report",
+          "detail": "1828.091945086",
+          "ok": true
+        },
+        {
+          "check": "A2_stat_in_report",
+          "detail": "49.16004009",
+          "ok": true
+        }
+      ],
+      "deterministic": true,
+      "contract_guard": {
+        "status": "pass",
+        "contract_source": "case_json_schema",
+        "error_count": 0,
+        "failed_checks": []
+      },
+      "result_status": "ok",
+      "passed": true
+    },
+    {
+      "case": "case-wine",
+      "runs": [
+        {
+          "run": 1,
+          "exit": 0,
+          "missing": [],
+          "log_tail": [
+            "{\"status\": \"ok\", \"case_id\": \"case-wine\"}"
+          ]
+        },
+        {
+          "run": 2,
+          "exit": 0,
+          "missing": [],
+          "log_tail": [
+            "{\"status\": \"ok\", \"case_id\": \"case-wine\"}"
+          ]
+        },
+        {
+          "run": 3,
+          "exit": 0,
+          "missing": [],
+          "log_tail": [
+            "{\"status\": \"ok\", \"case_id\": \"case-wine\"}"
+          ]
+        }
+      ],
+      "files": {
+        "desc_stats.csv": 2789,
+        "tests.json": 10243,
+        "interpretation.md": 4462,
+        "method_choice.md": 1391,
+        "schema.json": 6566,
+        "manifest.json": 769,
+        "run.jsonl": 2247,
+        "result.json": 5366
+      },
+      "facts": [
+        {
+          "fact": "wine-n",
+          "case": "case-wine",
+          "kind": "independent_recompute",
+          "path": "n_rows",
+          "expected": 178,
+          "actual": 178,
+          "tolerance": 0,
+          "ok": true
+        },
+        {
+          "fact": "wine-groups",
+          "case": "case-wine",
+          "kind": "independent_recompute",
+          "path": "group_sizes",
+          "expected": [
+            59,
+            71,
+            48
+          ],
+          "actual": [
+            59,
+            71,
+            48
+          ],
+          "tolerance": 0,
+          "ok": true
+        },
+        {
+          "fact": "wine-alcohol-mean",
+          "case": "case-wine",
+          "kind": "independent_recompute",
+          "path": "mean.alcohol",
+          "expected": 13.000618,
+          "actual": 13.000617978,
+          "tolerance": 1e-05,
+          "ok": true
+        },
+        {
+          "fact": "wine-alcohol-anova-F",
+          "case": "case-wine",
+          "kind": "literature",
+          "path": "test.A1.statistic",
+          "expected": 135.077624,
+          "actual": 135.077624243,
+          "tolerance": 0.002,
+          "ok": true
+        }
+      ],
+      "internal": [
+        {
+          "check": "A1_eta2_from_ss",
+          "detail": {
+            "reported": 0.606878722,
+            "recomputed": 0.606879
+          },
+          "ok": true
+        },
+        {
+          "check": "A1_df_positive",
+          "detail": [
+            2,
+            175
+          ],
+          "ok": true
+        },
+        {
+          "check": "A1_p_text_format",
+          "detail": "p<1e-16",
+          "ok": true
+        },
+        {
+          "check": "A2_p_text_format",
+          "detail": "p<1e-16",
+          "ok": true
+        },
+        {
+          "check": "A3_p_text_format",
+          "detail": "p=3.056e-15",
+          "ok": true
+        },
+        {
+          "check": "desc_n_le_n_rows",
+          "detail": {
+            "max_n": 178,
+            "n_rows": 178
+          },
+          "ok": true
+        },
+        {
+          "check": "interpretation_no_p_zero",
+          "detail": {
+            "hits": [],
+            "note": "p 值下溢应写成 p<1e-16，不应写成 p=0"
+          },
+          "ok": true
+        },
+        {
+          "check": "A1_stat_in_report",
+          "detail": "135.077624243",
+          "ok": true
+        },
+        {
+          "check": "A2_stat_in_report",
+          "detail": "115.049783031",
+          "ok": true
+        }
+      ],
+      "deterministic": true,
+      "contract_guard": {
+        "status": "pass",
+        "contract_source": "case_json_schema",
+        "error_count": 0,
+        "failed_checks": []
+      },
+      "result_status": "ok",
+      "passed": true
+    }
+  ],
+  "summary": {
+    "cases": 3,
+    "repeat": 3,
+    "runs_total": 9,
+    "facts_checked": 13,
+    "facts_failed": 0,
+    "internal_checked": 26,
+    "internal_failed": 0,
+    "deterministic_all": true,
+    "status": "pass"
+  }
+}

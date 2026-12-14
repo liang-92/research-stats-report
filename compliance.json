@@ -1,0 +1,308 @@
+{
+  "checker": "compliance_check",
+  "version": "1.0",
+  "root": ".",
+  "limits": {
+    "max_text_files": 50,
+    "max_file_bytes": 512000,
+    "max_total_bytes": 2097152
+  },
+  "counted_files": 46,
+  "text_files": 46,
+  "binary_files": 0,
+  "total_bytes": 375296,
+  "text_bytes": 375296,
+  "binary_bytes": 0,
+  "excluded_dirs": [
+    "__pycache__",
+    ".git",
+    ".pytest_cache",
+    "out",
+    "output",
+    "runs",
+    "tmp",
+    "fault_runs",
+    "gain_runs",
+    "fixtures"
+  ],
+  "status": "pass",
+  "issues": [],
+  "files": [
+    {
+      "path": "audit/audit_rounds.md",
+      "bytes": 4950,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "audit/defect_log.md",
+      "bytes": 4831,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "audit/redteam.md",
+      "bytes": 5855,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "audit/scorecard.csv",
+      "bytes": 5422,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "baseline/baseline_naive.py",
+      "bytes": 5800,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 9270,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "examples/build_example.py",
+      "bytes": 4343,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "examples/case-minimal/input/case.json",
+      "bytes": 1236,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "examples/case-minimal/input/data_dictionary.md",
+      "bytes": 276,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "examples/case-minimal/input/task.md",
+      "bytes": 245,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "GITHUB_URL.txt",
+      "bytes": 58,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "innovation.md",
+      "bytes": 3959,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "LIMITS.md",
+      "bytes": 5216,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "README.md",
+      "bytes": 3032,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "references/iris_provenance.json",
+      "bytes": 1439,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "references/notes.md",
+      "bytes": 7856,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "scripts/build_datasets.py",
+      "bytes": 10398,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "scripts/compliance_check.py",
+      "bytes": 5455,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "scripts/contract_guard.py",
+      "bytes": 8976,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "scripts/db_probe.py",
+      "bytes": 4600,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "scripts/stats_lib.py",
+      "bytes": 21616,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "scripts/stats_pipeline.py",
+      "bytes": 44836,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/baseline_compare.py",
+      "bytes": 7460,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/bench_report.json",
+      "bytes": 1128,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/benchmark.py",
+      "bytes": 3786,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/cases_blob.py",
+      "bytes": 45701,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/claim_edges.py",
+      "bytes": 4933,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/claim_report.json",
+      "bytes": 7844,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/extra_report.json",
+      "bytes": 6846,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/fault_injection.py",
+      "bytes": 13181,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/fault_report.json",
+      "bytes": 5606,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/gain_report.json",
+      "bytes": 2447,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/iris_version.py",
+      "bytes": 5272,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/known_facts.json",
+      "bytes": 3322,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/quality_rating.py",
+      "bytes": 9869,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/quality_report.json",
+      "bytes": 3477,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/reference_compare.py",
+      "bytes": 13768,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/reference_golden.json",
+      "bytes": 2506,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/reference_report.json",
+      "bytes": 15373,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/run_selftest.py",
+      "bytes": 13007,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/table_variant.py",
+      "bytes": 5612,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/test_report.json",
+      "bytes": 11895,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/verify_claims.py",
+      "bytes": 12374,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "SKILL.md",
+      "bytes": 7806,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "SUBMISSION.md",
+      "bytes": 9568,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "USAGE.md",
+      "bytes": 2846,
+      "text": true,
+      "utf8": true
+    }
+  ]
+}

@@ -1,0 +1,579 @@
+{
+  "report": "reference_compare",
+  "rel_tolerance": 1e-06,
+  "exactness_declaration": {
+    "tukey_hsd": {
+      "exact": true,
+      "reference": "scipy.stats.tukey_hsd",
+      "requires": [
+        "scipy"
+      ]
+    },
+    "welch_holm": {
+      "exact": true,
+      "reference": "scipy.stats.ttest_ind(equal_var=False) + holm",
+      "requires": [
+        "scipy"
+      ]
+    },
+    "dunn_holm": {
+      "exact": true,
+      "reference": "scikit_posthocs.posthoc_dunn(p_adjust='holm')",
+      "requires": [
+        "scikit_posthocs"
+      ]
+    }
+  },
+  "datasets": [
+    "iris",
+    "ties"
+  ],
+  "checks": 54,
+  "passed": 54,
+  "failed": 0,
+  "skipped": 0,
+  "max_rel_err": 1.8232318784012795e-09,
+  "status": "pass",
+  "rows": [
+    {
+      "case": "iris",
+      "key": "oneway_anova.F",
+      "mine": 49.16004009,
+      "reference": 49.160040089612075,
+      "abs_err": 3.879279120155843e-10,
+      "rel_err": 7.891122775905886e-12,
+      "passed": true,
+      "note": "scipy.stats.f_oneway"
+    },
+    {
+      "case": "iris",
+      "key": "oneway_anova.p",
+      "mine": 4.492017133309084e-17,
+      "reference": 4.492017133309084e-17,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy.stats.f_oneway"
+    },
+    {
+      "case": "iris",
+      "key": "kruskal.H",
+      "mine": 63.571146104,
+      "reference": 63.571146104163795,
+      "abs_err": 1.637943114474183e-10,
+      "rel_err": 2.5765511790370265e-12,
+      "passed": true,
+      "note": "scipy.stats.kruskal"
+    },
+    {
+      "case": "iris",
+      "key": "kruskal.p",
+      "mine": 1.5692820940316782e-14,
+      "reference": 1.5692820940316782e-14,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy.stats.kruskal"
+    },
+    {
+      "case": "iris",
+      "key": "welch_anova.F",
+      "mine": 45.012035061,
+      "reference": 45.01203506107022,
+      "abs_err": 7.02229385751707e-11,
+      "rel_err": 1.5600925059241491e-12,
+      "passed": true,
+      "note": "statsmodels anova_oneway(unequal)"
+    },
+    {
+      "case": "iris",
+      "key": "welch_anova.df2",
+      "mine": 97.401587119,
+      "reference": 97.40158711885606,
+      "abs_err": 1.439417474102811e-10,
+      "rel_err": 1.4778172683637441e-12,
+      "passed": true,
+      "note": "statsmodels anova_oneway(unequal)"
+    },
+    {
+      "case": "iris",
+      "key": "welch_anova.p",
+      "mine": 1.4327350607248793e-14,
+      "reference": 1.432735060724864e-14,
+      "abs_err": 1.5461673742331831e-28,
+      "rel_err": 1.0791718696762613e-14,
+      "passed": true,
+      "note": "statsmodels anova_oneway(unequal)"
+    },
+    {
+      "case": "iris",
+      "key": "tukey.p_adj[Iris-setosa vs Iris-versicolor]",
+      "mine": 2.1538326677728037e-14,
+      "reference": 2.1538326677728037e-14,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "statsmodels pairwise_tukeyhsd"
+    },
+    {
+      "case": "iris",
+      "key": "tukey.p_adj[Iris-setosa vs Iris-virginica]",
+      "mine": 1.36073208256704e-09,
+      "reference": 1.36073208256704e-09,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "statsmodels pairwise_tukeyhsd"
+    },
+    {
+      "case": "iris",
+      "key": "tukey.p_adj[Iris-versicolor vs Iris-virginica]",
+      "mine": 0.008780205707555444,
+      "reference": 0.008780205707555666,
+      "abs_err": 2.220446049250313e-16,
+      "rel_err": 2.52892258246244e-14,
+      "passed": true,
+      "note": "statsmodels pairwise_tukeyhsd"
+    },
+    {
+      "case": "iris",
+      "key": "dunn.p_adj[Iris-setosa vs Iris-versicolor]",
+      "mine": 2.047086918951289e-14,
+      "reference": 2.047086918951289e-14,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scikit_posthocs posthoc_dunn"
+    },
+    {
+      "case": "iris",
+      "key": "dunn.p_adj[Iris-setosa vs Iris-virginica]",
+      "mine": 1.5365976998009314e-07,
+      "reference": 1.5365976998009314e-07,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scikit_posthocs posthoc_dunn"
+    },
+    {
+      "case": "iris",
+      "key": "dunn.p_adj[Iris-versicolor vs Iris-virginica]",
+      "mine": 0.01580933792117407,
+      "reference": 0.01580933792117407,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scikit_posthocs posthoc_dunn"
+    },
+    {
+      "case": "iris",
+      "key": "welch_holm.p_adj[Iris-setosa vs Iris-versicolor]",
+      "mine": 7.452683687243151e-15,
+      "reference": 7.452683687243151e-15,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy ttest_ind + statsmodels holm"
+    },
+    {
+      "case": "iris",
+      "key": "welch_holm.p_adj[Iris-setosa vs Iris-virginica]",
+      "mine": 9.141542847922275e-09,
+      "reference": 9.141542847922275e-09,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy ttest_ind + statsmodels holm"
+    },
+    {
+      "case": "iris",
+      "key": "welch_holm.p_adj[Iris-versicolor vs Iris-virginica]",
+      "mine": 0.0018194834821049707,
+      "reference": 0.0018194834821049707,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy ttest_ind + statsmodels holm"
+    },
+    {
+      "case": "iris",
+      "key": "welch_t.t",
+      "mine": 9.454975848,
+      "reference": 9.454975848128596,
+      "abs_err": 1.2859580067470233e-10,
+      "rel_err": 1.360085977376188e-11,
+      "passed": true,
+      "note": "scipy.ttest_ind(equal_var=False)"
+    },
+    {
+      "case": "iris",
+      "key": "welch_t.p",
+      "mine": 2.484227895747717e-15,
+      "reference": 2.484227895747717e-15,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy.ttest_ind(equal_var=False)"
+    },
+    {
+      "case": "iris",
+      "key": "mann_whitney.U",
+      "mine": 2312.0,
+      "reference": 2312.0,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy.mannwhitneyu"
+    },
+    {
+      "case": "iris",
+      "key": "mann_whitney.p",
+      "mine": 2.1433797280775203e-13,
+      "reference": 2.1433797280775203e-13,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy.mannwhitneyu"
+    },
+    {
+      "case": "iris",
+      "key": "eta_squared",
+      "mine": 0.4007828470763342,
+      "reference": 0.4007828470763342,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "独立 SS 公式"
+    },
+    {
+      "case": "iris",
+      "key": "omega_squared",
+      "mine": 0.3910362488886042,
+      "reference": 0.3910362488886042,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "独立 SS 公式"
+    },
+    {
+      "case": "iris",
+      "key": "epsilon_squared",
+      "mine": 0.4188513340408163,
+      "reference": 0.4188513340419306,
+      "abs_err": 1.1142753386650384e-12,
+      "rel_err": 2.6603122590353024e-12,
+      "passed": true,
+      "note": "独立 H 公式"
+    },
+    {
+      "case": "iris",
+      "key": "cohens_d",
+      "mine": 1.8909951696257195,
+      "reference": 1.8909951696257195,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "合并标准差公式"
+    },
+    {
+      "case": "iris",
+      "key": "pearson_r",
+      "mine": 0.962865431,
+      "reference": 0.962865431402796,
+      "abs_err": 4.027960187613644e-10,
+      "rel_err": 4.18330543006962e-10,
+      "passed": true,
+      "note": "scipy.pearsonr"
+    },
+    {
+      "case": "iris",
+      "key": "pearson_p",
+      "mine": 4.6750039073286175e-86,
+      "reference": 4.6750039073286175e-86,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy.pearsonr"
+    },
+    {
+      "case": "iris",
+      "key": "spearman_rho",
+      "mine": 0.937666824,
+      "reference": 0.9376668235763412,
+      "abs_err": 4.23658774728608e-10,
+      "rel_err": 4.5182229345892533e-10,
+      "passed": true,
+      "note": "scipy.spearmanr"
+    },
+    {
+      "case": "ties",
+      "key": "oneway_anova.F",
+      "mine": 0.276376358,
+      "reference": 0.2763763579451299,
+      "abs_err": 5.487010845683926e-11,
+      "rel_err": 1.98534016674946e-10,
+      "passed": true,
+      "note": "scipy.stats.f_oneway"
+    },
+    {
+      "case": "ties",
+      "key": "oneway_anova.p",
+      "mine": 0.759538026327302,
+      "reference": 0.759538026327302,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy.stats.f_oneway"
+    },
+    {
+      "case": "ties",
+      "key": "kruskal.H",
+      "mine": 0.394155364,
+      "reference": 0.39415536409906604,
+      "abs_err": 9.906603315457119e-11,
+      "rel_err": 2.513375236716864e-10,
+      "passed": true,
+      "note": "scipy.stats.kruskal"
+    },
+    {
+      "case": "ties",
+      "key": "kruskal.p",
+      "mine": 0.8211268440188785,
+      "reference": 0.8211268440188785,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy.stats.kruskal"
+    },
+    {
+      "case": "ties",
+      "key": "welch_anova.F",
+      "mine": 0.225565147,
+      "reference": 0.22556514703813355,
+      "abs_err": 3.813355187176626e-11,
+      "rel_err": 1.690578193151422e-10,
+      "passed": true,
+      "note": "statsmodels anova_oneway(unequal)"
+    },
+    {
+      "case": "ties",
+      "key": "welch_anova.df2",
+      "mine": 36.868289686,
+      "reference": 36.86828968558122,
+      "abs_err": 4.1877967760228785e-10,
+      "rel_err": 1.1358804033865123e-11,
+      "passed": true,
+      "note": "statsmodels anova_oneway(unequal)"
+    },
+    {
+      "case": "ties",
+      "key": "welch_anova.p",
+      "mine": 0.7991582725440424,
+      "reference": 0.7991582725440424,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "statsmodels anova_oneway(unequal)"
+    },
+    {
+      "case": "ties",
+      "key": "tukey.p_adj[g1 vs g2]",
+      "mine": 0.7501092905873369,
+      "reference": 0.750109290587337,
+      "abs_err": 1.1102230246251565e-16,
+      "rel_err": 1.4800816875042966e-16,
+      "passed": true,
+      "note": "statsmodels pairwise_tukeyhsd"
+    },
+    {
+      "case": "ties",
+      "key": "tukey.p_adj[g1 vs g3]",
+      "mine": 0.9743116374225117,
+      "reference": 0.9743116374225117,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "statsmodels pairwise_tukeyhsd"
+    },
+    {
+      "case": "ties",
+      "key": "tukey.p_adj[g2 vs g3]",
+      "mine": 0.8681976983540864,
+      "reference": 0.8681976983540864,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "statsmodels pairwise_tukeyhsd"
+    },
+    {
+      "case": "ties",
+      "key": "dunn.p_adj[g1 vs g2]",
+      "mine": 1.0,
+      "reference": 1.0,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scikit_posthocs posthoc_dunn"
+    },
+    {
+      "case": "ties",
+      "key": "dunn.p_adj[g1 vs g3]",
+      "mine": 1.0,
+      "reference": 1.0,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scikit_posthocs posthoc_dunn"
+    },
+    {
+      "case": "ties",
+      "key": "dunn.p_adj[g2 vs g3]",
+      "mine": 1.0,
+      "reference": 1.0,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scikit_posthocs posthoc_dunn"
+    },
+    {
+      "case": "ties",
+      "key": "welch_holm.p_adj[g1 vs g2]",
+      "mine": 1.0,
+      "reference": 1.0,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy ttest_ind + statsmodels holm"
+    },
+    {
+      "case": "ties",
+      "key": "welch_holm.p_adj[g1 vs g3]",
+      "mine": 1.0,
+      "reference": 1.0,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy ttest_ind + statsmodels holm"
+    },
+    {
+      "case": "ties",
+      "key": "welch_holm.p_adj[g2 vs g3]",
+      "mine": 1.0,
+      "reference": 1.0,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy ttest_ind + statsmodels holm"
+    },
+    {
+      "case": "ties",
+      "key": "welch_t.t",
+      "mine": -0.677449037,
+      "reference": -0.6774490372475503,
+      "abs_err": 2.4755031358125734e-10,
+      "rel_err": 3.6541540392033747e-10,
+      "passed": true,
+      "note": "scipy.ttest_ind(equal_var=False)"
+    },
+    {
+      "case": "ties",
+      "key": "welch_t.p",
+      "mine": 0.5030134023839373,
+      "reference": 0.5030134023839373,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy.ttest_ind(equal_var=False)"
+    },
+    {
+      "case": "ties",
+      "key": "mann_whitney.U",
+      "mine": 177.5,
+      "reference": 177.5,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy.mannwhitneyu"
+    },
+    {
+      "case": "ties",
+      "key": "mann_whitney.p",
+      "mine": 0.5470566974401098,
+      "reference": 0.5470566974401098,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy.mannwhitneyu"
+    },
+    {
+      "case": "ties",
+      "key": "eta_squared",
+      "mine": 0.009604279375113971,
+      "reference": 0.009604279375113971,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "独立 SS 公式"
+    },
+    {
+      "case": "ties",
+      "key": "omega_squared",
+      "mine": -0.02471698113207547,
+      "reference": -0.02471698113207547,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "独立 SS 公式"
+    },
+    {
+      "case": "ties",
+      "key": "epsilon_squared",
+      "mine": -0.0281727129122807,
+      "reference": -0.0281727129105427,
+      "abs_err": 1.7380021033464033e-12,
+      "rel_err": 6.169097413036193e-11,
+      "passed": true,
+      "note": "独立 H 公式"
+    },
+    {
+      "case": "ties",
+      "key": "cohens_d",
+      "mine": -0.2142281956390505,
+      "reference": -0.2142281956390505,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "合并标准差公式"
+    },
+    {
+      "case": "ties",
+      "key": "pearson_r",
+      "mine": 0.180336583,
+      "reference": 0.1803365833287954,
+      "abs_err": 3.287954075670285e-10,
+      "rel_err": 1.8232318784012795e-09,
+      "passed": true,
+      "note": "scipy.pearsonr"
+    },
+    {
+      "case": "ties",
+      "key": "pearson_p",
+      "mine": 0.2654758409357907,
+      "reference": 0.2654758409357907,
+      "abs_err": 0.0,
+      "rel_err": 0.0,
+      "passed": true,
+      "note": "scipy.pearsonr"
+    },
+    {
+      "case": "ties",
+      "key": "spearman_rho",
+      "mine": 0.198495003,
+      "reference": 0.19849500316315746,
+      "abs_err": 1.631574597649177e-10,
+      "rel_err": 8.21972629864172e-10,
+      "passed": true,
+      "note": "scipy.spearmanr"
+    }
+  ]
+}

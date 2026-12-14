@@ -1,0 +1,67 @@
+# 使用说明
+
+## 平台内（玻尔 Playground）
+
+平台约定：Skill 挂 `/skills/weekly-skill`，入口 `/app/submission/SKILL.md`，输入 `/input/case.json`，输出 `/app/output/result.json`，工作目录 `/app/work`。
+
+    python /skills/weekly-skill/scripts/stats_pipeline.py --input-dir /input --output-dir /app/output
+
+脚本默认参数就是 `/input` 与 `/app/output`，可省略。退出码 0 表示 ok/partial，1 表示 failed。
+
+## 本地
+
+    python scripts\stats_pipeline.py --input-dir cases\case-iris\input --output-dir out\case-iris
+
+`--db` 与 `--table` 可覆盖 case.json 里的库名与表名，用于临时换数据：
+
+    python scripts\stats_pipeline.py --input-dir cases\case-iris\input --output-dir out\tmp \
+        --db cases\case-wine\input\wine.db --table wine
+
+## 只想知道表结构
+
+    python scripts\db_probe.py --db cases\case-concrete\input\concrete.db
+
+返回表清单、每列声明类型与实际 typeof 分布、列角色（数值/文本）、类型漂移。不确定某列能不能直接进检验时先跑这个。
+
+## 分析计划怎么写
+
+三行就能定义一次完整分析：
+
+    {
+      "id": "A1",
+      "type": "group_compare",
+      "outcome": "strength",
+      "group": "age_group"
+    }
+
+需要先分组时加 `derive`：
+
+    "derive": [
+      {
+        "kind": "bin",
+        "name": "age_group",
+        "source": "age",
+        "bins": [0, 7, 28, 90, 365],
+        "labels": ["<=7d", "8-28d", "29-90d", ">90d"]
+      }
+    ]
+
+想让分组按业务顺序而不是字母序显示，加 `group_order`：
+
+    "group_order": {"age_group": ["<=7d", "8-28d", "29-90d", ">90d"]}
+
+## 输出怎么读
+
+先看 `result.json` 的 `status`：`ok` 直接用，`partial` 读 `uncertainties` 再用，`failed` 不能用。
+
+再看 `interpretation.md` 的"一句话结论"，这部分的每句都带统计量与效应量，可以直接改写进论文结果段。
+
+需要核对某个数为怎么算出来的，看 `tests.json` 对应条目的 `test`（统计量、df、p、p_text、SS 分解）与 `assumptions`（每组正态性、方差齐性）。要核对数据侧，看 `schema.json` 的 `coercions`（哪些值被当成缺失）与 `derives`（分箱边界）。
+
+## 常见操作
+
+想改显著性水平：改 `scripts/stats_lib.py` 的 `ALPHA`，重跑。改完必须重跑 `selftest`，因为分档阈值与结论文字都依赖它。
+
+想加一个检验方法：在 `stats_lib.py` 加函数并在 `analyse_group_compare` 的选择树里接一支，同时在 `method_choice.md` 的生成逻辑里补一句理由——否则报告会说"用了某方法"但不说为什么。
+
+想让 bootstrap 更快或更稳：调 `BOOTSTRAP_ROUNDS`。降到 500 以下区间端点会明显抖动，不建议；固定种子不要改，否则同一数据两次结果不同，确定性自测会失败。
