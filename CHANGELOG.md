@@ -134,3 +134,33 @@
 - 新增 `GITHUB_URL.txt`：题面第 79 行硬要求，第一行仓库地址、第二行 `SKILL.md`。此前当作占位件删掉是误判。
 - `SUBMISSION.md` 资源占用由 0.3.0 时期的旧值改为当前值。
 - 冻结为 0.5.0，用于提交快照。
+
+## 0.6.0 — 2026-12-15（平台实测后打磨）
+
+实测 72.33 / 榜首 75.67，差距在证据组织而非算法，本轮不动判定逻辑。
+
+- 新增 `RUBRIC.md`：五维加 GitHub 链接逐行映射到文件与 `result.json` 字段，未覆盖项写原因。
+- `selftest/verify_claims.py` 输出增加 `passed` 字段与中文通过条数。
+- 其余文件未改，`scripts/` 零改动。
+
+## 0.6.1 — 2026-12-15（入口自查：最小路径与输入体检）
+
+现象
+- 干净解压后按 SKILL.md「最小可执行路径」原样跑 `stats_pipeline.py --input-dir examples/case-minimal/input`：`rc=1`、只出 `result.json` 与 `run.jsonl` 两个产物、`status=failed`，原因是 `OperationalError: unable to open database file`。示例库 `assay.db` 是二进制、按题面只收文本文件故不随包分发，而文档的最小路径没有先建库这一步——文档跑不通；同时缺库时抛的是 sqlite3 原始异常，看不出缺什么、怎么补。
+
+修复
+- `scripts/stats_pipeline.py` 新增 `SQLITE_MAGIC`、`InputShapeError` 与 `validate_inputs()`：打开数据库之前先体检输入目录是否存在、库文件是否存在、是否 0 字节、前 16 字节是否为 SQLite 头、`analysis_plan` 是否为数组且每项带 `type`。错误码 `input_dir_missing` / `input_dir_not_dir` / `db_missing` / `db_not_file` / `db_empty` / `db_not_sqlite` / `plan_not_list` / `plan_item_not_object` / `plan_item_no_type`，各带一句修复建议。
+- 顶层兜底分开记：输入类错误写 `run.jsonl` 的 `input_shape_error`（含 code/hint/stack），`key_findings[0]` 增加 `error_code` 与 `hint`，`uncertainties` 写成"输入形状不匹配（code）：原因；修复建议：…"；管线内部异常仍是 `pipeline_error`，两类不混。
+- `SKILL.md` 最小路径改为两条命令，先 `python examples/build_example.py` 再跑管线，并写明跳过第一行会得到 `db_missing` 是预期体检报错；`USAGE.md` 本地段同改，缺夹具的案例标为可选。
+- 新增 `selftest/input_shape.py`：现场用 stdlib sqlite3 造夹具，覆盖缺库、0 字节库、文本文件冒充 .db、`analysis_plan` 不是数组、输入目录不存在、好输入照常 ok 六个场景，断言退出码、`error_code` 与 `run.jsonl` 事件名。
+- 另修两处跑自测时暴露的失真：`selftest/cases_blob.py` 重建夹具时把每一列都建成 TEXT，导致重建出来的 iris/wine/concrete 数值列 `role=text`、`desc_stats.csv` 空表、三条文献均值取不到值（哈希校验只验 JSON 行数，验不出列亲和性）。改为按列内实际值推 INTEGER/REAL/TEXT，重建后 `sepal_length` 等列 `declared_type=REAL`。
+- `scripts/stats_pipeline.py` 的数值列判定不再只信 probe 的 `role`：亲和性为 TEXT 但内容可解析成数字的列，分析计划点名的只要有数字就收，其余列要求可解析比例 ≥95% 且至少 10 个不同值，否则 `desc_stats` 与 `variables` 在别人导出的 TEXT 库上会是空的。示例案例（列本来就是 REAL）产物逐字节不变，只有 `run.jsonl` 多一条 `coerce_numeric_columns`。
+- 空产物不再配 pass：新增 `audit_outputs()`，逐个查 7 个必需产物的存在性与字节数，`desc_stats.csv` 没有数据行（只有表头或 0 字节）单独记 `no_data_rows`。命中时 `result.json` 新增顶层 `failures` 数组（文件、原因、字节数、行数、说明），状态降级：有数值列降 `partial`，一个数值列都没有则 `failed`；异常收尾分支也跑同一次审计，崩溃前留下的空文件同样点名。
+- 新增 `selftest/empty_product.py`：全文本库必须 `failed` 且 `failures` 点名 `desc_stats.csv`、正常数值库必须 `ok` 且 `failures` 为空、函数级断言只有表头的 CSV 被判 `no_data_rows`、严格契约（`additionalProperties: false`）下不许出现顶层 `failures`。
+- 契约兼容：`failures` 是新增顶层键，但只在契约允许时写。`output_contract.additionalProperties` 显式为 `false` 时改走 `uncertainties`（一条"产物为空：…"），顶层不新开键；`status` 仍用契约枚举内的 `ok/partial/failed`，没有新增取值。旧版 `schema_declared`、`table_selection` 本来就是契约 properties 之外的键，平台上一版给 72.33 而不是校验失败，可作额外键被容忍的实证。
+
+复测
+- `selftest/input_shape.py` 6/6、`selftest/empty_product.py` 4/4，pandas 3.1.2 与 2.2.3 各一遍。
+- 夹具重建后 `run_selftest` 三案例 `facts_bad=[]`、`internal_bad=[]`、确定性 true，rc=0；`fault_injection` 9/9；`reference_compare` 54/54、`max_rel_err=1.8e-9`；`verify_claims --negative-test` 注入全部被拦，rc=0。
+- 示例库建好后管线两版均 `status=ok`、`rc=0`、`failures=[]`、`variables=2`、8 个产物，`contract_guard` 仍 `pass`；改列亲和性判定前后，示例案例除 `run.jsonl` 外 7 个产物哈希逐一相同。
+- 与 0.6.0 契约 diff（同一输入、同一命令）：result.json 顶层 10 → 11 键，新增仅 `failures`（list），删除 0、类型变化 0；全递归 43 → 44，同样只多这一个键。

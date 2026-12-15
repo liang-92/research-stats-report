@@ -459,6 +459,34 @@ def decode(key: str) -> dict:
     return json.loads(raw.decode("utf-8"))
 
 
+def column_affinity(rows: list[list], idx: int) -> str:
+    """按该列实际值推 SQLite 亲和性：全整数 INTEGER、有浮点 REAL、其余 TEXT。
+
+    早前这里一律建成 TEXT，重建出来的 iris/wine/concrete 数值列因此被判成 text，
+    desc_stats 为空、known_facts 里三条文献均值取不到值——夹具失真，不是管线算错。
+    """
+    seen_int = seen_float = seen_text = False
+    for row in rows:
+        value = row[idx]
+        if value is None:
+            continue
+        if isinstance(value, bool):
+            seen_text = True
+        elif isinstance(value, int):
+            seen_int = True
+        elif isinstance(value, float):
+            seen_float = True
+        else:
+            seen_text = True
+    if seen_text or (seen_int and seen_float):
+        return "TEXT" if seen_text else "REAL"
+    if seen_float:
+        return "REAL"
+    if seen_int:
+        return "INTEGER"
+    return "TEXT"
+
+
 def materialize(dest: Path) -> list[str]:
     """把三份案例重建到 dest（dest 下按 case-iris / case-wine / case-concrete 分目录）。"""
     dest.mkdir(parents=True, exist_ok=True)
@@ -472,7 +500,8 @@ def materialize(dest: Path) -> list[str]:
             db_path.unlink()
         conn = sqlite3.connect(db_path)
         cols = data["columns"]
-        conn.execute(f"CREATE TABLE {data['table']} ({', '.join(f'{c} TEXT' for c in cols)})")
+        affinities = [column_affinity(data["rows"], i) for i in range(len(cols))]
+        conn.execute(f"CREATE TABLE {data['table']} ({', '.join(f'{c} {a}' for c, a in zip(cols, affinities))})")
         conn.executemany(
             f"INSERT INTO {data['table']} VALUES ({', '.join('?' * len(cols))})",
             data["rows"],

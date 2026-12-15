@@ -10,7 +10,7 @@
         "effect_sizes": 1,
         "intervals": 3,
         "corrected_pairs": 6,
-        "trace_records": 20
+        "trace_records": 22
       },
       "baseline": {
         "assumption_checks": 0,
@@ -32,7 +32,7 @@
         "effect_sizes": 2,
         "intervals": 3,
         "corrected_pairs": 6,
-        "trace_records": 15
+        "trace_records": 17
       },
       "baseline": {
         "assumption_checks": 0,
@@ -54,7 +54,7 @@
         "effect_sizes": 2,
         "intervals": 3,
         "corrected_pairs": 6,
-        "trace_records": 25
+        "trace_records": 27
       },
       "baseline": {
         "assumption_checks": 0,
@@ -76,7 +76,7 @@
       "effect_sizes": 5,
       "intervals": 9,
       "corrected_pairs": 18,
-      "trace_records": 60
+      "trace_records": 66
     },
     "baseline": {
       "assumption_checks": 0,
@@ -93,7 +93,7 @@
     "effect_sizes": 5,
     "intervals": 9,
     "corrected_pairs": 18,
-    "trace_records": 57
+    "trace_records": 63
   },
   "manual_fill_in": {
     "skill": 0,

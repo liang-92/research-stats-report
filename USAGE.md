@@ -10,6 +10,13 @@
 
 ## 本地
 
+    python examples\build_example.py
+    python scripts\stats_pipeline.py --input-dir examples\case-minimal\input --output-dir examples\case-minimal\output
+
+示例库 `assay.db` 是现场生成的二进制，不随包分发；没跑第一行时管线会报 `error_code=db_missing`，`run.jsonl` 记 `input_shape_error`，不会吐 `unable to open database file`。
+
+真实案例（夹具不在包内时跳过）：
+
     python scripts\stats_pipeline.py --input-dir cases\case-iris\input --output-dir out\case-iris
 
 `--db` 与 `--table` 可覆盖 case.json 里的库名与表名，用于临时换数据：

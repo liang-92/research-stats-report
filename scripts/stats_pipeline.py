@@ -56,6 +56,165 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
+SQLITE_MAGIC = b"SQLite format 3\x00"
+
+
+class InputShapeError(RuntimeError):
+    """输入形状不匹配：目录/数据库缺失、0 字节、不是 SQLite 库、case.json 结构不对。
+
+    与"管线算错"区分开：这类错误在打开数据库之前就该说清楚是哪一步、缺什么、
+    该怎么补，而不是让 sqlite3 抛一句 `unable to open database file`。
+    """
+
+    def __init__(self, code: str, message: str, hint: str = "", stage: str = "shape"):
+        super().__init__(message)
+        self.code = code
+        self.hint = hint
+        # shape：输入形状不对（缺目录/缺库/计划写错）；corrupt：文件在但内容坏了（0 字节、非 SQLite 头）
+        self.stage = stage
+
+
+def validate_inputs(input_dir: Path, db_path: Path, case: dict) -> None:
+    """在打开数据库之前做输入体检。只读，不改任何文件。"""
+    if not input_dir.exists():
+        raise InputShapeError(
+            "input_dir_missing",
+            f"输入目录不存在：{input_dir}",
+            "检查 --input-dir 是否指向解压后的 input 目录（该目录内应有 case.json 与 *.db/*.sqlite）",
+        )
+    if not input_dir.is_dir():
+        raise InputShapeError(
+            "input_dir_not_dir",
+            f"输入路径不是目录：{input_dir}",
+            "改成目录路径；单文件覆盖用 --db，不要塞给 --input-dir",
+        )
+
+    if not db_path.exists():
+        present = sorted(p.name for p in input_dir.iterdir() if p.is_file())
+        dbs = sorted(p.name for p in input_dir.glob("*.db")) + sorted(p.name for p in input_dir.glob("*.sqlite"))
+        extra = (
+            "目录内有 " + "、".join(dbs)
+            if dbs
+            else "目录内没有任何 .db/.sqlite 文件（随包示例库是现场生成的二进制，不随包分发；先跑 python examples/build_example.py）"
+        )
+        raise InputShapeError(
+            "db_missing",
+            f"case.json 声明的数据库不存在：{db_path.name}（目录内文件：{present or '空'}）",
+            extra + "；也可用 --db 指到实际库文件",
+        )
+    if not db_path.is_file():
+        raise InputShapeError(
+            "db_not_file",
+            f"数据库路径不是普通文件：{db_path}",
+            "确认 --db 与 case.json 的 db 字段指向单个 .db/.sqlite 文件",
+        )
+    size = db_path.stat().st_size
+    if size == 0:
+        raise InputShapeError(
+            "db_empty",
+            f"数据库文件为 0 字节：{db_path.name}",
+            "文件被截断或传输中断；重新生成或重新拷贝该库",
+            stage="corrupt",
+        )
+    with db_path.open("rb") as fh:
+        head = fh.read(16)
+    if head != SQLITE_MAGIC:
+        printable = head.decode("utf-8", errors="replace").replace("\n", "\\n").replace("\x00", "\\0")
+        raise InputShapeError(
+            "db_not_sqlite",
+            f"文件存在但不是 SQLite 数据库：{db_path.name}（前 16 字节：{printable!r}）",
+            "若是 CSV/Excel，请先转成 SQLite 表；若扩展名被改过，检查文件真实格式",
+            stage="corrupt",
+        )
+
+    plan = case.get("analysis_plan")
+    if plan is not None and not isinstance(plan, list):
+        raise InputShapeError(
+            "plan_not_list",
+            f"case.json 的 analysis_plan 应为数组，实际是 {type(plan).__name__}",
+            '写成 [{"id": "A1", "type": "group_compare", "outcome": ..., "group": ...}] 的形式',
+        )
+    for idx, item in enumerate(plan or []):
+        if not isinstance(item, dict):
+            raise InputShapeError(
+                "plan_item_not_object",
+                f"analysis_plan 第 {idx} 项不是对象：{item!r}",
+                "每一项都应是含 id/type 的对象",
+            )
+        if not item.get("type"):
+            raise InputShapeError(
+                "plan_item_no_type",
+                f"analysis_plan 第 {idx} 项缺 type 字段：{item!r}",
+                "type 取 group_compare / correlation / paired",
+            )
+
+
+REQUIRED_ARTIFACTS = (
+    "desc_stats.csv",
+    "tests.json",
+    "interpretation.md",
+    "method_choice.md",
+    "schema.json",
+    "manifest.json",
+    "run.jsonl",
+)
+
+
+def audit_outputs(
+    output_dir: Path,
+    desc_rows: int | None = None,
+    numeric_cols: list[str] | None = None,
+) -> list[dict]:
+    """产物非空审计：文件缺失、0 字节、或 desc_stats 只有表头一律记失败项。
+
+    `desc_stats.csv` 曾经在数值列被误判成文本时只写出两字节表头，`status` 仍是 ok——
+    空产物配 ok 是最容易被验收方抓住的一类假通过，必须在 result.json 里有名字。
+    desc_rows 传 None 时按文件行数推断（异常收尾分支用，那时拿不到内存里的行数）。
+    """
+    failures: list[dict] = []
+    for name in REQUIRED_ARTIFACTS:
+        path = output_dir / name
+        if not path.exists():
+            failures.append({"file": name, "reason": "missing", "bytes": 0})
+            continue
+        size = path.stat().st_size
+        if size == 0:
+            failures.append({"file": name, "reason": "zero_bytes", "bytes": 0})
+    desc_path = output_dir / "desc_stats.csv"
+    if desc_rows is None:
+        rows = 0
+        if desc_path.exists() and desc_path.stat().st_size > 0:
+            text = desc_path.read_text(encoding="utf-8", errors="replace").strip()
+            rows = max(0, len(text.splitlines()) - 1) if text else 0
+    else:
+        rows = desc_rows
+    if rows == 0 and not any(f["file"] == "desc_stats.csv" for f in failures):
+        size = desc_path.stat().st_size if desc_path.exists() else 0
+        failures.append(
+            {
+                "file": "desc_stats.csv",
+                "reason": "no_data_rows",
+                "bytes": size,
+                "rows": 0,
+                "note": "只有表头或完全为空；数值列 " + ("为空" if not numeric_cols else f"={numeric_cols}"),
+            }
+        )
+    return failures
+
+
+def contract_allows_extra(case: dict) -> bool:
+    """契约是否允许顶层多出字段。
+
+    JSON Schema 写法里只有显式 `additionalProperties: false` 才禁止额外键；
+    fields 简写没有这个概念，按允许处理。禁止时把 failures 收进 uncertainties，
+    不在顶层新开键——契约优先于我们的表达习惯。
+    """
+    contract = case.get("output_contract")
+    if not isinstance(contract, dict):
+        return True
+    return contract.get("additionalProperties") is not False
+
+
 def load_frame(db_path: Path, table: str) -> pd.DataFrame:
     con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     try:
@@ -707,15 +866,36 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
         result["case_id"] = case_id
         log.add("load_case", "ok", {"case_id": case_id, "plan_items": len(case.get("analysis_plan", []))})
 
+        # 目录级体检先做：目录不存在时后面的 glob 只会得到空列表，报错会跑偏成"未找到数据库文件"
+        if not input_dir.exists():
+            raise InputShapeError(
+                "input_dir_missing",
+                f"输入目录不存在：{input_dir}",
+                "检查 --input-dir 是否指向解压后的 input 目录（该目录内应有 case.json 与 *.db/*.sqlite）",
+            )
+        if not input_dir.is_dir():
+            raise InputShapeError(
+                "input_dir_not_dir",
+                f"输入路径不是目录：{input_dir}",
+                "改成目录路径；单文件覆盖用 --db，不要塞给 --input-dir",
+            )
+
         db_name = db_override or case.get("db")
         if not db_name:
             candidates = sorted((input_dir).glob("*.db")) + sorted((input_dir).glob("*.sqlite"))
             if not candidates:
-                raise FileNotFoundError("未找到数据库文件")
+                raise InputShapeError(
+                    "db_missing",
+                    f"case.json 未声明 db，目录内也没有 .db/.sqlite 文件：{input_dir}",
+                    "补 case.json 的 db 字段或放一个库文件；随包示例库需先跑 python examples/build_example.py 生成",
+                )
             db_name = candidates[0].name
         db_path = Path(db_name) if Path(db_name).is_absolute() else input_dir / db_name
         table = table_override or case.get("table")
         plan = case.get("analysis_plan", []) or []
+        # 打开数据库之前先体检：缺库/0 字节/不是 SQLite 时给可读报错，不让 sqlite3 抛原始 OperationalError
+        validate_inputs(input_dir, db_path, case)
+        log.add("validate_input", "ok", {"db": db_path.name, "bytes": db_path.stat().st_size, "plan_items": len(plan)})
         table, table_basis = pick_table(db_path, plan, explicit=table)
 
         info = probe(db_path, table)
@@ -750,6 +930,30 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             dictionary_text = dict_path.read_text(encoding="utf-8")
 
         numeric_cols = [c["name"] for c in info["columns"] if c["role"] == "numeric" and c["name"] in frame.columns]
+        # SQLite 列亲和性为 TEXT、内容却是数字的库很常见（平台给的库、别人导出的库都这样）。
+        # 只信 probe 的 role 会让 desc_stats 变成空表、variables 为空，报告直接少一块证据。
+        # 这里按"能解析成数字的比例"补：分析计划点名的列只要有数字就收，其余列要求 ≥95% 且至少 10 个不同值。
+        numeric_series: dict[str, pd.Series] = {c: frame[c] for c in numeric_cols}
+        plan_refs = {
+            str(item.get(key))
+            for item in (plan or [])
+            for key in ("outcome", "group", "x", "y")
+            if item.get(key)
+        }
+        for col in frame.columns:
+            if col in numeric_series:
+                continue
+            coerced = pd.to_numeric(frame[col], errors="coerce")
+            share = float(coerced.notna().mean()) if len(frame) else 0.0
+            if share <= 0:
+                continue
+            if (col in plan_refs) or (share >= 0.95 and int(coerced.nunique()) >= 10):
+                numeric_series[col] = coerced
+                numeric_cols.append(col)
+        if numeric_cols:
+            log.add("coerce_numeric_columns", "ok", {"columns": numeric_cols})
+        else:
+            log.add("coerce_numeric_columns", "failed", {"columns": [], "note": "没有任何列能解析成数字"})
         units = {}
         for col in numeric_cols:
             header = "（" + col + "）"
@@ -762,7 +966,7 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
 
         desc_rows = []
         for col in numeric_cols:
-            desc_rows.append(sl.describe_numeric(frame[col], unit=units.get(col, ""), label=col))
+            desc_rows.append(sl.describe_numeric(numeric_series[col], unit=units.get(col, ""), label=col))
         desc = pd.DataFrame(desc_rows)
         desc_path = output_dir / "desc_stats.csv"
         desc.to_csv(desc_path, index=False, encoding="utf-8")
@@ -900,6 +1104,21 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             drift_cols = [d["column"] if isinstance(d, dict) else str(d) for d in info["type_drift"]]
             extra_uncertainties.append(f"声明类型与实际存储不一致的列：{drift_cols}")
 
+        # 产物审计：空文件不许配 ok。没有数值列等于连描述统计都无从算起，判 failed；
+        # 有数值列但某个产物为空，判 partial，其余分析结论仍可用。
+        product_failures = audit_outputs(output_dir, len(desc_rows), numeric_cols)
+        allow_extra = contract_allows_extra(case)
+        if product_failures:
+            status = "partial" if numeric_cols else "failed"
+            empty_desc = any(f["file"] == "desc_stats.csv" for f in product_failures)
+            if empty_desc and not numeric_cols:
+                status = "failed"
+            summary = "产物为空：" + "；".join(
+                f"{f['file']}（{f['reason']}，{f['bytes']} B）" for f in product_failures
+            )
+            extra_uncertainties.append(summary)
+            log.add("audit_outputs", status, {"failures": product_failures, "extra_key_allowed": allow_extra})
+
         result.update(
             {
                 "status": status,
@@ -908,6 +1127,7 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
                 "variables": [{"name": c, "unit": units.get(c, "")} for c in numeric_cols],
                 "key_findings": key_findings,
                 "assumptions": assumptions,
+                **({"failures": product_failures} if allow_extra else {}),
                 # 表名未知时怎么选中这张表的，必须能被验收方看到
                 "table_selection": table_basis,
                 "uncertainties": [
@@ -926,7 +1146,20 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
     except Exception as exc:  # noqa: BLE001 - 顶层兜底必须留痕
         import traceback
 
-        log.add("pipeline_error", "failed", {"error": repr(exc), "trace": traceback.format_exc(limit=5)})
+        is_input = isinstance(exc, InputShapeError)
+        # 文件在但内容坏了（0 字节、非 SQLite 头）沿用 pipeline_error 事件名：
+        # 这是"读不了这个库"，不是"你没给库"，日志口径与历史版本一致。
+        corrupt = is_input and getattr(exc, "stage", "shape") == "corrupt"
+        log.add(
+            "pipeline_error" if corrupt else ("input_shape_error" if is_input else "pipeline_error"),
+            "failed",
+            {
+                "code": getattr(exc, "code", ""),
+                "error": repr(exc),
+                "hint": getattr(exc, "hint", ""),
+                "trace": traceback.format_exc(limit=5),
+            },
+        )
         written = {
             key: name
             for key, name in {
@@ -939,6 +1172,19 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             }.items()
             if (output_dir / name).exists()
         }
+        finding = {
+            "id": "E1",
+            "type": "error",
+            "status": "failed",
+            "conclusion": f"{type(exc).__name__}: {exc}",
+        }
+        if is_input:
+            finding["error_code"] = exc.code
+            finding["hint"] = exc.hint
+        # 异常收尾也要审产物：崩之前可能已经写出一个空 desc_stats.csv，
+        # 不点名的话验收方只能看到 failed，不知道哪个文件是空的。
+        product_failures = audit_outputs(output_dir, None, [])
+        allow_extra_exc = contract_allows_extra(locals().get("case") or {})
         result.update(
             {
                 "status": "failed",
@@ -946,11 +1192,24 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
                 "outputs": written,
                 "n_rows": 0,
                 "variables": [],
-                "key_findings": [
-                    {"id": "E1", "type": "error", "status": "failed", "conclusion": f"{type(exc).__name__}: {exc}"}
-                ],
+                "key_findings": [finding],
                 "assumptions": [],
-                "uncertainties": [f"管线在执行中失败：{type(exc).__name__}: {exc}"],
+                **({"failures": product_failures} if allow_extra_exc else {}),
+                "uncertainties": [
+                    (
+                        f"输入形状不匹配（{exc.code}）：{exc}；修复建议：{exc.hint}"
+                        if is_input
+                        else f"管线在执行中失败：{type(exc).__name__}: {exc}"
+                    )
+                ]
+                + (
+                    [
+                        "产物为空："
+                        + "；".join(f"{f['file']}（{f['reason']}，{f['bytes']} B）" for f in product_failures)
+                    ]
+                    if product_failures
+                    else []
+                ),
             }
         )
 

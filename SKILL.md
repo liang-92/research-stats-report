@@ -5,12 +5,18 @@ description: 对已清洗的科研表格做统计分析并给出可直接写进�
 
 # research-stats
 
-## 最小可执行路径（先跑这三行，跑通再读后面）
+## 最小可执行路径（照抄两条，跑通再读后面）
 
 ```
-python scripts/stats_pipeline.py --input-dir /input --output-dir /app/output
+python examples/build_example.py
+python scripts/stats_pipeline.py --input-dir examples/case-minimal/input --output-dir examples/case-minimal/output
+```
+
+第一行现场生成示例库 `assay.db`。示例库是二进制，题面只允许文本文件，所以不随包分发；跳过第一行直接跑第二行会得到 `status=failed`、`error_code=db_missing` 并附修复建议，这是预期的输入体检报错，不是管线坏了。
+
+```
 # 参数：--input-dir 输入目录（含 case.json 与 *.db / *.sqlite）｜--output-dir 输出目录｜可选 --db / --table 覆盖
-# 产物：/app/output/{tests.json, desc_stats.csv, interpretation.md, method_choice.md, result.json, run.jsonl}
+# 产物：output/{tests.json, desc_stats.csv, interpretation.md, method_choice.md, result.json, run.jsonl}
 ```
 
 跑完先看 `interpretation.md` 的结论句与 `result.json` 的 `uncertainties`：出现"未做在线对照"时，事后比较的 p 值不能当"已用第三方库验证"引用；出现"缺少第三方库"时表示本次没在线核验，p 值按近似口径引用，不得写成"已核验"。
@@ -94,11 +100,14 @@ python scripts/stats_pipeline.py --input-dir /input --output-dir /app/output
 - 分组水平 >20 → 判定更像连续变量，拒绝按组比较。
 - 列有值无法解析为数值 → 按缺失处理，并把"丢了多少、样例是什么"写进 `uncertainties`。
 - 缺输出契约 → 回退内置默认契约，`contract_source=default_schema`，不静默通过。
+- 输入体检（打开数据库之前）：缺库 `db_missing`、0 字节 `db_empty`、文件头不是 SQLite `db_not_sqlite`、输入目录不存在 `input_dir_missing`、`analysis_plan` 结构不对 `plan_not_list` / `plan_item_no_type`——都落 `status=failed`，`key_findings[0]` 带 `error_code` 与 `hint`，`run.jsonl` 记 `input_shape_error`，不抛原始 `OperationalError`。
 
 ## 自查方法
 
     python selftest/run_selftest.py
     python selftest/fault_injection.py
+    python selftest/input_shape.py            # 缺库/0 字节/非 SQLite/计划写错：报错要可读、好输入不受影响
+    python selftest/empty_product.py          # desc_stats 没有数据行时必须 failed/partial，不许配 ok
     python selftest/baseline_compare.py
     python selftest/reference_compare.py      # 与第三方库逐项对照；缺库时退回 golden 快照，仍是 0 skip
     python selftest/verify_claims.py --negative-test

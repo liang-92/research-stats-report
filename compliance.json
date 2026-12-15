@@ -7,11 +7,11 @@
     "max_file_bytes": 512000,
     "max_total_bytes": 2097152
   },
-  "counted_files": 46,
-  "text_files": 46,
+  "counted_files": 49,
+  "text_files": 49,
   "binary_files": 0,
-  "total_bytes": 375296,
-  "text_bytes": 375296,
+  "total_bytes": 415184,
+  "text_bytes": 415184,
   "binary_bytes": 0,
   "excluded_dirs": [
     "__pycache__",
@@ -60,7 +60,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 9270,
+      "bytes": 14451,
       "text": true,
       "utf8": true
     },
@@ -125,6 +125,12 @@
       "utf8": true
     },
     {
+      "path": "RUBRIC.md",
+      "bytes": 5143,
+      "text": true,
+      "utf8": true
+    },
+    {
       "path": "scripts/build_datasets.py",
       "bytes": 10398,
       "text": true,
@@ -156,7 +162,7 @@
     },
     {
       "path": "scripts/stats_pipeline.py",
-      "bytes": 44836,
+      "bytes": 56762,
       "text": true,
       "utf8": true
     },
@@ -180,7 +186,7 @@
     },
     {
       "path": "selftest/cases_blob.py",
-      "bytes": 45701,
+      "bytes": 46790,
       "text": true,
       "utf8": true
     },
@@ -192,7 +198,13 @@
     },
     {
       "path": "selftest/claim_report.json",
-      "bytes": 7844,
+      "bytes": 8086,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/empty_product.py",
+      "bytes": 6783,
       "text": true,
       "utf8": true
     },
@@ -210,13 +222,19 @@
     },
     {
       "path": "selftest/fault_report.json",
-      "bytes": 5606,
+      "bytes": 6093,
       "text": true,
       "utf8": true
     },
     {
       "path": "selftest/gain_report.json",
-      "bytes": 2447,
+      "bytes": 2549,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "selftest/input_shape.py",
+      "bytes": 6644,
       "text": true,
       "utf8": true
     },
@@ -240,7 +258,7 @@
     },
     {
       "path": "selftest/quality_report.json",
-      "bytes": 3477,
+      "bytes": 3642,
       "text": true,
       "utf8": true
     },
@@ -282,25 +300,25 @@
     },
     {
       "path": "selftest/verify_claims.py",
-      "bytes": 12374,
+      "bytes": 12514,
       "text": true,
       "utf8": true
     },
     {
       "path": "SKILL.md",
-      "bytes": 7806,
+      "bytes": 8800,
       "text": true,
       "utf8": true
     },
     {
       "path": "SUBMISSION.md",
-      "bytes": 9568,
+      "bytes": 10144,
       "text": true,
       "utf8": true
     },
     {
       "path": "USAGE.md",
-      "bytes": 2846,
+      "bytes": 3262,
       "text": true,
       "utf8": true
     }

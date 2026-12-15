@@ -11,7 +11,7 @@
         {
           "name": "状态明确",
           "ok": true,
-          "detail": "partial"
+          "detail": "failed"
         },
         {
           "name": "给出可读说明",
@@ -30,7 +30,7 @@
         }
       ],
       "passed": true,
-      "exit": 0
+      "exit": 1
     },
     {
       "fault": "corrupted_db",
@@ -61,7 +61,9 @@
               "id": "E1",
               "type": "error",
               "status": "failed",
-              "conclusion": "DatabaseError: file is not a database"
+              "conclusion": "InputShapeError: 文件存在但不是 SQLite 数据库：iris.db（前 16 字节：'NOT_A_SQLITE_FIL'）",
+              "error_code": "db_not_sqlite",
+              "hint": "若是 CSV/Excel，请先转成 SQLite 表；若扩展名被改过，检查文件真实格式"
             }
           ]
         }
@@ -111,7 +113,7 @@
         {
           "name": "仍能给出结论",
           "ok": true,
-          "detail": "ok"
+          "detail": "partial"
         }
       ],
       "forbidden": [

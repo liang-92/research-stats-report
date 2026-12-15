@@ -298,7 +298,8 @@ def main(argv: list[str] | None = None) -> int:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(json.dumps({"status": report["status"], "checked": total, "failed": failed, "negative_all_blocked": blocked_all}, ensure_ascii=False))
+    print(json.dumps({"status": report["status"], "checked": total, "passed": total - failed, "failed": failed, "negative_all_blocked": blocked_all}, ensure_ascii=False))
+    print(f"结论一致性检查通过 {total - failed} 条，失败 {failed} 条，负例拦截 {blocked_all}")
     for r in results:
         if not r["passed"]:
             print("FAIL", r["case"], r["id"], r["problems"][:3])
