@@ -19,19 +19,45 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+try:
+    import cases_blob
+except Exception:  # noqa: BLE001 - 缺 blob 时按 no_cases 处理，不静默空跑
+    cases_blob = None
 
 
-def cases_dir() -> Path:
-    """夹具目录：包内 cases/ 优先；交付包不含夹具时回落上级 _evidence/cases_B。"""
+def cases_dir() -> tuple[Path | None, Path | None]:
+    """夹具目录：包内 cases/ → 上级 _evidence/cases_B → cases_blob.materialize() 到临时目录。
+
+    返回 (目录, 需清理的临时目录或 None)。三条路都拿不到案例时返回 (None, None)，
+    由调用方写 no_cases 失败报告，禁止 0 案例 status=pass。
+    """
     local = ROOT / "cases"
     if local.exists():
-        return local
-    return ROOT.parent / "_evidence" / "cases_B"
+        return local, None
+    alt = ROOT.parent / "_evidence" / "cases_B"
+    if alt.exists():
+        return alt, None
+    if cases_blob is None:
+        return None, None
+    tmp = Path(tempfile.mkdtemp(prefix="stats_cases_selftest_"))
+    try:
+        cases_blob.materialize(tmp)
+    except Exception:  # noqa: BLE001 - 重建失败同样走 no_cases
+        shutil.rmtree(tmp, ignore_errors=True)
+        return None, None
+    if not any(tmp.glob("case-*")):
+        shutil.rmtree(tmp, ignore_errors=True)
+        return None, None
+    return tmp, tmp
 
 SCRIPTS = ROOT / "scripts"
 REQUIRED_FILES = [
@@ -244,7 +270,36 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json-out", default=str(ROOT / "selftest" / "test_report.json"))
     args = parser.parse_args(argv)
 
-    cases = sorted((cases_dir()).glob("case-*"))
+    target = Path(args.json_out)
+    cases_root, cases_tmp = cases_dir()
+    cases = sorted(cases_root.glob("case-*")) if cases_root is not None else []
+    if not cases:
+        report = {
+            "report": "selftest",
+            "repeat": args.repeat,
+            "cases": [],
+            "summary": {
+                "cases": 0,
+                "repeat": args.repeat,
+                "runs_total": 0,
+                "facts_checked": 0,
+                "facts_failed": 0,
+                "internal_checked": 0,
+                "internal_failed": 0,
+                "deterministic_all": False,
+                "status": "failed",
+                "reason": "no_cases",
+            },
+        }
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(json.dumps(report["summary"], ensure_ascii=False))
+        print("no cases: 包内 cases/、上级 _evidence/cases_B、cases_blob 重建均不可用", file=sys.stderr)
+        if cases_tmp is not None:
+            shutil.rmtree(cases_tmp, ignore_errors=True)
+        return 1
+
+    runs_root = Path(tempfile.mkdtemp(prefix="stats_selftest_runs_"))
     facts = json.loads((ROOT / "selftest" / "known_facts.json").read_text(encoding="utf-8"))["facts"]
     report: dict = {"report": "selftest", "repeat": args.repeat, "cases": [], "summary": {}}
     all_ok = True
@@ -254,7 +309,7 @@ def main(argv: list[str] | None = None) -> int:
         entry: dict = {"case": case_id, "runs": [], "files": {}, "facts": [], "internal": [], "deterministic": None}
         digests = []
         for i in range(args.repeat):
-            out_dir = ROOT / "selftest" / "runs" / f"{case_id}-run{i + 1}"
+            out_dir = runs_root / f"{case_id}-run{i + 1}"
             code, log = run_pipeline(case_dir, out_dir)
             missing = [name for name in REQUIRED_FILES if not (out_dir / name).exists()]
             entry["runs"].append(
@@ -265,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
             if (out_dir / "tests.json").exists():
                 digests.append(digest(out_dir / "tests.json"))
 
-        last = ROOT / "selftest" / "runs" / f"{case_id}-run{args.repeat}"
+        last = runs_root / f"{case_id}-run{args.repeat}"
         entry["deterministic"] = len(set(digests)) == 1 and len(digests) == args.repeat
         if not entry["deterministic"]:
             all_ok = False
@@ -305,10 +360,9 @@ def main(argv: list[str] | None = None) -> int:
         "internal_checked": sum(len(c["internal"]) for c in report["cases"]),
         "internal_failed": sum(len([x for x in c["internal"] if not x["ok"]]) for c in report["cases"]),
         "deterministic_all": all(c["deterministic"] for c in report["cases"]),
-        "status": "pass" if all_ok else "fail",
+        "status": "pass" if all_ok else "failed",
     }
 
-    target = Path(args.json_out)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report["summary"], ensure_ascii=False))
@@ -316,6 +370,9 @@ def main(argv: list[str] | None = None) -> int:
         bad_facts = [f["fact"] for f in case["facts"] if not f["ok"]]
         bad_inner = [c["check"] for c in case["internal"] if not c["ok"]]
         print(case["case"], "facts_bad=", bad_facts, "internal_bad=", bad_inner, "det=", case["deterministic"])
+    shutil.rmtree(runs_root, ignore_errors=True)
+    if cases_tmp is not None:
+        shutil.rmtree(cases_tmp, ignore_errors=True)
     return 0 if all_ok else 1
 
 

@@ -1,6 +1,6 @@
 # 提交说明
 
-## 这是一个什么任务
+## 好任务：这是一个什么任务
 
 给出这张表的人和用这张表的人不是同一个人。做实验的人手里是一张宽表，写论文的人需要的是一句"三组之间有显著差异，效应量 0.4，A 与 B、A 与 C 有差别、B 与 C 没有"。中间那段——判断该用哪个检验、检查假设、算效应量、校正多重比较、把结果写成不给读者留坑的句子——通常靠人来回沟通，一次分析改三轮。
 
@@ -31,8 +31,10 @@
 | 效应量个数 | 0 | 5 | +5 |
 | 置信区间个数 | 0 | 9 | +9 |
 | 校正后的事后比较组对 | 0 | 18 | +18 |
-| 可追溯留痕条数 | 3 | 60 | +57 |
+| 可追溯留痕条数 | 3 | 66 | +63 |
 | 需要人工补写的结论条数 | 9 | 0 | −9 |
+| 人工步骤数（三例合计） | 15 | 6 | −9 |
+| 三例总耗时（含进程启动） | 4.605 s | 13.637 s | skill 更慢，如实记（本次干净副本实测；前轮实测 13.133 s → 35.212 s，同机单次有波动；精确值见 `gain_report.json`） |
 
 ## 验证数字（全部来自实际运行）
 
@@ -44,9 +46,11 @@
 | 确定性 | 3/3 案例三次运行 `tests.json` 逐字节相同 | 同上 → `deterministic_all: true` |
 | 破坏性测试 | 9 类，通过 9 | `selftest/fault_report.json` → `passed` / `faults` |
 | 契约校验 | 4/4 通过（3 案例 + 最小示例） | 各 `out/*/contract_report.json` |
-| 与基线对比 | 六指标全部改善 | `selftest/gain_report.json` → `delta` |
-| 单例耗时 | iris 2.70s / wine 3.25s / concrete 2.48s（同机复跑有波动） | 本地计时 |
-| 资源占用 | 46 个计入文件（全部 UTF-8 文本；含自检报告 `compliance.json` 共 47），约 380KB | `compliance.json` |
+| 与基线对比 | 六项计数 + 耗时/人工步骤全部可复算 | `gain_report.json` → `delta` / `manual_steps` / `seconds` |
+| 边界用例 | 3/3（小样本 / 缺失组 / 非正态走 Kruskal-Wallis） | `selftest/edge_cases.py` |
+| 一键 demo | 干净解压、无 `assay.db`，一条命令 `ok`/rc=0/8 产物 | `run.jsonl` → `demo_bootstrap` |
+| 单例耗时 | 本次 iris 4.39s / wine 5.61s / concrete 3.64s（同机复跑有波动） | `gain_report.json` → `cases[].skill_seconds` |
+| 资源占用 | 50 个文件（49 计入 + `compliance.json` 自身）/ 442,941 B，全部 UTF-8 文本 | `compliance.json` |
 
 ## 口径说明（避免误读）
 
@@ -110,5 +114,18 @@ Linux 实跑通过（Python 3.12.11）：selftest 3 案例 ×3 次全过，对�
 
 - GitHub 仓库：https://github.com/liang-92/research-stats-report
 - 指定作品文件：`SKILL.md`（与 `GITHUB_URL.txt` 第二行一致）
-- 版本：0.6.0
+- 版本：0.6.3
 - 评分维度与产物的逐行对应见 `RUBRIC.md`，本文不重复自述
+## 0.6.2 — 2026-12-16（一键 demo、边界用例、基线可复算）
+
+- 最小路径从两条命令收紧为一条：`python scripts\stats_pipeline.py --input-dir examples\case-minimal\input --output-dir examples\case-minimal\output`。示例库不存在时自动建，`run.jsonl` 记 `demo_bootstrap`；非示例目录缺库仍 `db_missing` + 修复提示。
+- 新增 `selftest/edge_cases.py`：小样本、缺失组、非正态三类边界，3/3 通过（非正态选 `kruskal_wallis`）。
+- `selftest/baseline_compare.py` 可在干净解压目录复算（夹具缺失时用 `cases_blob.py` 现场重建到临时目录、用后清理），新增人工步骤与耗时两节：每例人工步骤 5 → 2，三例总耗时约 13–15 s → 34–37 s（同机单次有波动，精确值见 `gain_report.json`；skill 更慢，如实披露）。
+- `audit/redteam.md` 全文并入 `audit/defect_log.md` 腾文件位，包内仍 50 文件；契约字段与 0.6.1 一致。
+
+## 0.6.3 — 2026-12-16（规范增益报告置于包根；三块标题对齐）
+
+- 真实运行产物迁到包根 `gain_report.json`（由 `selftest/baseline_compare.py` 在干净解压副本中现场跑出）；`--json-out` 默认值改为 `<包根>/gain_report.json`。干净解压后 `python selftest\baseline_compare.py` 一条命令即重算并写回根目录；夹具缺失时用 `cases_blob.py` 现场重建到临时目录、用后清理，中间产物不落进包内。
+- 保留全部原有实测：六项计数与差值（假设检查 21 vs 0、方法误用 12 vs 0、效应量 5 vs 0、区间 9 vs 0、校正组对 18 vs 0、留痕 66 vs 3 / delta 63）、人工补写 9 → 0、人工步骤 15 → 6；耗时如实记 skill 更慢（本次干净副本 4.605 s → 13.637 s；前轮 13.133 s → 35.212 s，同机单次有波动，精确值以根 `gain_report.json` 的 `seconds` 节为准）。
+- `SUBMISSION.md` 首节标题改为 `## 好任务：这是一个什么任务`，与 `## 好作品体现在哪`、`## 好效果用什么证明` 组成"好任务 / 好作品 / 好效果"三块，正文内容未删。
+- 包内仍 50 个文本文件；`README.md`、`RUBRIC.md`、`audit/defect_log.md` 等引用路径同步为根 `gain_report.json`；`compliance.json` 按最终包重算。

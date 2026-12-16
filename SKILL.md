@@ -5,14 +5,13 @@ description: 对已清洗的科研表格做统计分析并给出可直接写进�
 
 # research-stats
 
-## 最小可执行路径（照抄两条，跑通再读后面）
+## 最小可执行路径（干净解压后照抄这一条，跑通再读后面）
 
 ```
-python examples/build_example.py
 python scripts/stats_pipeline.py --input-dir examples/case-minimal/input --output-dir examples/case-minimal/output
 ```
 
-第一行现场生成示例库 `assay.db`。示例库是二进制，题面只允许文本文件，所以不随包分发；跳过第一行直接跑第二行会得到 `status=failed`、`error_code=db_missing` 并附修复建议，这是预期的输入体检报错，不是管线坏了。
+示例库 `assay.db` 是二进制、题面只收文本文件，故不随包分发；脚本发现"输入就是包内示例且库不存在"时会自动调用 `examples/build_example.py` 建库，`run.jsonl` 记 `demo_bootstrap`。其他目录缺库不会自动补，会得到 `status=failed`、`error_code=db_missing` 并附修复建议。
 
 ```
 # 参数：--input-dir 输入目录（含 case.json 与 *.db / *.sqlite）｜--output-dir 输出目录｜可选 --db / --table 覆盖

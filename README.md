@@ -6,12 +6,20 @@
 
 ## 五分钟跑通
 
+干净解压后**一条命令**即可（示例库不存在时脚本会自动调用 `examples/build_example.py` 建 `assay.db`，日志里记 `demo_bootstrap`）：
+
     cd 02_research-stats
-    python examples\build_example.py
     python scripts\stats_pipeline.py --input-dir examples\case-minimal\input --output-dir examples\case-minimal\output
     python scripts\contract_guard.py --case examples\case-minimal\input\case.json --result examples\case-minimal\output\result.json --output-dir examples\case-minimal\output --db examples\case-minimal\input\assay.db
 
-跑完在 `examples\case-minimal\output\` 下能看到 8 个产物，`result.json` 的 `status` 应为 `ok`。
+跑完在 `examples\case-minimal\output\` 下能看到 8 个产物，`result.json` 的 `status` 应为 `ok`。第二条命令是契约自检，可选。缺库且不是示例目录时不会静默补库，而是 `status=failed`、`error_code=db_missing` 并给出修复提示。
+
+### 自测与基线
+
+    python selftest\edge_cases.py
+    python selftest\baseline_compare.py
+
+`edge_cases.py` 覆盖小样本、缺失组、非正态三类边界；`baseline_compare.py` 在夹具不存在时用 `cases_blob.py` 现场重建到临时目录（用后清理），输出 `gain_report.json`。
 
 ## 三个真实数据集
 

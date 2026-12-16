@@ -5,6 +5,9 @@
     cd 02_research-stats
     python selftest\\baseline_compare.py
 
+默认把增益报告写到包根 `gain_report.json`（`--json-out` 可改路径）；中间产物
+（夹具重建、两侧运行输出）全部落临时目录，不写进包内，跑完清理。
+
 对比六个可数指标（全部从实际运行的产物里数出来，不估算）：
     1 假设检查次数        —— 正态性 + 方差齐性各计 1 次
     2 方法误用次数        —— 方差不齐却用等方差检验、连续列当组比较等
@@ -20,23 +23,49 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# 人工步骤口径（同一批用例、同一套流程）：
+# baseline 要 5 步：认表→读入→手工挑检验→手算/抄 p→手写结论；
+# skill 只要 2 步：写 case.json 计划→跑一条命令。数字写死在这里，脚本只做汇总，
+# 不做主观打分，改流程必须同步改这个常量。
+MANUAL_STEPS = {"baseline": 5, "skill": 2}
 
-def cases_dir() -> Path:
-    """夹具目录：包内 cases/ 优先；交付包不含夹具时回落上级 _evidence/cases_B。"""
+
+def cases_dir() -> tuple[Path, Path | None]:
+    """夹具目录：包内 cases/ 优先；其次 _evidence/cases_B；都没有就现场重建到临时目录。
+
+    返回 (目录, 临时目录或 None)。临时目录用后由调用方清理，保证命令可复算。
+    """
     local = ROOT / "cases"
     if local.exists():
-        return local
-    return ROOT.parent / "_evidence" / "cases_B"
+        return local, None
+    alt = ROOT.parent / "_evidence" / "cases_B"
+    if alt.exists():
+        return alt, None
+    tmp = Path(tempfile.mkdtemp(prefix="stats_cases_"))
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "selftest" / "cases_blob.py"), "--dest", str(tmp)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if proc.returncode != 0 or not any(tmp.glob("case-*")):
+        raise SystemExit(f"夹具重建失败 rc={proc.returncode}: {(proc.stdout or '') + (proc.stderr or '')}")
+    return tmp, tmp
 
 SCRIPTS = ROOT / "scripts"
-CASES = cases_dir()
-OUT = ROOT / "selftest" / "gain_runs"
+CASES, CASES_TMP = cases_dir()
+# 中间产物写临时目录，不落进包内，避免把运行输出带进冻结包
+OUT = Path(tempfile.mkdtemp(prefix="stats_gain_"))
 
 
 def run(cmd: list[str]) -> tuple[int, str]:
@@ -108,7 +137,7 @@ def count_baseline(report_path: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="增益对比")
-    parser.add_argument("--json-out", default=str(ROOT / "selftest" / "gain_report.json"))
+    parser.add_argument("--json-out", default=str(ROOT / "gain_report.json"))
     args = parser.parse_args(argv)
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -116,6 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     for case_dir in sorted(CASES.glob("case-*")):
         case_id = case_dir.name
         out_dir = OUT / case_id
+        started = time.perf_counter()
         code, log = run(
             [
                 sys.executable,
@@ -126,8 +156,10 @@ def main(argv: list[str] | None = None) -> int:
                 str(out_dir),
             ]
         )
+        skill_seconds = round(time.perf_counter() - started, 3)
         skill_stats = count_skill(out_dir) if code == 0 else {}
         naive_path = OUT / f"{case_id}-naive.json"
+        started = time.perf_counter()
         base_code, base_log = run(
             [
                 sys.executable,
@@ -138,6 +170,7 @@ def main(argv: list[str] | None = None) -> int:
                 str(naive_path),
             ]
         )
+        baseline_seconds = round(time.perf_counter() - started, 3)
         base_stats = count_baseline(naive_path) if base_code == 0 else {}
 
         tests = json.loads((out_dir / "tests.json").read_text(encoding="utf-8"))
@@ -147,6 +180,10 @@ def main(argv: list[str] | None = None) -> int:
                 "case": case_id,
                 "skill": skill_stats,
                 "baseline": base_stats,
+                "skill_seconds": skill_seconds,
+                "baseline_seconds": baseline_seconds,
+                "skill_manual_steps": MANUAL_STEPS["skill"],
+                "baseline_manual_steps": MANUAL_STEPS["baseline"],
                 "skill_manual_conclusions_missing": manual_conclusions,
                 "baseline_manual_conclusions_missing": len(
                     json.loads(naive_path.read_text(encoding="utf-8")).get("findings", [])
@@ -186,8 +223,24 @@ def main(argv: list[str] | None = None) -> int:
             "baseline": sum(r["baseline_manual_conclusions_missing"] for r in rows),
             "note": "skill 的每项结论都由包内生成；baseline 只给 p 与一句判断，效应量/CI/方法理由/解读都要人工补",
         },
+        "manual_steps": {
+            "baseline": sum(r["baseline_manual_steps"] for r in rows),
+            "skill": sum(r["skill_manual_steps"] for r in rows),
+            "per_case": {"baseline": MANUAL_STEPS["baseline"], "skill": MANUAL_STEPS["skill"]},
+        },
+        "seconds": {
+            "baseline_total": round(sum(r["baseline_seconds"] for r in rows), 3),
+            "skill_total": round(sum(r["skill_seconds"] for r in rows), 3),
+            "note": "含进程启动与写盘；skill 多做假设检查、效应量与留痕，通常比 naive 慢",
+        },
+        "fixtures": {
+            "mode": "package" if CASES == ROOT / "cases" else ("sibling" if CASES_TMP is None else "rebuilt_temp"),
+        },
     }
     Path(args.json_out).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    shutil.rmtree(OUT, ignore_errors=True)
+    if CASES_TMP is not None:
+        shutil.rmtree(CASES_TMP, ignore_errors=True)
     print(json.dumps({"report": "baseline_compare", "totals": totals, "delta": report["delta"]}, ensure_ascii=False, indent=1))
     return 0
 

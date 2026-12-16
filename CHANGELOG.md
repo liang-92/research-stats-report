@@ -164,3 +164,39 @@
 - 夹具重建后 `run_selftest` 三案例 `facts_bad=[]`、`internal_bad=[]`、确定性 true，rc=0；`fault_injection` 9/9；`reference_compare` 54/54、`max_rel_err=1.8e-9`；`verify_claims --negative-test` 注入全部被拦，rc=0。
 - 示例库建好后管线两版均 `status=ok`、`rc=0`、`failures=[]`、`variables=2`、8 个产物，`contract_guard` 仍 `pass`；改列亲和性判定前后，示例案例除 `run.jsonl` 外 7 个产物哈希逐一相同。
 - 与 0.6.0 契约 diff（同一输入、同一命令）：result.json 顶层 10 → 11 键，新增仅 `failures`（list），删除 0、类型变化 0；全递归 43 → 44，同样只多这一个键。
+## 0.6.2 — 2026-12-16（一键 demo、边界用例、基线可复算）
+
+现象
+- 干净解压后必须先在包里找到并手工跑 `examples/build_example.py` 才能跑主管线，README/SKILL 的最小路径是两条命令；平台复评口径里"第一条命令必须直接跑通"不满足。
+- 基线增益只有六项计数，缺耗时、人工步骤数、字段覆盖三项；`cases/` 不随包分发时 `baseline_compare.py` 直接找不到夹具，数字无法在干净解压目录复算。
+- 小样本、缺失组、非正态三类边界没有专门用例，只有笼统的"组数不足"提示。
+
+修复
+- `scripts/stats_pipeline.py` 新增 `maybe_bootstrap_demo()`：只有"输入目录等于包内 `examples/case-minimal/input` 且 `assay.db` 不存在"时自动调用 `examples/build_example.py` 建库，`run.jsonl` 记 `demo_bootstrap`（builder、rc、db_exists、stdout 尾巴）。其他目录仍走 `validate_inputs()` 的 `db_missing` 结构化报错，不会把缺库静默吞掉。
+- `selftest/edge_cases.py`（新增，stdlib sqlite 现场造库）：小样本（两组各 3 行）、缺失组（一组全缺失）、非正态（三组指数分布）。断言不崩、`status ∈ {ok, partial}`、描述统计有行、缺失组不产生 failed 项、非正态走 `kruskal_wallis`。
+- `selftest/baseline_compare.py`：`cases_dir()` 改为三级回落——包内 `cases/` → 上级 `_evidence/cases_B` → 用 `selftest/cases_blob.py --dest <临时目录>` 现场重建（用后清理），命令在干净解压目录也能复算；每条用例增加 `skill_seconds` / `baseline_seconds` / `manual_steps`，报告新增 `manual_steps`（每例 5 → 2）与 `seconds` 两节。
+- `README.md`、`SKILL.md` 最小路径改为一条命令，并补 `edge_cases.py` / `baseline_compare.py` 两条自测命令；`audit/redteam.md` 全文并入 `audit/defect_log.md` 以腾文件位（内容一字未删），包内仍 50 文件。
+- `selftest/run_selftest.py` 的 `cases_dir()` 改为三级：包内 `cases/` → 上级 `_evidence/cases_B` → `cases_blob.materialize()` 到临时目录；案例数为 0 或重建失败时 rc=1、`summary.status=failed`、`reason=no_cases`，不再 0 案例 pass。`selftest/runs/` 改到临时目录，跑完清理。
+
+复测（pandas 3.1.2 与 2.2.3 各一遍）
+- 干净副本、删掉 `assay.db` 后只跑一条命令：`{"status": "ok", "case_id": "case-minimal"}`、rc=0、8 个产物、`failures=[]`，`run.jsonl` 有 `demo_bootstrap`。
+- 非示例目录缺库：`{"status": "failed", "case_id": "x"}`、rc=1、`error_code=db_missing`。
+- `edge_cases.py` 3/3：small_sample `ok`/`student_t`、missing_group `ok`/无 failed 项、non_normal `ok`/`kruskal_wallis`。
+- `baseline_compare.py` rc=0：假设检查 21 vs 0、方法误用 12 vs 0（差值列在 delta）、效应量 5 vs 0、区间 9 vs 0、校正组对 18 vs 0、留痕 66 vs 3；人工步骤 15 vs 6（每例 5 → 2）。耗时如实记：三例合计约 13–15 s vs 34–37 s（同机单次，逐次有波动，精确值见 `gain_report.json` 的 `seconds` 节），skill 更慢（多做假设检查、效应量与留痕），不粉饰。
+- 契约不变：`result.json` / `tests.json` / `desc_stats.csv` 字段与 0.6.1 一致，`failures` 仍按 `contract_allows_extra` 条件输出。
+
+## 0.6.3 — 2026-12-16（规范增益报告置于包根；三块标题对齐）
+
+背景：第二轮评分反馈两处包内可修项——根目录缺规范 `gain_report.json`（"使用增益"与"增益报告/效率与轮次"计分项）；`SUBMISSION.md` 首节标题 `## 这是一个什么任务` 缺字面"好任务"，三块齐全判定为 False。本轮只迁位置、同步引用与标题，不动统计判定逻辑。
+
+变更
+- 将真实运行产物 `gain_report.json` 从 `selftest/` 迁到包根（移动不是新增，包内仍 50 个文本文件）。
+- `selftest/baseline_compare.py` 的 `--json-out` 默认值从 `selftest/gain_report.json` 改为 `<包根>/gain_report.json`，文档字符串补注"中间产物全部落临时目录，跑完清理"。
+- 同步路径引用：`README.md`、`RUBRIC.md`、`SUBMISSION.md`、`audit/defect_log.md`、`CHANGELOG.md`；`selftest/run_selftest.py` 不引用 gain_report，无需改动。
+- `SUBMISSION.md` 首节标题改为 `## 好任务：这是一个什么任务`，与 `## 好作品体现在哪`、`## 好效果用什么证明` 三块齐全，正文未删。
+- 耗时口径同步：根 `gain_report.json` 为干净解压副本（夹具由 `cases_blob.py` 现场重建到临时目录，`fixtures.mode=rebuilt_temp`）的真实输出，本次实测三例合计 4.605 s → 13.637 s（前轮 13.133 s → 35.212 s，同机单次有波动）；`SUBMISSION.md` 的单例耗时与总耗时行按本次实测更新，仍如实记 skill 更慢。
+- 版本升至 0.6.3；`compliance.json` 按最终包重算。
+
+复测（干净解压副本，pandas 3.1.2）
+- `selftest/baseline_compare.py` rc=0：假设检查 21 vs 0、方法误用 12 vs 0、效应量 5 vs 0、区间 9 vs 0、校正组对 18 vs 0、留痕 66 vs 3；人工步骤 15 vs 6；人工补写 9 vs 0；夹具 `mode=rebuilt_temp`。
+- 输出契约 `desc_stats.csv` / `tests.json` / `result.json` 字段与 0.6.2 一致。

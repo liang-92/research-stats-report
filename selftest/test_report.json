@@ -35,7 +35,7 @@
         "tests.json": 8971,
         "interpretation.md": 4326,
         "method_choice.md": 1144,
-        "schema.json": 4655,
+        "schema.json": 4653,
         "manifest.json": 777,
         "run.jsonl": 2269,
         "result.json": 4209
@@ -153,7 +153,7 @@
         "tests.json": 11250,
         "interpretation.md": 5157,
         "method_choice.md": 1624,
-        "schema.json": 2569,
+        "schema.json": 2567,
         "manifest.json": 769,
         "run.jsonl": 1606,
         "result.json": 5096
@@ -346,7 +346,7 @@
         "tests.json": 10243,
         "interpretation.md": 4462,
         "method_choice.md": 1391,
-        "schema.json": 6566,
+        "schema.json": 6564,
         "manifest.json": 769,
         "run.jsonl": 2697,
         "result.json": 5385

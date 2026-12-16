@@ -19,6 +19,7 @@ import json
 import math
 import platform
 import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
@@ -72,6 +73,39 @@ class InputShapeError(RuntimeError):
         self.hint = hint
         # shape：输入形状不对（缺目录/缺库/计划写错）；corrupt：文件在但内容坏了（0 字节、非 SQLite 头）
         self.stage = stage
+
+
+def maybe_bootstrap_demo(input_dir: Path, db_path: Path, log: "RunLog") -> Path:
+    """一键 demo：跑包内示例时自动建 assay.db，用户只需一条命令。
+
+    只在"输入就是包内 examples/case-minimal/input 且库不存在"时触发；
+    其他目录仍然走 db_missing 结构化报错，不会把缺库静默吞掉。
+    """
+    if db_path.exists():
+        return db_path
+    pkg = Path(__file__).resolve().parents[1]
+    builder = pkg / "examples" / "build_example.py"
+    demo_input = (pkg / "examples" / "case-minimal" / "input").resolve()
+    try:
+        is_demo = input_dir.resolve() == demo_input
+    except OSError:
+        is_demo = False
+    if not (is_demo and builder.exists()):
+        return db_path
+    proc = subprocess.run(
+        [sys.executable, str(builder)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    built = db_path.exists()
+    log.add(
+        "demo_bootstrap",
+        "ok" if built else "failed",
+        {"builder": str(builder.name), "rc": proc.returncode, "db_exists": built, "stdout": (proc.stdout or "").strip()[-200:]},
+    )
+    return db_path
 
 
 def validate_inputs(input_dir: Path, db_path: Path, case: dict) -> None:
@@ -893,6 +927,8 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
         db_path = Path(db_name) if Path(db_name).is_absolute() else input_dir / db_name
         table = table_override or case.get("table")
         plan = case.get("analysis_plan", []) or []
+        # 包内示例允许一条命令跑通：库不存在时自动建；其他目录仍报 db_missing
+        db_path = maybe_bootstrap_demo(input_dir, db_path, log)
         # 打开数据库之前先体检：缺库/0 字节/不是 SQLite 时给可读报错，不让 sqlite3 抛原始 OperationalError
         validate_inputs(input_dir, db_path, case)
         log.add("validate_input", "ok", {"db": db_path.name, "bytes": db_path.stat().st_size, "plan_items": len(plan)})

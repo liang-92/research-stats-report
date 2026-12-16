@@ -7,7 +7,7 @@
 | 维度 | 分值 | 本包对应产物（文件 / 字段） | 状态 | 缺口或说明 |
 | :-- | :-- | :-- | :-- | :-- |
 | 实际效果 | 40 | `result.json`（`status`、`n_rows`、`variables`、`key_findings`、`assumptions`、`uncertainties`、`table_selection`）、`tests.json`（每个比较的 method / statistic / df / p / p_text / 效应量 / 95% 区间）、`interpretation`、`schema.json`（强制转换与分箱记录）、`run.jsonl`（逐步事件） | 覆盖 | 三套 UCI 数据上 13 条已知事实、26 项内部一致性，逐条绑定 `selftest/test_report.json`；平台真实案例不在包内 |
-| 使用增益 | 25 | `baseline/baseline_naive.py`、`selftest/baseline_compare.py` → `selftest/gain_report.json`、`selftest/quality_rating.py` → `selftest/quality_report.json` | 覆盖 | 同一输入两侧各跑一次，产物分开落盘；指标为假设检查次数、方法误用次数、效应量个数、区间个数、事后比较组对、留痕条数，外加四项质量评分。基线由本包作者写，缓解办法是基线代码全文交付，评审可替换重跑 |
+| 使用增益 | 25 | `baseline/baseline_naive.py`、`selftest/baseline_compare.py` → `gain_report.json`、`selftest/quality_rating.py` → `selftest/quality_report.json` | 覆盖 | 同一输入两侧各跑一次，产物分开落盘；指标为假设检查次数、方法误用次数、效应量个数、区间个数、事后比较组对、留痕条数，外加四项质量评分。基线由本包作者写，缓解办法是基线代码全文交付，评审可替换重跑 |
 | 创新增益 | 15 | `selftest/claim_edges.py`（整体显著但两两不显著的措辞边界）、`selftest/table_variant.py`（t1 改名 + t2 干扰表仍选对表）、`selftest/iris_version.py`（bezdek 版与原始 UCI 的差异与 sha256）、`selftest/verify_claims.py`（结论句与数值的一致性，含 4 个故意写错的负例） | 覆盖 | 负例是这套校验的关键：只报"9 条结论全过"没有意义，能拦住写错的才算数 |
 | 可靠体验 | 10 | `selftest/fault_injection.py` → `selftest/fault_report.json`（空表、损坏库、缺列、类型漂移、极小样本、常量列、60% 缺失、连续列误当分组、契约缺失）、`result.json.status` 三值（ok / partial / failed）、`LIMITS.md` | 覆盖 | 每类故障同时断言"必须出现"与"必须不出现"，例如类型漂移必须留 `coerced_extra_na` 且不许整单失败 |
 | 生态贡献 | 10 | `SKILL.md`、`README.md`、`USAGE.md`、`examples/`（最小案例 + `build_example.py` 现场建库）、`references/`（`notes.md`、`iris_provenance.json`）、本文件 | 覆盖 | 最小案例用脚本建库而不是随包放 `.db`，因为题面只收文本文件 |
@@ -29,14 +29,14 @@
 
 ```bash
 python selftest/run_selftest.py            # 3 案例 × 3 次，写 selftest/test_report.json
-python selftest/baseline_compare.py        # 两侧对照，写 selftest/gain_report.json
+python selftest/baseline_compare.py        # 两侧对照，写 gain_report.json
 python selftest/quality_rating.py          # 四项质量评分，写 selftest/quality_report.json
 python selftest/fault_injection.py         # 9 类故障，写 selftest/fault_report.json
 python selftest/verify_claims.py           # 结论与数值一致性 + 负例，打印 checked / passed / failed
 python selftest/reference_compare.py       # 54 项参考数值对照
 ```
 
-`selftest/runs/`、`selftest/gain_runs/` 是运行期目录，不入包。
+`selftest/runs/`、`selftest/gain_runs/` 已在临时目录运行并清理，不入包。
 
 ## 与上一版的差异（v0.6.0）
 

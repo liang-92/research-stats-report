@@ -10,8 +10,8 @@
   "counted_files": 49,
   "text_files": 49,
   "binary_files": 0,
-  "total_bytes": 415184,
-  "text_bytes": 415184,
+  "total_bytes": 436492,
+  "text_bytes": 436492,
   "binary_bytes": 0,
   "excluded_dirs": [
     "__pycache__",
@@ -36,13 +36,7 @@
     },
     {
       "path": "audit/defect_log.md",
-      "bytes": 4831,
-      "text": true,
-      "utf8": true
-    },
-    {
-      "path": "audit/redteam.md",
-      "bytes": 5855,
+      "bytes": 10784,
       "text": true,
       "utf8": true
     },
@@ -60,7 +54,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 14451,
+      "bytes": 19704,
       "text": true,
       "utf8": true
     },
@@ -89,6 +83,12 @@
       "utf8": true
     },
     {
+      "path": "gain_report.json",
+      "bytes": 3317,
+      "text": true,
+      "utf8": true
+    },
+    {
       "path": "GITHUB_URL.txt",
       "bytes": 58,
       "text": true,
@@ -108,7 +108,7 @@
     },
     {
       "path": "README.md",
-      "bytes": 3032,
+      "bytes": 3633,
       "text": true,
       "utf8": true
     },
@@ -126,7 +126,7 @@
     },
     {
       "path": "RUBRIC.md",
-      "bytes": 5143,
+      "bytes": 5140,
       "text": true,
       "utf8": true
     },
@@ -162,13 +162,13 @@
     },
     {
       "path": "scripts/stats_pipeline.py",
-      "bytes": 56762,
+      "bytes": 58125,
       "text": true,
       "utf8": true
     },
     {
       "path": "selftest/baseline_compare.py",
-      "bytes": 7460,
+      "bytes": 10124,
       "text": true,
       "utf8": true
     },
@@ -203,6 +203,12 @@
       "utf8": true
     },
     {
+      "path": "selftest/edge_cases.py",
+      "bytes": 5496,
+      "text": true,
+      "utf8": true
+    },
+    {
       "path": "selftest/empty_product.py",
       "bytes": 6783,
       "text": true,
@@ -223,12 +229,6 @@
     {
       "path": "selftest/fault_report.json",
       "bytes": 6093,
-      "text": true,
-      "utf8": true
-    },
-    {
-      "path": "selftest/gain_report.json",
-      "bytes": 2549,
       "text": true,
       "utf8": true
     },
@@ -282,7 +282,7 @@
     },
     {
       "path": "selftest/run_selftest.py",
-      "bytes": 13007,
+      "bytes": 15185,
       "text": true,
       "utf8": true
     },
@@ -306,13 +306,13 @@
     },
     {
       "path": "SKILL.md",
-      "bytes": 8800,
+      "bytes": 8837,
       "text": true,
       "utf8": true
     },
     {
       "path": "SUBMISSION.md",
-      "bytes": 10144,
+      "bytes": 12997,
       "text": true,
       "utf8": true
     },
