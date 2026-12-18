@@ -16,10 +16,13 @@
 | D10 | P1 | 自测正则误伤：用子串 `p=0.0` 判断，把正常的 `p=0.0548` 判成违规，三案例全红 | 自测首次运行 `internal_bad` 三案例均为 `interpretation_no_p_zero` | 改为带边界正则 `p\s*=\s*0(?:\.0+)?(?![.\d])` | 自测 3 案例全绿，26 条一致性 0 失败 |
 | D11 | P2 | 增益对比对整数取 `len()` 直接 TypeError | `baseline_compare.py` 首次运行堆栈 | 改从基线报告数 findings 条数 | 增益对比跑通，六指标有数 |
 | D12 | P2 | `p=2.000e-06` 这类科学计数在正文中可读性一般 | 最小示例 A1 结论句 | 保留三档规则（`<1e-16` / 科学计数 / 四位小数），在 `references/method_selection.md` 写明取舍理由 | 不做进一步改动，属可接受的显示折衷 |
+| D13 | P0 | 二轮新增判定导致平台回退：TEXT 数值自动补收放大 `unknown_units`、缺单位/类型漂移/产物审计把正常结果降为 `partial`/`failed`；缺 `analysis_plan.type` 直接整单 `failed` | 平台第二轮实测 72.33 → 68.67；`selftest/input_shape.py` 与代码路径 | 恢复 0.6.0 数值列口径（只信 probe role）；状态只由分析项是否真正执行决定；缺 `type` 仅按题面契约字段 `outcome+group` / `x+y` 保守推断，不可推断才单项 `failed` 并写原因；产物审计仅在无任何可执行分析时判 `failed`，其余只作附加证据 | `input_shape.py` 16/16、`empty_product.py` 4/4、`edge_cases.py` 3/3、`fault_injection.py` 9/9、`run_selftest.py` 9 runs 全过（详见本版报告） |
+| D14 | P0 | 首屏示例路径被替换为只依赖包内示例的路径，平台主命令 `/input` `/app/output` 不再出现在首屏；本地真实案例路径仍写 `cases\...` 而干净解压没有该目录 | `SKILL.md` / `USAGE.md` / `README.md` 二轮文本 | `SKILL.md` 首屏恢复平台主命令并并列干净解压可复现的示例命令（自动建库）；`USAGE.md` 真实案例段补 `cases_blob.py --dest cases` 重建前置；`README.md` 标注 `cases/` 不随包分发 | 干净解压副本按首屏命令实跑 `status=ok`、rc=0、8 产物；`USAGE` 重建命令产出三案例目录 |
+| D15 | P0 | 补充核验发现：`analysis_plan` 非数组或条目非对象仍整单 `failed`；`paired/design` 非契约字段也被用于 type 推断；全 TEXT 非数值列在组间比较时抛 Kruskal `ValueError` 走兜底而非清晰失败 | r3.1 定向场景 `plan_not_list` / `plan_item_not_object` / `noncontract_fields_only` / `missing_type_noncontract_only` / `all_text_non_numeric` | `validate_inputs` 改为返回 warning 列表并写入 `uncertainties`（`plan_not_list` / `plan_item_not_object`）；新增 `normalize_plan` 仅保留可分析项；`resolve_plan_type` 删除 `paired/design` 推断；组间比较全 NaN 时返回 `not_applicable` 并写清原因，由产物审计给出清晰失败 | `input_shape.py` 16/16；9 个定向场景 `r31_scenario_log.txt`：非 list/非对象 `status=ok`、可解析 TEXT `status=ok`、全 TEXT 非数值 `status=failed` 且点名 `desc_stats.csv no_data_rows` |
 
 ## 清零结论
 
-- P0：D01–D04，全部修复并复测通过。
+- P0：D01–D04、D13–D15，全部修复并复测通过。
 - P1：D05–D10，全部修复并复测通过。
 - P2：D11 已修，D12 为显式取舍，记在此处以免下次被当成新问题重开。
 

@@ -22,21 +22,42 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+try:
+    import cases_blob
+except Exception:  # noqa: BLE001
+    cases_blob = None
+
+_CASES_TMP: Path | None = None
 
 
 def cases_dir() -> Path:
-    """夹具目录：包内 cases/ 优先；交付包不含夹具时回落上级 _evidence/cases_B。"""
+    """夹具目录：包内 cases/ 优先；其次 _evidence/cases_B；都没有就现场重建到临时目录。"""
+    global _CASES_TMP
     local = ROOT / "cases"
     if local.exists():
         return local
-    return ROOT.parent / "_evidence" / "cases_B"
+    alt = ROOT.parent / "_evidence" / "cases_B"
+    if alt.exists():
+        return alt
+    if cases_blob is None:
+        raise SystemExit("找不到夹具：包内 cases/、_evidence/cases_B、cases_blob 均不可用")
+    tmp = Path(tempfile.mkdtemp(prefix="stats_fault_cases_"))
+    cases_blob.materialize(tmp)
+    if not any(tmp.glob("case-*")):
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise SystemExit("cases_blob 重建夹具失败")
+    _CASES_TMP = tmp
+    return tmp
 
 SCRIPTS = ROOT / "scripts"
 BASE_CASE = cases_dir() / "case-iris"
-WORK = ROOT / "selftest" / "fault_runs"
+WORK = Path(tempfile.mkdtemp(prefix="stats_fault_runs_"))
 
 
 def copy_case(target: Path) -> Path:
@@ -334,6 +355,9 @@ def main(argv: list[str] | None = None) -> int:
         if not c["passed"]:
             bad = [x["name"] for x in c["expected"] if not x["ok"]] + [x["name"] for x in c["forbidden"] if x["ok"]]
             print("FAIL", c["fault"], bad)
+    shutil.rmtree(WORK, ignore_errors=True)
+    if _CASES_TMP is not None:
+        shutil.rmtree(_CASES_TMP, ignore_errors=True)
     return 0 if report["status"] == "pass" else 1
 
 

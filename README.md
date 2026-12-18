@@ -23,7 +23,7 @@
 
 ## 三个真实数据集
 
-`cases/` 下三个案例全部来自 UCI 公开数据，用 `scripts/build_datasets.py` 从原始文件重建：
+`cases/`（不随包分发；需要时用 `python selftest\cases_blob.py --dest cases` 现场重建）下三个案例全部来自 UCI 公开数据，用 `scripts/build_datasets.py` 从原始文件重建：
 
 | 案例 | 数据 | 行数 | 分析 |
 |-|-|-|-|
@@ -39,7 +39,7 @@
     scripts/                  五个可执行脚本
     rules 不在本包           —— 统计规则以常量和选择树固化在 stats_lib.py
     references/               方法口径、报告写法、输出契约
-    cases/                    三个真实案例的输入（含 SQLite 库）
+    cases/                    可选夹具目录（不随包分发；需要时用 cases_blob.py 重建）
     examples/                 最小可运行示例与生成脚本
     baseline/                 朴素基线（用于量化增益）
     selftest/                 自测、破坏性测试、增益对比、已知事实

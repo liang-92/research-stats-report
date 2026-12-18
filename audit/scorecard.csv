@@ -10,7 +10,7 @@ E8,实际效果,结果可复现,5,5,固定 bootstrap 种子，三次运行 tests
 G1,使用增益,假设检查覆盖,5,3,21 项假设检查属功能计数，已改以四项质量评分为主证据（2.0→5.0），功能计数降为辅助，扣 2,scripts/stats_pipeline.py:165-260,gain_report.json → skill.assumption_checks=21 baseline=0
 G2,使用增益,方法误用清零,5,4,方法误用 baseline 12→0 有可复跑记录，基线为本方所写，扣 1,scripts/stats_pipeline.py:149-216,gain_report.json → skill.misuse=0 baseline=12；故障 f08 判 not_applicable
 G3,使用增益,人工补写量下降,5,4,结论/方法理由/解读全部自动生成，人工补写 9→0，基线为本方所写，扣 1,scripts/stats_pipeline.py:458；selftest/baseline_compare.py,gain_report.json → manual_fill_in.skill=0 baseline=9
-G4,使用增益,可追溯留痕,5,5,coercions/derives/run.jsonl/tests.json 四路留痕,"scripts/stats_pipeline.py:91-147,68-88；scripts/db_probe.py",gain_report.json → trace_records skill=60 baseline=3
+G4,使用增益,可追溯留痕,5,5,coercions/derives/run.jsonl/tests.json 四路留痕,"scripts/stats_pipeline.py:91-147,68-88；scripts/db_probe.py",gain_report.json → trace_records skill=63 baseline=3
 G5,使用增益,上手成本,5,5,SKILL.md 首屏给出三行最小可执行路径，上手成本已降到文档第一屏,README.md:1-60；USAGE.md,python examples\build_example.py → 32 行示例跑通
 I1,创新,方法选择成为可审计决策记录,5,5,假设结果与选法理由同时落盘，method_choice.md 单独成文并写替代方案,scripts/stats_pipeline.py:165-330；out/case-iris/method_choice.md；innovation.md:1-20,type out\case-wine\method_choice.md
 I2,创新,以可追溯为约束设计产物,5,5,数值/数据/执行三条溯源链，静默丢样本被消除,innovation.md:22-40；故障 f04 报告,fault_report.json → f04 passed

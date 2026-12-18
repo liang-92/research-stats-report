@@ -10,7 +10,7 @@
         "effect_sizes": 1,
         "intervals": 3,
         "corrected_pairs": 6,
-        "trace_records": 22
+        "trace_records": 21
       },
       "baseline": {
         "assumption_checks": 0,
@@ -21,8 +21,8 @@
         "trace_records": 1,
         "pairs_tested": 0
       },
-      "skill_seconds": 3.636,
-      "baseline_seconds": 1.469,
+      "skill_seconds": 5.978,
+      "baseline_seconds": 4.552,
       "skill_manual_steps": 2,
       "baseline_manual_steps": 5,
       "skill_manual_conclusions_missing": 0,
@@ -36,7 +36,7 @@
         "effect_sizes": 2,
         "intervals": 3,
         "corrected_pairs": 6,
-        "trace_records": 17
+        "trace_records": 16
       },
       "baseline": {
         "assumption_checks": 0,
@@ -47,8 +47,8 @@
         "trace_records": 1,
         "pairs_tested": 6
       },
-      "skill_seconds": 4.392,
-      "baseline_seconds": 1.603,
+      "skill_seconds": 5.46,
+      "baseline_seconds": 2.976,
       "skill_manual_steps": 2,
       "baseline_manual_steps": 5,
       "skill_manual_conclusions_missing": 0,
@@ -62,7 +62,7 @@
         "effect_sizes": 2,
         "intervals": 3,
         "corrected_pairs": 6,
-        "trace_records": 27
+        "trace_records": 26
       },
       "baseline": {
         "assumption_checks": 0,
@@ -73,8 +73,8 @@
         "trace_records": 1,
         "pairs_tested": 6
       },
-      "skill_seconds": 5.609,
-      "baseline_seconds": 1.533,
+      "skill_seconds": 8.286,
+      "baseline_seconds": 2.887,
       "skill_manual_steps": 2,
       "baseline_manual_steps": 5,
       "skill_manual_conclusions_missing": 0,
@@ -88,7 +88,7 @@
       "effect_sizes": 5,
       "intervals": 9,
       "corrected_pairs": 18,
-      "trace_records": 66
+      "trace_records": 63
     },
     "baseline": {
       "assumption_checks": 0,
@@ -105,7 +105,7 @@
     "effect_sizes": 5,
     "intervals": 9,
     "corrected_pairs": 18,
-    "trace_records": 63
+    "trace_records": 60
   },
   "manual_fill_in": {
     "skill": 0,
@@ -121,8 +121,8 @@
     }
   },
   "seconds": {
-    "baseline_total": 4.605,
-    "skill_total": 13.637,
+    "baseline_total": 10.415,
+    "skill_total": 19.724,
     "note": "含进程启动与写盘；skill 多做假设检查、效应量与留痕，通常比 naive 慢"
   },
   "fixtures": {

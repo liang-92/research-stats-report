@@ -1,14 +1,15 @@
 #!/usr/bin/env python
-"""空产物断言：desc_stats.csv 没有数据行时，result.json 不许报 ok。
+"""空产物断言：只有真正无法执行（无任何数值列且没有任何检验跑通）时才判 failed。
 
 用法：
     cd 02_research-stats
     python selftest\\empty_product.py
 
 两个场景：
-  A 全文本库（没有任何可解析成数字的列）→ 必须 status=failed，failures 点名 desc_stats.csv；
+  A 全文本库（没有任何可解析成数字的列，检验也不可执行）→ 必须 status=failed，failures 点名 desc_stats.csv；
   B 正常数值库 → 必须 status=ok 且 failures 为空，证明这条守卫不误伤好输入。
 另有一条函数级断言：只有表头的 desc_stats.csv 会被 audit_outputs 记成 no_data_rows。
+产物审计只作附加证据：有数值列或任一检验跑通时绝不改变主状态。
 """
 
 from __future__ import annotations

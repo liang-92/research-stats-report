@@ -32,13 +32,13 @@
       ],
       "files": {
         "desc_stats.csv": 1914,
-        "tests.json": 8971,
-        "interpretation.md": 4326,
-        "method_choice.md": 1144,
-        "schema.json": 4653,
+        "tests.json": 16086,
+        "interpretation.md": 5610,
+        "method_choice.md": 3311,
+        "schema.json": 4655,
         "manifest.json": 777,
-        "run.jsonl": 2269,
-        "result.json": 4209
+        "run.jsonl": 2075,
+        "result.json": 8586
       },
       "facts": [
         {
@@ -150,13 +150,13 @@
       ],
       "files": {
         "desc_stats.csv": 839,
-        "tests.json": 11250,
-        "interpretation.md": 5157,
-        "method_choice.md": 1624,
-        "schema.json": 2567,
+        "tests.json": 17334,
+        "interpretation.md": 6464,
+        "method_choice.md": 3638,
+        "schema.json": 2569,
         "manifest.json": 769,
-        "run.jsonl": 1606,
-        "result.json": 5096
+        "run.jsonl": 1453,
+        "result.json": 9519
       },
       "facts": [
         {
@@ -343,13 +343,13 @@
       ],
       "files": {
         "desc_stats.csv": 2789,
-        "tests.json": 10243,
-        "interpretation.md": 4462,
-        "method_choice.md": 1391,
-        "schema.json": 6564,
+        "tests.json": 16308,
+        "interpretation.md": 5753,
+        "method_choice.md": 3377,
+        "schema.json": 6566,
         "manifest.json": 769,
-        "run.jsonl": 2697,
-        "result.json": 5385
+        "run.jsonl": 2399,
+        "result.json": 9782
       },
       "facts": [
         {

@@ -122,9 +122,10 @@ def describe_numeric(values: pd.Series, unit: str = "", label: str = "") -> dict
         "skewness": None,
         "kurtosis": None,
         "ci95_mean": [None, None],
-        "distribution_note": "样本不足，无法描述",
+        "distribution_note": None,
     }
     if n == 0:
+        out["distribution_note"] = "样本不足，无法描述"
         return out
 
     mean = float(x.mean())
@@ -148,6 +149,25 @@ def describe_numeric(values: pd.Series, unit: str = "", label: str = "") -> dict
     if sd is not None and n > 1:
         lo, hi = stats.t.interval(0.95, n - 1, loc=mean, scale=sd / math.sqrt(n))
         out["ci95_mean"] = [round(float(lo), 9), round(float(hi), 9)]
+
+    if n < 3:
+        out["distribution_note"] = "样本不足，无法描述"
+        return out
+
+    skew_value = out.get("skewness")
+    if sd is not None and sd == 0:
+        shape = "零方差（取值全相同）"
+    elif skew_value is not None and skew_value > 0.5:
+        shape = "右偏"
+    elif skew_value is not None and skew_value < -0.5:
+        shape = "左偏"
+    else:
+        shape = "近似对称"
+    skew_text = "NA" if skew_value is None else f"{skew_value:g}"
+    out["distribution_note"] = (
+        f"n={n}，{shape}；偏度={skew_text}，"
+        f"范围=[{out['min']}, {out['max']}]，IQR={out['iqr']}"
+    )
     return out
 
 

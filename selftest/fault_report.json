@@ -113,7 +113,7 @@
         {
           "name": "仍能给出结论",
           "ok": true,
-          "detail": "partial"
+          "detail": "ok"
         }
       ],
       "forbidden": [
@@ -156,7 +156,7 @@
         {
           "name": "不崩",
           "ok": true,
-          "detail": "partial"
+          "detail": "ok"
         },
         {
           "name": "结论里说明无法检验",
@@ -178,7 +178,7 @@
         {
           "name": "仍产出结论",
           "ok": true,
-          "detail": "partial"
+          "detail": "ok"
         },
         {
           "name": "说明了缺失处理",

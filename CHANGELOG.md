@@ -200,3 +200,58 @@
 复测（干净解压副本，pandas 3.1.2）
 - `selftest/baseline_compare.py` rc=0：假设检查 21 vs 0、方法误用 12 vs 0、效应量 5 vs 0、区间 9 vs 0、校正组对 18 vs 0、留痕 66 vs 3；人工步骤 15 vs 6；人工补写 9 vs 0；夹具 `mode=rebuilt_temp`。
 - 输出契约 `desc_stats.csv` / `tests.json` / `result.json` 字段与 0.6.2 一致。
+
+## 0.7.0 — 2026-12-17（恢复第一轮正常路径判定；P0 回退修复）
+
+背景：平台两轮实测 72.33 → 68.67，测评定位到二轮新增行为造成回退——首屏示例路径被替换、`analysis_plan` 缺 `type` 直接 failed、产物审计降级、TEXT 数值自动补收放大单位告警并触发降级。本轮先恢复到 0.6.0 第一轮基线行为，不删减已有证据字段。
+
+修复
+- `scripts/stats_pipeline.py` 数值列口径恢复为 0.6.0：`numeric_cols` 只取 probe 判定为 `numeric` 且存在于表中的列，删除 TEXT 数值自动补收循环；`desc_stats`/`variables` 不再因额外 TEXT 数值列扩张，也不会多出缺单位项。分析计划引用的非数值列仍由 `coerce_numeric()` 转换并写 `coercions` 留痕。
+- 主状态判定恢复为"分析是否真正跑通"：任一分析项非 `ok` 或空表才 `partial`；缺单位、类型漂移只写 `uncertainties` 提示，不再单独触发 `partial`；正常有效输入保持 `status=ok`（含分析计划引用 TEXT 数值列、经转换后检验 `ok` 的情况）。
+- 产物审计 `audit_outputs()` 保留为附加证据：`failures` 仍在契约允许时输出、`run.jsonl` 记录审计事件；但只有"没有任何数值列且没有任何检验跑通"的客观不可执行输入才判 `failed`，正常输入绝不因审计降级。
+- `validate_inputs()` 删除 `plan_item_no_type` 硬失败；新增 `resolve_plan_type()`：缺 `type` 时按必要字段保守推断（`outcome+group` → `group_compare`，`x+y` → `correlation`；0.7.1 更正：删除了 `paired:true`/`design:paired` 非契约字段推断），推断成功正常执行并写 `plan_type_inferred` 日志与 `type_source`；无法推断才把该条标 `failed` 并在 `conclusion` 写清缺少的字段，整单 `partial`（退出码 0）。
+- 首屏恢复平台主命令 `python /skills/weekly-skill/scripts/stats_pipeline.py --input-dir /input --output-dir /app/output`，同时保留干净解压可复现的本地示例命令（`examples/case-minimal/input`，库不存在自动 `demo_bootstrap`）；`USAGE.md` 真实案例段补 `cases_blob.py --dest cases` 前置重建步骤；`README.md` 标注 `cases/` 不随包分发。
+- 保留二轮新增附件证据与错误提示：`InputShapeError` 结构化 `error_code`/`hint`、`validate_input` 日志、`maybe_bootstrap_demo()`、`failures`（契约允许时）、`selftest/input_shape.py`、`selftest/empty_product.py`、`edge_cases.py`。
+
+自测与边界证据更新
+- `selftest/input_shape.py` 扩为 9 场景：在原 6 项上新增"缺单位仅提示仍 ok""缺 type 可推断仍 ok（两分析项均 ok）""缺 type 且无可推断字段→单项 failed、整单 partial"。
+- `selftest/fault_injection.py` 夹具三级回落补上 `cases_blob` 临时重建，运行目录改到系统临时目录并清理，干净解压副本可直接运行。
+- `selftest/empty_product.py` 文档同步新口径：全文本且检验不可执行才 `failed`；正常数值库必须 `ok` 且 `failures=[]`。
+
+复测（pandas 3.1.2，Windows，Python 3.13；干净解压副本结果见交付记录）
+- `selftest/run_selftest.py`：cases=3、runs_total=9、facts_checked=13、facts_failed=0、internal_checked=26、internal_failed=0、deterministic_all=true、status=pass、rc=0。
+- `selftest/input_shape.py` 9/9 rc=0；`selftest/empty_product.py` 4/4 rc=0；`selftest/edge_cases.py` 3/3 rc=0；`selftest/fault_injection.py` 9/9 rc=0。
+- `selftest/baseline_compare.py` rc=0：假设检查 21 vs 0、方法误用 12 vs 0、效应量 5 vs 0、区间 9 vs 0、校正组对 18 vs 0、留痕 63 vs 3（delta 60）、人工补写 9→0、人工步骤 15 vs 6；耗时以根 `gain_report.json` 为真实最终版，仍如实记 skill 更慢。
+- 三案例与第一轮 0.6.0 对比：主命令均 rc=0、status=ok、8 产物齐全、n_rows 与 variables 数量一致、tests 方法与 status 全 ok、关键 result 字段不减少（多 `failures: []` 附加字段与 `validate_input` 日志）。
+
+## 0.7.1 — 2026-12-17（送复测前补充核验：结构异常降为提示、TEXT 双场景、契约字段推断）
+
+背景：主控送复测前要求核实三点——`analysis_plan` 非数组或条目非对象是否仅 warning/uncertainty；"声明 TEXT 但内容可解析数值"与"全 TEXT 非数值列"须分开实测；缺 `type` 只使用题面契约字段推断，无法推断时整单 `partial` 且 rc=0，显式未知 `type` 明确失败，`result.json` 原有必填字段不减少。本轮不改首轮正常路径判定，只补结构异常容错与证据。
+
+修复
+- `validate_inputs()` 返回值改为 warning 列表，不再对 `plan_not_list` / `plan_item_not_object` 抛 `InputShapeError`；`normalize_plan()` 对非数组保持单条契约对象、过滤数组中非对象项；warning 写入 `uncertainties`（前缀"输入结构提示（code）："）并以 `input_shape_warning` 记入 `run.jsonl`，正常分析继续执行、主状态不变。
+- `resolve_plan_type()` 只保留显式 `type` 与题面契约字段推断：`outcome+group` → `group_compare`，`x+y` → `correlation`；`paired` 必须显式写 `type`。缺 `type` 且只有 `paired/design` 等非契约字段时不推断，该条 `failed` 并写明缺少字段与推断规则，整单 `partial`、rc=0；显式未知 `type` 仍逐条 `failed` 并给出支持类型，整单 `partial`、rc=0。
+- 分析分派增加必要字段守卫：显式 `group_compare` 缺 `outcome/group`、`correlation`/`paired` 缺 `x/y` 时仅该条 `failed` 并写清缺少字段，不再抛 `KeyError`。
+- `analyse_group_compare()` 对分析计划列全为不可解析值（有效样本 0）返回 `status=not_applicable` 并写结论"数值列 … 没有可解析的数值（有效样本 0），无法进行组间比较"；随后产物审计在无任何可执行分析时给出 `status=failed`、rc=1，`failures` 点名 `desc_stats.csv` 的 `no_data_rows`，`uncertainties` 说明无任何数值列且无分析项成功。
+- 口径分开记录：SQLite 声明 TEXT 但内容可解析数值时，probe 记 `declared_type=TEXT/role=text/numeric_share=0.0`，分析计划引用列由 `coerce_numeric()` 按需转换并写 `coercions.action=to_numeric_on_plan_column`，检验 `ok`、`failures=[]`，`audit_outputs` 仅 warning 且 `status_changed=false`，最终 `status=ok`、rc=0；全 TEXT 且内容非数值时最终 `status=failed`、rc=1 并点名空产物与原因。
+- `selftest/input_shape.py` 扩为 16 场景（新增 analysis_plan 非数组/非对象 warning、缺 type 仅契约字段/仅非契约字段、TEXT 可解析/全 TEXT 非数值、显式未知 type、result 必填字段完整）；`SKILL.md`、`RUBRIC.md`、`audit/defect_log.md` 同步口径。
+
+复测（干净解压副本，pandas 3.1.2，Windows，Python 3.13）
+- `selftest/input_shape.py` 16/16 rc=0；`selftest/run_selftest.py` cases=3、runs_total=9、facts_failed=0、internal_failed=0、deterministic_all=true、status=pass、rc=0；`selftest/empty_product.py` 4/4、`selftest/edge_cases.py` 3/3、`selftest/fault_injection.py` 9/9、`selftest/baseline_compare.py` rc=0。
+- 9 个定向命令场景（固定夹具见交付证据 `r31_scenario_log.txt`）：`plan_not_list` 与 `plan_item_not_object` 均 `status=ok`、rc=0 且 warning 进 `uncertainties`；`text_numeric_parseable` 为 `status=ok`、rc=0；`all_text_non_numeric` 为 `status=failed`、rc=1；`missing_type_inferred` 两项均 `ok`（`inferred_outcome_group` / `inferred_x_y`）；`noncontract_fields_only` 仅按 `x+y` 推断为 `correlation`；`missing_type_unusable` 与 `missing_type_noncontract_only` 均 `partial`、rc=0、单项 `failed` 并写清原因；`explicit_unknown_type` 为 `partial`、rc=0、结论"未知分析类型：anova_magic（支持 group_compare / correlation / paired）"。
+- 每场景 `result.json` 均含 `assumptions, case_id, failures, key_findings, n_rows, outputs, schema_declared, status, table_selection, uncertainties, variables`，原有必填字段未减少；与 v0.7.0 正常三案例对比 `rc=0/status=ok/n_rows/tests/outputs` 不变。
+
+
+## 0.7.2 — 2026-12-17（提升轮：全链路追溯与跨产物一致性）
+
+- `scripts/stats_pipeline.py`：correlation/paired 新增 `assumptions.normality`；新增 `enrich_traceability()`/`trace_summary()`，每项 tests 写 `method_selection`（selected/rule/criteria/alternatives/status）与 `traceability`（finding/conclusion/method/assumptions/test/effect_size/ci 引用 + raw_data db/sha256/table/columns/units/input_rows/analysis_n）；`tests.json` 顶层新增 `traceability_protocol`；`result.json` 新增 `key_findings[].trace` 与 `traceability_index`（原 11 必填键保留）；`interpretation.md`/`method_choice.md` 每项附可追溯行。主状态判定与群检验/效应量/CI 计算口径未改。
+- `selftest/verify_claims.py`：原始 SQLite 直读独立重算统计量/效应量/CI 结构/描述统计，核对 manifest/schema/引用/文本节/追溯摘要；`--negative-test` 保留 4 结论负例并新增 7 跨产物负例，实测 claims 9/9、cross 500/500、report_table_recompute 314/314、11/11 负例拦截；临时目录运行并清理。
+- `selftest/edge_cases.py`：扩为 8 用例 8/8（新增真实 iris 稀有组、真实 wine 45% 缺失、paired 零方差、paired Wilcoxon、paired t）。
+- 文档：`SKILL.md`/`SUBMISSION.md`/`RUBRIC.md` 同步 v0.7.2 追溯字段、五维得分差距审计/覆盖矩阵、正反例口径与公开来源调研记录；`compliance.json` 最终重生成。包内仍 50 个文本文件；未提交平台、未推 GitHub、未填表。
+
+## 0.7.3 — 2026-12-18（最终复核三项 P1 修复）
+
+- `scripts/stats_lib.py`：`describe_numeric()` 的 `distribution_note` 先置 `None`，n=0 或 n<3 写“样本不足，无法描述”，n≥3 按零方差/偏斜/近似对称与偏度、范围、IQR 写入说明。
+- `scripts/stats_pipeline.py`：`analyse_paired` 的均值差 CI 改为配对差 x−y 的配对 t 区间（`mean_diff_ci95`，兼容 `ci95`），`cohens_dz_ci95` 单独在配对差上 bootstrap；新增 `normalize_unit_label`/`combined_unit`/`parse_dictionary_units`（兼容两列/三列表）和 `detect_text_numeric_columns`，TEXT 数值列进入 numeric_cols、desc_stats、tests 与单位映射，无量纲写 `unitless`；`analyse_correlation`/`analyse_paired` 输出 `unit`/`unit_x`/`unit_y`。
+- `selftest/input_shape.py`、`selftest/edge_cases.py` 同步 TEXT 数值列证据口径：有 `schema.text_numeric_columns` 证据且无 audit failed；全 TEXT 非数值仍 failed。
+- 包内 49 个文本文件；未提交平台、未推 GitHub、未填表。

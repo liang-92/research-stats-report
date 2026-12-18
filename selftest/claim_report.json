@@ -239,5 +239,2603 @@
       ]
     }
   ],
-  "negative_all_blocked": true
+  "negative_all_blocked": true,
+  "cross_artifact_cases": [
+    {
+      "case": "case-concrete",
+      "checked": 165,
+      "passed": 165,
+      "failed": 0,
+      "recompute_checked": 103,
+      "recompute_passed": 103,
+      "checks": [
+        {
+          "name": "artifact.result_required_keys",
+          "passed": true,
+          "detail": "[]"
+        },
+        {
+          "name": "artifact.manifest_input_sha",
+          "passed": true,
+          "detail": "manifest={'file': 'concrete.db', 'sha256': 'bfc8a81cb32b764fc1238f8720c819e3406a4272199b38f238342d7f153e0bbb', 'bytes': 65536} actual=bfc8a81cb32b764fc1238f8720c819e3406a4272199b38f238342d7f153e0bbb/65536"
+        },
+        {
+          "name": "artifact.manifest_outputs_exist",
+          "passed": true,
+          "detail": "{'desc_stats': 'desc_stats.csv', 'tests': 'tests.json', 'interpretation': 'interpretation.md', 'method_choice': 'method_choice.md', 'schema': 'schema.json', 'run_log': 'run.jsonl'}"
+        },
+        {
+          "name": "artifact.result_outputs_equal_manifest",
+          "passed": true,
+          "detail": "{'desc_stats': 'desc_stats.csv', 'tests': 'tests.json', 'interpretation': 'interpretation.md', 'method_choice': 'method_choice.md', 'schema': 'schema.json', 'run_log': 'run.jsonl'} vs {'desc_stats': 'desc_stats.csv', 'tests': 'tests.json', 'interpretation': 'interpretation.md', 'method_choice': 'method_choice.md', 'schema': 'schema.json', 'run_log': 'run.jsonl'}"
+        },
+        {
+          "name": "artifact.schema_db_table",
+          "passed": true,
+          "detail": "concrete.db/concrete vs concrete.db/concrete"
+        },
+        {
+          "name": "artifact.tests_table_nrows",
+          "passed": true,
+          "detail": "tests=concrete/1030 result_n=1030 raw=1030"
+        },
+        {
+          "name": "artifact.run_jsonl_valid",
+          "passed": true,
+          "detail": "lines=9"
+        },
+        {
+          "name": "artifact.trace_protocol_anchor",
+          "passed": true,
+          "detail": "{'db': 'concrete.db', 'sha256': 'bfc8a81cb32b764fc1238f8720c819e3406a4272199b38f238342d7f153e0bbb', 'table': 'concrete', 'input_rows': 1030}"
+        },
+        {
+          "name": "recompute.A1.group_n.<=7d",
+          "passed": true,
+          "detail": "stored=262 recomputed=262"
+        },
+        {
+          "name": "recompute.A1.group_mean.<=7d",
+          "passed": true,
+          "detail": "stored=22.308201996 recomputed=22.308201995770904"
+        },
+        {
+          "name": "recompute.A1.group_sd.<=7d",
+          "passed": true,
+          "detail": "stored=12.853385535 recomputed=12.853385534939594"
+        },
+        {
+          "name": "recompute.A1.group_quantiles.<=7d",
+          "passed": true,
+          "detail": "stored=18.51932536/12.66222674/30.242658157 recomputed=18.51932536/12.66222674/30.242658157"
+        },
+        {
+          "name": "recompute.A1.group_n.8-28d",
+          "passed": true,
+          "detail": "stored=487 recomputed=487"
+        },
+        {
+          "name": "recompute.A1.group_mean.8-28d",
+          "passed": true,
+          "detail": "stored=35.730325414 recomputed=35.730325413503074"
+        },
+        {
+          "name": "recompute.A1.group_sd.8-28d",
+          "passed": true,
+          "detail": "stored=14.328189109 recomputed=14.328189109325738"
+        },
+        {
+          "name": "recompute.A1.group_quantiles.8-28d",
+          "passed": true,
+          "detail": "stored=33.3016908/25.42787488/43.57660689 recomputed=33.301690799999996/25.427874879999997/43.57660689"
+        },
+        {
+          "name": "recompute.A1.group_n.29-90d",
+          "passed": true,
+          "detail": "stored=145 recomputed=145"
+        },
+        {
+          "name": "recompute.A1.group_mean.29-90d",
+          "passed": true,
+          "detail": "stored=47.641098138 recomputed=47.64109813843474"
+        },
+        {
+          "name": "recompute.A1.group_sd.29-90d",
+          "passed": true,
+          "detail": "stored=13.931079819 recomputed=13.931079819496068"
+        },
+        {
+          "name": "recompute.A1.group_quantiles.29-90d",
+          "passed": true,
+          "detail": "stored=46.6430514/36.63875464/56.14403068 recomputed=46.6430514/36.63875464/56.14403068"
+        },
+        {
+          "name": "recompute.A1.group_n.>90d",
+          "passed": true,
+          "detail": "stored=136 recomputed=136"
+        },
+        {
+          "name": "recompute.A1.group_mean.>90d",
+          "passed": true,
+          "detail": "stored=49.551428467 recomputed=49.551428467323525"
+        },
+        {
+          "name": "recompute.A1.group_sd.>90d",
+          "passed": true,
+          "detail": "stored=12.935779771 recomputed=12.935779771486825"
+        },
+        {
+          "name": "recompute.A1.group_quantiles.>90d",
+          "passed": true,
+          "detail": "stored=47.335630042/40.5239519/56.53013724 recomputed=47.33563004199999/40.5239519/56.53013724"
+        },
+        {
+          "name": "recompute.A1.test_statistic",
+          "passed": true,
+          "detail": "stored=354.683729849 recomputed=354.6837298485191"
+        },
+        {
+          "name": "recompute.A1.test_p",
+          "passed": true,
+          "detail": "stored=1.4437322796877967e-76 recomputed=1.4437322796877967e-76"
+        },
+        {
+          "name": "recompute.A1.test_df",
+          "passed": true,
+          "detail": "stored=3 recomputed=3"
+        },
+        {
+          "name": "recompute.A1.effect_raw",
+          "passed": true,
+          "detail": "stored=0.342771667 recomputed=0.34277166651902446"
+        },
+        {
+          "name": "recompute.A1.method_selection_self_consistent",
+          "passed": true,
+          "detail": "sel={'selected': 'kruskal_wallis', 'rule': '>=3 groups & not all_normal -> kruskal_wallis + dunn_holm', 'criteria': {'n_groups': 4, 'normality_alpha': 0.05, 'all_normal': False, 'variance_alpha': None, 'equal_variance': True}, 'alternatives': ['oneway_anova / welch_anova（正态且方差满足时）'], 'status': 'ok'} assumptions={'normality': {'alpha': 0.05, 'per_group': [{'label': '<=7d', 'method': 'shapiro_wilk',"
+        },
+        {
+          "name": "recompute.A1.ci95_shape",
+          "passed": true,
+          "detail": "ci=[0.299214341, 0.391178438]"
+        },
+        {
+          "name": "recompute.A2.n_raw",
+          "passed": true,
+          "detail": "stored=1030 recomputed=1030"
+        },
+        {
+          "name": "recompute.A2.pearson_r_raw",
+          "passed": true,
+          "detail": "stored=0.497832722 recomputed=0.4978327222748439"
+        },
+        {
+          "name": "recompute.A2.pearson_p_raw",
+          "passed": true,
+          "detail": "stored=1.3234579488354936e-65 recomputed=1.3234579488354936e-65"
+        },
+        {
+          "name": "recompute.A2.spearman_rho_raw",
+          "passed": true,
+          "detail": "stored=0.477601157 recomputed=0.4776011569132234"
+        },
+        {
+          "name": "recompute.A2.spearman_p_raw",
+          "passed": true,
+          "detail": "stored=8.334962696500977e-60 recomputed=8.334962696500977e-60"
+        },
+        {
+          "name": "recompute.A2.normality.x.p",
+          "passed": true,
+          "detail": "stored=2.0765235729118928e-16 recomputed=2.0765235729118928e-16"
+        },
+        {
+          "name": "recompute.A2.normality.x.flag",
+          "passed": true,
+          "detail": "stored=False recomputed=False"
+        },
+        {
+          "name": "recompute.A2.normality.y.p",
+          "passed": true,
+          "detail": "stored=9.023181248931863e-11 recomputed=9.023181248931863e-11"
+        },
+        {
+          "name": "recompute.A2.normality.y.flag",
+          "passed": true,
+          "detail": "stored=False recomputed=False"
+        },
+        {
+          "name": "recompute.A2.chosen_rule",
+          "passed": true,
+          "detail": "stored=spearman_rho expected=spearman_rho"
+        },
+        {
+          "name": "recompute.A2.effect_raw",
+          "passed": true,
+          "detail": "stored=0.477601157 recomputed=0.4776011569132234"
+        },
+        {
+          "name": "recompute.A2.ci95_shape",
+          "passed": true,
+          "detail": "ci=[0.429034342, 0.523414578]"
+        },
+        {
+          "name": "recompute.A2.method_selection_self_consistent",
+          "passed": true,
+          "detail": "sel={'selected': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'criteria': {'normality_alpha': 0.05, 'all_normal': False, 'per_variable': [{'variable': 'cement', 'method': 'shapiro_wilk', 'n': 1030, 'statistic': 0.958955647, 'p': 2.0765235729118928e-16, 'normal': False}, {'variable': 'strength', 'method': 'shapiro_wilk', 'n': 1030, 'statistic': 0.979792534, 'p': 9.023"
+        },
+        {
+          "name": "recompute.A3.n_raw",
+          "passed": true,
+          "detail": "stored=1030 recomputed=1030"
+        },
+        {
+          "name": "recompute.A3.pearson_r_raw",
+          "passed": true,
+          "detail": "stored=-0.289613476 recomputed=-0.2896134756904156"
+        },
+        {
+          "name": "recompute.A3.pearson_p_raw",
+          "passed": true,
+          "detail": "stored=2.3660726996002744e-21 recomputed=2.3660726996002744e-21"
+        },
+        {
+          "name": "recompute.A3.spearman_rho_raw",
+          "passed": true,
+          "detail": "stored=-0.308370669 recomputed=-0.3083706689177519"
+        },
+        {
+          "name": "recompute.A3.spearman_p_raw",
+          "passed": true,
+          "detail": "stored=3.957318088090533e-24 recomputed=3.957318088090533e-24"
+        },
+        {
+          "name": "recompute.A3.normality.x.p",
+          "passed": true,
+          "detail": "stored=1.4733856014643884e-10 recomputed=1.4733856014643884e-10"
+        },
+        {
+          "name": "recompute.A3.normality.x.flag",
+          "passed": true,
+          "detail": "stored=False recomputed=False"
+        },
+        {
+          "name": "recompute.A3.normality.y.p",
+          "passed": true,
+          "detail": "stored=9.023181248931863e-11 recomputed=9.023181248931863e-11"
+        },
+        {
+          "name": "recompute.A3.normality.y.flag",
+          "passed": true,
+          "detail": "stored=False recomputed=False"
+        },
+        {
+          "name": "recompute.A3.chosen_rule",
+          "passed": true,
+          "detail": "stored=spearman_rho expected=spearman_rho"
+        },
+        {
+          "name": "recompute.A3.effect_raw",
+          "passed": true,
+          "detail": "stored=-0.308370669 recomputed=-0.3083706689177519"
+        },
+        {
+          "name": "recompute.A3.ci95_shape",
+          "passed": true,
+          "detail": "ci=[-0.362623407, -0.252034855]"
+        },
+        {
+          "name": "recompute.A3.method_selection_self_consistent",
+          "passed": true,
+          "detail": "sel={'selected': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'criteria': {'normality_alpha': 0.05, 'all_normal': False, 'per_variable': [{'variable': 'water', 'method': 'shapiro_wilk', 'n': 1030, 'statistic': 0.980399024, 'p': 1.4733856014643884e-10, 'normal': False}, {'variable': 'strength', 'method': 'shapiro_wilk', 'n': 1030, 'statistic': 0.979792534, 'p': 9.0231"
+        },
+        {
+          "name": "recompute.desc.variable_set",
+          "passed": true,
+          "detail": "desc=['cement', 'slag', 'fly_ash', 'water', 'superplasticizer', 'coarse_agg', 'fine_agg', 'age', 'strength'] result=['cement', 'slag', 'fly_ash', 'water', 'superplasticizer', 'coarse_agg', 'fine_agg', 'age', 'strength']"
+        },
+        {
+          "name": "recompute.desc.cement.n",
+          "passed": true,
+          "detail": "stored=1030/0 recomputed=1030/0"
+        },
+        {
+          "name": "recompute.desc.cement.mean",
+          "passed": true,
+          "detail": "stored=281.165631068 recomputed=281.16563106796116"
+        },
+        {
+          "name": "recompute.desc.cement.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=104.507141643/3.256322104/0.371692448 recomputed=104.5071416428718/3.2563221040021335/0.37169244777862326"
+        },
+        {
+          "name": "recompute.desc.cement.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=272.9/192.375/350.0/157.625 recomputed=272.9/192.375/350.0/157.625"
+        },
+        {
+          "name": "recompute.desc.cement.min_max",
+          "passed": true,
+          "detail": "stored=102.0/540.0 recomputed=102.0/540.0"
+        },
+        {
+          "name": "recompute.desc.cement.ci95_mean_shape",
+          "passed": true,
+          "detail": "[274.775841163, 287.555420973]"
+        },
+        {
+          "name": "recompute.desc.slag.n",
+          "passed": true,
+          "detail": "stored=1030/0 recomputed=1030/0"
+        },
+        {
+          "name": "recompute.desc.slag.mean",
+          "passed": true,
+          "detail": "stored=73.895485437 recomputed=73.89548543689321"
+        },
+        {
+          "name": "recompute.desc.slag.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=86.279103643/2.688357445/1.167582879 recomputed=86.27910364316895/2.6883574451479144/1.1675828791577716"
+        },
+        {
+          "name": "recompute.desc.slag.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=22.0/0.0/142.95/142.95 recomputed=22.0/0.0/142.95/142.95"
+        },
+        {
+          "name": "recompute.desc.slag.min_max",
+          "passed": true,
+          "detail": "stored=0.0/359.4 recomputed=0.0/359.4"
+        },
+        {
+          "name": "recompute.desc.slag.ci95_mean_shape",
+          "passed": true,
+          "detail": "[68.620196717, 79.170774157]"
+        },
+        {
+          "name": "recompute.desc.fly_ash.n",
+          "passed": true,
+          "detail": "stored=1030/0 recomputed=1030/0"
+        },
+        {
+          "name": "recompute.desc.fly_ash.mean",
+          "passed": true,
+          "detail": "stored=54.187135922 recomputed=54.1871359223301"
+        },
+        {
+          "name": "recompute.desc.fly_ash.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=63.996469382/1.994056239/1.181026978 recomputed=63.99646938186508/1.994056239126669/1.1810269779453804"
+        },
+        {
+          "name": "recompute.desc.fly_ash.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=0.0/0.0/118.27/118.27 recomputed=0.0/0.0/118.27/118.27"
+        },
+        {
+          "name": "recompute.desc.fly_ash.min_max",
+          "passed": true,
+          "detail": "stored=0.0/200.1 recomputed=0.0/200.1"
+        },
+        {
+          "name": "recompute.desc.fly_ash.ci95_mean_shape",
+          "passed": true,
+          "detail": "[50.274255065, 58.10001678]"
+        },
+        {
+          "name": "recompute.desc.water.n",
+          "passed": true,
+          "detail": "stored=1030/0 recomputed=1030/0"
+        },
+        {
+          "name": "recompute.desc.water.mean",
+          "passed": true,
+          "detail": "stored=181.566359223 recomputed=181.56635922330096"
+        },
+        {
+          "name": "recompute.desc.water.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=21.355567067/0.665414861/0.117618523 recomputed=21.355567066911522/0.665414860556826/0.11761852337771003"
+        },
+        {
+          "name": "recompute.desc.water.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=185.0/164.9/192.0/27.1 recomputed=185.0/164.9/192.0/27.099999999999994"
+        },
+        {
+          "name": "recompute.desc.water.min_max",
+          "passed": true,
+          "detail": "stored=121.75/247.0 recomputed=121.75/247.0"
+        },
+        {
+          "name": "recompute.desc.water.ci95_mean_shape",
+          "passed": true,
+          "detail": "[180.26063423, 182.872084217]"
+        },
+        {
+          "name": "recompute.desc.superplasticizer.n",
+          "passed": true,
+          "detail": "stored=1030/0 recomputed=1030/0"
+        },
+        {
+          "name": "recompute.desc.superplasticizer.mean",
+          "passed": true,
+          "detail": "stored=6.20311165 recomputed=6.203111650485437"
+        },
+        {
+          "name": "recompute.desc.superplasticizer.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=5.973491651/0.186127116/0.962983094 recomputed=5.973491650590111/0.18612711623441017/0.9629830941576948"
+        },
+        {
+          "name": "recompute.desc.superplasticizer.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=6.35/0.0/10.16/10.16 recomputed=6.35/0.0/10.16/10.16"
+        },
+        {
+          "name": "recompute.desc.superplasticizer.min_max",
+          "passed": true,
+          "detail": "stored=0.0/32.2 recomputed=0.0/32.2"
+        },
+        {
+          "name": "recompute.desc.superplasticizer.ci95_mean_shape",
+          "passed": true,
+          "detail": "[5.837879609, 6.568343692]"
+        },
+        {
+          "name": "recompute.desc.coarse_agg.n",
+          "passed": true,
+          "detail": "stored=1030/0 recomputed=1030/0"
+        },
+        {
+          "name": "recompute.desc.coarse_agg.mean",
+          "passed": true,
+          "detail": "stored=972.918592233 recomputed=972.9185922330097"
+        },
+        {
+          "name": "recompute.desc.coarse_agg.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=77.753818092/2.422719372/0.079918113 recomputed=77.75381809178927/2.4227193715437725/0.07991811310063604"
+        },
+        {
+          "name": "recompute.desc.coarse_agg.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=968.0/932.0/1029.4/97.4 recomputed=968.0/932.0/1029.4/97.40000000000009"
+        },
+        {
+          "name": "recompute.desc.coarse_agg.min_max",
+          "passed": true,
+          "detail": "stored=801.0/1145.0 recomputed=801.0/1145.0"
+        },
+        {
+          "name": "recompute.desc.coarse_agg.ci95_mean_shape",
+          "passed": true,
+          "detail": "[968.164557685, 977.672626781]"
+        },
+        {
+          "name": "recompute.desc.fine_agg.n",
+          "passed": true,
+          "detail": "stored=1030/0 recomputed=1030/0"
+        },
+        {
+          "name": "recompute.desc.fine_agg.mean",
+          "passed": true,
+          "detail": "stored=773.578883495 recomputed=773.5788834951456"
+        },
+        {
+          "name": "recompute.desc.fine_agg.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=80.175427399/2.498173927/0.103642213 recomputed=80.1754273990239/2.4981739269975267/0.10364221297869362"
+        },
+        {
+          "name": "recompute.desc.fine_agg.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=779.51/730.95/824.0/93.05 recomputed=779.51/730.95/824.0/93.04999999999995"
+        },
+        {
+          "name": "recompute.desc.fine_agg.min_max",
+          "passed": true,
+          "detail": "stored=594.0/992.6 recomputed=594.0/992.6"
+        },
+        {
+          "name": "recompute.desc.fine_agg.ci95_mean_shape",
+          "passed": true,
+          "detail": "[768.67678658, 778.48098041]"
+        },
+        {
+          "name": "recompute.desc.age.n",
+          "passed": true,
+          "detail": "stored=1030/0 recomputed=1030/0"
+        },
+        {
+          "name": "recompute.desc.age.mean",
+          "passed": true,
+          "detail": "stored=45.662135922 recomputed=45.662135922330094"
+        },
+        {
+          "name": "recompute.desc.age.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=63.169911581/1.968301651/1.383419989 recomputed=63.16991158103249/1.9683016505428161/1.3834199891236492"
+        },
+        {
+          "name": "recompute.desc.age.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=28.0/7.0/56.0/49.0 recomputed=28.0/7.0/56.0/49.0"
+        },
+        {
+          "name": "recompute.desc.age.min_max",
+          "passed": true,
+          "detail": "stored=1.0/365.0 recomputed=1.0/365.0"
+        },
+        {
+          "name": "recompute.desc.age.ci95_mean_shape",
+          "passed": true,
+          "detail": "[41.799792575, 49.52447927]"
+        },
+        {
+          "name": "recompute.desc.strength.n",
+          "passed": true,
+          "detail": "stored=1030/0 recomputed=1030/0"
+        },
+        {
+          "name": "recompute.desc.strength.mean",
+          "passed": true,
+          "detail": "stored=35.817835826 recomputed=35.8178358261136"
+        },
+        {
+          "name": "recompute.desc.strength.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=16.705679175/0.520529712/0.466406716 recomputed=16.705679174867946/0.5205297121739915/0.4664067158040963"
+        },
+        {
+          "name": "recompute.desc.strength.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=34.44277358/23.707115153/46.13628654/22.429171387 recomputed=34.44277358/23.707115153/46.13628654/22.429171387"
+        },
+        {
+          "name": "recompute.desc.strength.min_max",
+          "passed": true,
+          "detail": "stored=2.331807832/82.5992248 recomputed=2.331807832/82.5992248"
+        },
+        {
+          "name": "recompute.desc.strength.ci95_mean_shape",
+          "passed": true,
+          "detail": "[34.796414912, 36.83925674]"
+        },
+        {
+          "name": "report.findings_count",
+          "passed": true,
+          "detail": "findings=3 tests=3"
+        },
+        {
+          "name": "report.A1.finding_fields",
+          "passed": true,
+          "detail": "finding=A1/ok test=A1/ok"
+        },
+        {
+          "name": "report.A1.finding_trace",
+          "passed": true,
+          "detail": "stored={'method': 'kruskal_wallis', 'rule': '>=3 groups & not all_normal -> kruskal_wallis + dunn_holm', 'method_choice_ref': 'method_choice.md#A1', 'conclusion_ref': 'interpretation.md#A1', 'assumptions_ref': 'tests.json#tests[id=A1].assumptions', 'test_ref': 'tests.json#tests[id=A1].test', 'effect_size_ref': 'tests.json#tests[id=A1].effect_size', 'ci_ref': 'tests.json#tests[id=A1].effect_size.ci"
+        },
+        {
+          "name": "report.A1.interpretation_section",
+          "passed": true,
+          "detail": "section/conclusion missing"
+        },
+        {
+          "name": "report.A1.interpretation_trace_line",
+          "passed": true,
+          "detail": "trace line missing"
+        },
+        {
+          "name": "report.A1.method_choice_section",
+          "passed": true,
+          "detail": "section/rule missing"
+        },
+        {
+          "name": "trace.A1.method_selected_matches",
+          "passed": true,
+          "detail": "selected=kruskal_wallis actual=kruskal_wallis"
+        },
+        {
+          "name": "trace.A1.method_choice_mentions_method",
+          "passed": true,
+          "detail": "method=kruskal_wallis not in section of method_choice.md"
+        },
+        {
+          "name": "trace.A1.conclusion_ref",
+          "passed": true,
+          "detail": "interpretation.md#A1"
+        },
+        {
+          "name": "trace.A1.method_choice_ref",
+          "passed": true,
+          "detail": "method_choice.md#A1"
+        },
+        {
+          "name": "trace.A1.assumptions_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A1].assumptions resolved=True"
+        },
+        {
+          "name": "trace.A1.test_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A1].test resolved=True"
+        },
+        {
+          "name": "trace.A1.effect_size_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A1].effect_size resolved=True"
+        },
+        {
+          "name": "trace.A1.ci_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A1].effect_size.ci95 resolved=True"
+        },
+        {
+          "name": "trace.A1.raw_sha_table",
+          "passed": true,
+          "detail": "{'db': 'concrete.db', 'db_sha256': 'bfc8a81cb32b764fc1238f8720c819e3406a4272199b38f238342d7f153e0bbb', 'table': 'concrete', 'columns_used': ['age_group', 'strength'], 'column_units': {'age_group': '', 'strength': 'MPa'}, 'input_rows': 1030, 'analysis_n': 1030, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+        },
+        {
+          "name": "trace.A1.columns_from_raw_or_derived",
+          "passed": true,
+          "detail": "columns=['age_group', 'strength'] raw=['cement', 'slag', 'fly_ash', 'water', 'superplasticizer', 'coarse_agg', 'fine_agg', 'age', 'strength', 'age_group']"
+        },
+        {
+          "name": "trace.A1.analysis_n_positive",
+          "passed": true,
+          "detail": "1030"
+        },
+        {
+          "name": "report.A1.ci_ordered",
+          "passed": true,
+          "detail": "[0.299214341, 0.391178438]"
+        },
+        {
+          "name": "report.A2.finding_fields",
+          "passed": true,
+          "detail": "finding=A2/ok test=A2/ok"
+        },
+        {
+          "name": "report.A2.finding_trace",
+          "passed": true,
+          "detail": "stored={'method': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'method_choice_ref': 'method_choice.md#A2', 'conclusion_ref': 'interpretation.md#A2', 'assumptions_ref': 'tests.json#tests[id=A2].assumptions', 'test_ref': 'tests.json#tests[id=A2].result', 'effect_size_ref': 'tests.json#tests[id=A2].result.effect_value', 'ci_ref': 'tests.json#tests[id=A2].result.ci95', '"
+        },
+        {
+          "name": "report.A2.interpretation_section",
+          "passed": true,
+          "detail": "section/conclusion missing"
+        },
+        {
+          "name": "report.A2.interpretation_trace_line",
+          "passed": true,
+          "detail": "trace line missing"
+        },
+        {
+          "name": "report.A2.method_choice_section",
+          "passed": true,
+          "detail": "section/rule missing"
+        },
+        {
+          "name": "trace.A2.method_selected_matches",
+          "passed": true,
+          "detail": "selected=spearman_rho actual=spearman_rho"
+        },
+        {
+          "name": "trace.A2.method_choice_mentions_method",
+          "passed": true,
+          "detail": "method=spearman_rho not in section of method_choice.md"
+        },
+        {
+          "name": "trace.A2.conclusion_ref",
+          "passed": true,
+          "detail": "interpretation.md#A2"
+        },
+        {
+          "name": "trace.A2.method_choice_ref",
+          "passed": true,
+          "detail": "method_choice.md#A2"
+        },
+        {
+          "name": "trace.A2.assumptions_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A2].assumptions resolved=True"
+        },
+        {
+          "name": "trace.A2.test_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A2].result resolved=True"
+        },
+        {
+          "name": "trace.A2.effect_size_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A2].result.effect_value resolved=True"
+        },
+        {
+          "name": "trace.A2.ci_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A2].result.ci95 resolved=True"
+        },
+        {
+          "name": "trace.A2.raw_sha_table",
+          "passed": true,
+          "detail": "{'db': 'concrete.db', 'db_sha256': 'bfc8a81cb32b764fc1238f8720c819e3406a4272199b38f238342d7f153e0bbb', 'table': 'concrete', 'columns_used': ['cement', 'strength'], 'column_units': {'cement': 'kg/m3', 'strength': 'MPa'}, 'input_rows': 1030, 'analysis_n': 1030, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+        },
+        {
+          "name": "trace.A2.columns_from_raw_or_derived",
+          "passed": true,
+          "detail": "columns=['cement', 'strength'] raw=['cement', 'slag', 'fly_ash', 'water', 'superplasticizer', 'coarse_agg', 'fine_agg', 'age', 'strength', 'age_group']"
+        },
+        {
+          "name": "trace.A2.analysis_n_positive",
+          "passed": true,
+          "detail": "1030"
+        },
+        {
+          "name": "report.A2.ci_ordered",
+          "passed": true,
+          "detail": "[0.429034342, 0.523414578]"
+        },
+        {
+          "name": "report.A3.finding_fields",
+          "passed": true,
+          "detail": "finding=A3/ok test=A3/ok"
+        },
+        {
+          "name": "report.A3.finding_trace",
+          "passed": true,
+          "detail": "stored={'method': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'method_choice_ref': 'method_choice.md#A3', 'conclusion_ref': 'interpretation.md#A3', 'assumptions_ref': 'tests.json#tests[id=A3].assumptions', 'test_ref': 'tests.json#tests[id=A3].result', 'effect_size_ref': 'tests.json#tests[id=A3].result.effect_value', 'ci_ref': 'tests.json#tests[id=A3].result.ci95', '"
+        },
+        {
+          "name": "report.A3.interpretation_section",
+          "passed": true,
+          "detail": "section/conclusion missing"
+        },
+        {
+          "name": "report.A3.interpretation_trace_line",
+          "passed": true,
+          "detail": "trace line missing"
+        },
+        {
+          "name": "report.A3.method_choice_section",
+          "passed": true,
+          "detail": "section/rule missing"
+        },
+        {
+          "name": "trace.A3.method_selected_matches",
+          "passed": true,
+          "detail": "selected=spearman_rho actual=spearman_rho"
+        },
+        {
+          "name": "trace.A3.method_choice_mentions_method",
+          "passed": true,
+          "detail": "method=spearman_rho not in section of method_choice.md"
+        },
+        {
+          "name": "trace.A3.conclusion_ref",
+          "passed": true,
+          "detail": "interpretation.md#A3"
+        },
+        {
+          "name": "trace.A3.method_choice_ref",
+          "passed": true,
+          "detail": "method_choice.md#A3"
+        },
+        {
+          "name": "trace.A3.assumptions_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A3].assumptions resolved=True"
+        },
+        {
+          "name": "trace.A3.test_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A3].result resolved=True"
+        },
+        {
+          "name": "trace.A3.effect_size_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A3].result.effect_value resolved=True"
+        },
+        {
+          "name": "trace.A3.ci_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A3].result.ci95 resolved=True"
+        },
+        {
+          "name": "trace.A3.raw_sha_table",
+          "passed": true,
+          "detail": "{'db': 'concrete.db', 'db_sha256': 'bfc8a81cb32b764fc1238f8720c819e3406a4272199b38f238342d7f153e0bbb', 'table': 'concrete', 'columns_used': ['water', 'strength'], 'column_units': {'water': 'kg/m3', 'strength': 'MPa'}, 'input_rows': 1030, 'analysis_n': 1030, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+        },
+        {
+          "name": "trace.A3.columns_from_raw_or_derived",
+          "passed": true,
+          "detail": "columns=['water', 'strength'] raw=['cement', 'slag', 'fly_ash', 'water', 'superplasticizer', 'coarse_agg', 'fine_agg', 'age', 'strength', 'age_group']"
+        },
+        {
+          "name": "trace.A3.analysis_n_positive",
+          "passed": true,
+          "detail": "1030"
+        },
+        {
+          "name": "report.A3.ci_ordered",
+          "passed": true,
+          "detail": "[-0.362623407, -0.252034855]"
+        },
+        {
+          "name": "report.traceability_index",
+          "passed": true,
+          "detail": "traceability_index mismatch"
+        },
+        {
+          "name": "report.variable_units_match_desc",
+          "passed": true,
+          "detail": "{'cement': 'kg/m3', 'slag': 'kg/m3', 'fly_ash': 'kg/m3', 'water': 'kg/m3', 'superplasticizer': 'kg/m3', 'coarse_agg': 'kg/m3', 'fine_agg': 'kg/m3', 'age': '天', 'strength': 'MPa'} vs {'cement': 'kg/m3', 'slag': 'kg/m3', 'fly_ash': 'kg/m3', 'water': 'kg/m3', 'superplasticizer': 'kg/m3', 'coarse_agg': 'kg/m3', 'fine_agg': 'kg/m3', 'age': '天', 'strength': 'MPa'}"
+        }
+      ]
+    },
+    {
+      "case": "case-iris",
+      "checked": 138,
+      "passed": 138,
+      "failed": 0,
+      "recompute_checked": 76,
+      "recompute_passed": 76,
+      "checks": [
+        {
+          "name": "artifact.result_required_keys",
+          "passed": true,
+          "detail": "[]"
+        },
+        {
+          "name": "artifact.manifest_input_sha",
+          "passed": true,
+          "detail": "manifest={'file': 'iris.db', 'sha256': '3d8e169de50ddfd214a669f1c4fcceeb36c590a0d012c8c795533a95871f7272', 'bytes': 16384} actual=3d8e169de50ddfd214a669f1c4fcceeb36c590a0d012c8c795533a95871f7272/16384"
+        },
+        {
+          "name": "artifact.manifest_outputs_exist",
+          "passed": true,
+          "detail": "{'desc_stats': 'desc_stats.csv', 'tests': 'tests.json', 'interpretation': 'interpretation.md', 'method_choice': 'method_choice.md', 'schema': 'schema.json', 'run_log': 'run.jsonl'}"
+        },
+        {
+          "name": "artifact.result_outputs_equal_manifest",
+          "passed": true,
+          "detail": "{'desc_stats': 'desc_stats.csv', 'tests': 'tests.json', 'interpretation': 'interpretation.md', 'method_choice': 'method_choice.md', 'schema': 'schema.json', 'run_log': 'run.jsonl'} vs {'desc_stats': 'desc_stats.csv', 'tests': 'tests.json', 'interpretation': 'interpretation.md', 'method_choice': 'method_choice.md', 'schema': 'schema.json', 'run_log': 'run.jsonl'}"
+        },
+        {
+          "name": "artifact.schema_db_table",
+          "passed": true,
+          "detail": "iris.db/iris vs iris.db/iris"
+        },
+        {
+          "name": "artifact.tests_table_nrows",
+          "passed": true,
+          "detail": "tests=iris/150 result_n=150 raw=150"
+        },
+        {
+          "name": "artifact.run_jsonl_valid",
+          "passed": true,
+          "detail": "lines=9"
+        },
+        {
+          "name": "artifact.trace_protocol_anchor",
+          "passed": true,
+          "detail": "{'db': 'iris.db', 'sha256': '3d8e169de50ddfd214a669f1c4fcceeb36c590a0d012c8c795533a95871f7272', 'table': 'iris', 'input_rows': 150}"
+        },
+        {
+          "name": "recompute.A1.group_n.Iris-setosa",
+          "passed": true,
+          "detail": "stored=50 recomputed=50"
+        },
+        {
+          "name": "recompute.A1.group_mean.Iris-setosa",
+          "passed": true,
+          "detail": "stored=1.462 recomputed=1.4620000000000002"
+        },
+        {
+          "name": "recompute.A1.group_sd.Iris-setosa",
+          "passed": true,
+          "detail": "stored=0.173663996 recomputed=0.17366399648018407"
+        },
+        {
+          "name": "recompute.A1.group_quantiles.Iris-setosa",
+          "passed": true,
+          "detail": "stored=1.5/1.4/1.575 recomputed=1.5/1.4/1.5750000000000002"
+        },
+        {
+          "name": "recompute.A1.group_n.Iris-versicolor",
+          "passed": true,
+          "detail": "stored=50 recomputed=50"
+        },
+        {
+          "name": "recompute.A1.group_mean.Iris-versicolor",
+          "passed": true,
+          "detail": "stored=4.26 recomputed=4.26"
+        },
+        {
+          "name": "recompute.A1.group_sd.Iris-versicolor",
+          "passed": true,
+          "detail": "stored=0.469910977 recomputed=0.46991097723995795"
+        },
+        {
+          "name": "recompute.A1.group_quantiles.Iris-versicolor",
+          "passed": true,
+          "detail": "stored=4.35/4.0/4.6 recomputed=4.35/4.0/4.6"
+        },
+        {
+          "name": "recompute.A1.group_n.Iris-virginica",
+          "passed": true,
+          "detail": "stored=50 recomputed=50"
+        },
+        {
+          "name": "recompute.A1.group_mean.Iris-virginica",
+          "passed": true,
+          "detail": "stored=5.552 recomputed=5.5520000000000005"
+        },
+        {
+          "name": "recompute.A1.group_sd.Iris-virginica",
+          "passed": true,
+          "detail": "stored=0.551894696 recomputed=0.5518946956639834"
+        },
+        {
+          "name": "recompute.A1.group_quantiles.Iris-virginica",
+          "passed": true,
+          "detail": "stored=5.55/5.1/5.875 recomputed=5.55/5.1/5.875"
+        },
+        {
+          "name": "recompute.A1.test_statistic",
+          "passed": true,
+          "detail": "stored=1828.091945086 recomputed=1828.0919450856877"
+        },
+        {
+          "name": "recompute.A1.test_p",
+          "passed": true,
+          "detail": "stored=2.6933273587151527e-66 recomputed=2.6933273587151527e-66"
+        },
+        {
+          "name": "recompute.A1.test_df",
+          "passed": true,
+          "detail": "stored=[2, 78.072955484] recomputed=[2, 78.07295548394265]"
+        },
+        {
+          "name": "recompute.A1.effect_raw",
+          "passed": true,
+          "detail": "stored=0.941371719 recomputed=0.941371719057368"
+        },
+        {
+          "name": "recompute.A1.omega_raw",
+          "passed": true,
+          "detail": "stored=0.940199074 recomputed=0.9401990740414485"
+        },
+        {
+          "name": "recompute.A1.method_selection_self_consistent",
+          "passed": true,
+          "detail": "sel={'selected': 'welch_anova', 'rule': '>=3 groups & all_normal & variance_unequal -> welch_anova + pairwise_welch_holm', 'criteria': {'n_groups': 3, 'normality_alpha': 0.05, 'all_normal': True, 'variance_alpha': None, 'equal_variance': False}, 'alternatives': ['oneway_anova（方差齐时）', 'kruskal_wallis（不正态时）'], 'status': 'ok'} assumptions={'normality': {'alpha': 0.05, 'per_group': [{'label': 'Iris-se"
+        },
+        {
+          "name": "recompute.A1.ci95_shape",
+          "passed": true,
+          "detail": "ci=[0.929133488, 0.955744648]"
+        },
+        {
+          "name": "recompute.A2.group_n.Iris-setosa",
+          "passed": true,
+          "detail": "stored=50 recomputed=50"
+        },
+        {
+          "name": "recompute.A2.group_mean.Iris-setosa",
+          "passed": true,
+          "detail": "stored=3.428 recomputed=3.428"
+        },
+        {
+          "name": "recompute.A2.group_sd.Iris-setosa",
+          "passed": true,
+          "detail": "stored=0.379064369 recomputed=0.3790643690962887"
+        },
+        {
+          "name": "recompute.A2.group_quantiles.Iris-setosa",
+          "passed": true,
+          "detail": "stored=3.4/3.2/3.675 recomputed=3.4/3.2/3.6750000000000003"
+        },
+        {
+          "name": "recompute.A2.group_n.Iris-versicolor",
+          "passed": true,
+          "detail": "stored=50 recomputed=50"
+        },
+        {
+          "name": "recompute.A2.group_mean.Iris-versicolor",
+          "passed": true,
+          "detail": "stored=2.77 recomputed=2.7700000000000005"
+        },
+        {
+          "name": "recompute.A2.group_sd.Iris-versicolor",
+          "passed": true,
+          "detail": "stored=0.313798323 recomputed=0.3137983233784114"
+        },
+        {
+          "name": "recompute.A2.group_quantiles.Iris-versicolor",
+          "passed": true,
+          "detail": "stored=2.8/2.525/3.0 recomputed=2.8/2.525/3.0"
+        },
+        {
+          "name": "recompute.A2.group_n.Iris-virginica",
+          "passed": true,
+          "detail": "stored=50 recomputed=50"
+        },
+        {
+          "name": "recompute.A2.group_mean.Iris-virginica",
+          "passed": true,
+          "detail": "stored=2.974 recomputed=2.974"
+        },
+        {
+          "name": "recompute.A2.group_sd.Iris-virginica",
+          "passed": true,
+          "detail": "stored=0.322496638 recomputed=0.32249663817263746"
+        },
+        {
+          "name": "recompute.A2.group_quantiles.Iris-virginica",
+          "passed": true,
+          "detail": "stored=3.0/2.8/3.175 recomputed=3.0/2.8/3.1750000000000003"
+        },
+        {
+          "name": "recompute.A2.test_statistic",
+          "passed": true,
+          "detail": "stored=49.16004009 recomputed=49.160040089612075"
+        },
+        {
+          "name": "recompute.A2.test_p",
+          "passed": true,
+          "detail": "stored=4.492017133309084e-17 recomputed=4.492017133309084e-17"
+        },
+        {
+          "name": "recompute.A2.test_df",
+          "passed": true,
+          "detail": "stored=[2, 147] recomputed=[2, 147]"
+        },
+        {
+          "name": "recompute.A2.effect_raw",
+          "passed": true,
+          "detail": "stored=0.400782847 recomputed=0.40078284707633405"
+        },
+        {
+          "name": "recompute.A2.omega_raw",
+          "passed": true,
+          "detail": "stored=0.391036249 recomputed=0.39103624888860405"
+        },
+        {
+          "name": "recompute.A2.method_selection_self_consistent",
+          "passed": true,
+          "detail": "sel={'selected': 'oneway_anova', 'rule': '>=3 groups & all_normal & variance_equal -> oneway_anova + tukey_hsd', 'criteria': {'n_groups': 3, 'normality_alpha': 0.05, 'all_normal': True, 'variance_alpha': None, 'equal_variance': True}, 'alternatives': ['welch_anova（方差不齐时）', 'kruskal_wallis（不正态时）'], 'status': 'ok'} assumptions={'normality': {'alpha': 0.05, 'per_group': [{'label': 'Iris-setosa', 'met"
+        },
+        {
+          "name": "recompute.A2.ci95_shape",
+          "passed": true,
+          "detail": "ci=[0.293369111, 0.515378511]"
+        },
+        {
+          "name": "recompute.A3.n_raw",
+          "passed": true,
+          "detail": "stored=150 recomputed=150"
+        },
+        {
+          "name": "recompute.A3.pearson_r_raw",
+          "passed": true,
+          "detail": "stored=0.962865431 recomputed=0.962865431402796"
+        },
+        {
+          "name": "recompute.A3.pearson_p_raw",
+          "passed": true,
+          "detail": "stored=4.6750039073286175e-86 recomputed=4.6750039073286175e-86"
+        },
+        {
+          "name": "recompute.A3.spearman_rho_raw",
+          "passed": true,
+          "detail": "stored=0.937666824 recomputed=0.9376668235763412"
+        },
+        {
+          "name": "recompute.A3.spearman_p_raw",
+          "passed": true,
+          "detail": "stored=8.156596854126651e-70 recomputed=8.156596854126651e-70"
+        },
+        {
+          "name": "recompute.A3.normality.x.p",
+          "passed": true,
+          "detail": "stored=7.412263006369754e-10 recomputed=7.412263006369754e-10"
+        },
+        {
+          "name": "recompute.A3.normality.x.flag",
+          "passed": true,
+          "detail": "stored=False recomputed=False"
+        },
+        {
+          "name": "recompute.A3.normality.y.p",
+          "passed": true,
+          "detail": "stored=1.6804651671396515e-08 recomputed=1.6804651671396515e-08"
+        },
+        {
+          "name": "recompute.A3.normality.y.flag",
+          "passed": true,
+          "detail": "stored=False recomputed=False"
+        },
+        {
+          "name": "recompute.A3.chosen_rule",
+          "passed": true,
+          "detail": "stored=spearman_rho expected=spearman_rho"
+        },
+        {
+          "name": "recompute.A3.effect_raw",
+          "passed": true,
+          "detail": "stored=0.937666824 recomputed=0.9376668235763412"
+        },
+        {
+          "name": "recompute.A3.ci95_shape",
+          "passed": true,
+          "detail": "ci=[0.914887141, 0.954494615]"
+        },
+        {
+          "name": "recompute.A3.method_selection_self_consistent",
+          "passed": true,
+          "detail": "sel={'selected': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'criteria': {'normality_alpha': 0.05, 'all_normal': False, 'per_variable': [{'variable': 'petal_length', 'method': 'shapiro_wilk', 'n': 150, 'statistic': 0.876268055, 'p': 7.412263006369754e-10, 'normal': False}, {'variable': 'petal_width', 'method': 'shapiro_wilk', 'n': 150, 'statistic': 0.901834938, 'p':"
+        },
+        {
+          "name": "recompute.desc.variable_set",
+          "passed": true,
+          "detail": "desc=['sepal_length', 'sepal_width', 'petal_length', 'petal_width'] result=['sepal_length', 'sepal_width', 'petal_length', 'petal_width']"
+        },
+        {
+          "name": "recompute.desc.sepal_length.n",
+          "passed": true,
+          "detail": "stored=150/0 recomputed=150/0"
+        },
+        {
+          "name": "recompute.desc.sepal_length.mean",
+          "passed": true,
+          "detail": "stored=5.843333333 recomputed=5.843333333333334"
+        },
+        {
+          "name": "recompute.desc.sepal_length.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=0.828066128/0.067611316/0.14171126 recomputed=0.828066127977863/0.0676113162275986/0.14171125977944032"
+        },
+        {
+          "name": "recompute.desc.sepal_length.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=5.8/5.1/6.4/1.3 recomputed=5.8/5.1/6.4/1.3000000000000007"
+        },
+        {
+          "name": "recompute.desc.sepal_length.min_max",
+          "passed": true,
+          "detail": "stored=4.3/7.9 recomputed=4.3/7.9"
+        },
+        {
+          "name": "recompute.desc.sepal_length.ci95_mean_shape",
+          "passed": true,
+          "detail": "[5.709732482, 5.976934185]"
+        },
+        {
+          "name": "recompute.desc.sepal_width.n",
+          "passed": true,
+          "detail": "stored=150/0 recomputed=150/0"
+        },
+        {
+          "name": "recompute.desc.sepal_width.mean",
+          "passed": true,
+          "detail": "stored=3.057333333 recomputed=3.0573333333333337"
+        },
+        {
+          "name": "recompute.desc.sepal_width.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=0.435866285/0.035588333/0.142564201 recomputed=0.4358662849366982/0.03558833313924841/0.14256420135304126"
+        },
+        {
+          "name": "recompute.desc.sepal_width.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=3.0/2.8/3.3/0.5 recomputed=3.0/2.8/3.3/0.5"
+        },
+        {
+          "name": "recompute.desc.sepal_width.min_max",
+          "passed": true,
+          "detail": "stored=2.0/4.4 recomputed=2.0/4.4"
+        },
+        {
+          "name": "recompute.desc.sepal_width.ci95_mean_shape",
+          "passed": true,
+          "detail": "[2.987010318, 3.127656349]"
+        },
+        {
+          "name": "recompute.desc.petal_length.n",
+          "passed": true,
+          "detail": "stored=150/0 recomputed=150/0"
+        },
+        {
+          "name": "recompute.desc.petal_length.mean",
+          "passed": true,
+          "detail": "stored=3.758 recomputed=3.7580000000000005"
+        },
+        {
+          "name": "recompute.desc.petal_length.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=1.765298233/0.144135997/0.469744075 recomputed=1.7652982332594662/0.14413599717741096/0.4697440748428595"
+        },
+        {
+          "name": "recompute.desc.petal_length.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=4.35/1.6/5.1/3.5 recomputed=4.35/1.6/5.1/3.4999999999999996"
+        },
+        {
+          "name": "recompute.desc.petal_length.min_max",
+          "passed": true,
+          "detail": "stored=1.0/6.9 recomputed=1.0/6.9"
+        },
+        {
+          "name": "recompute.desc.petal_length.ci95_mean_shape",
+          "passed": true,
+          "detail": "[3.47318537, 4.04281463]"
+        },
+        {
+          "name": "recompute.desc.petal_width.n",
+          "passed": true,
+          "detail": "stored=150/0 recomputed=150/0"
+        },
+        {
+          "name": "recompute.desc.petal_width.mean",
+          "passed": true,
+          "detail": "stored=1.199333333 recomputed=1.1993333333333336"
+        },
+        {
+          "name": "recompute.desc.petal_width.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=0.762237669/0.062236445/0.635551141 recomputed=0.7622376689603465/0.06223644505604428/0.6355511414344188"
+        },
+        {
+          "name": "recompute.desc.petal_width.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=1.3/0.3/1.8/1.5 recomputed=1.3/0.3/1.8/1.5"
+        },
+        {
+          "name": "recompute.desc.petal_width.min_max",
+          "passed": true,
+          "detail": "stored=0.1/2.5 recomputed=0.1/2.5"
+        },
+        {
+          "name": "recompute.desc.petal_width.ci95_mean_shape",
+          "passed": true,
+          "detail": "[1.076353298, 1.322313369]"
+        },
+        {
+          "name": "report.findings_count",
+          "passed": true,
+          "detail": "findings=3 tests=3"
+        },
+        {
+          "name": "report.A1.finding_fields",
+          "passed": true,
+          "detail": "finding=A1/ok test=A1/ok"
+        },
+        {
+          "name": "report.A1.finding_trace",
+          "passed": true,
+          "detail": "stored={'method': 'welch_anova', 'rule': '>=3 groups & all_normal & variance_unequal -> welch_anova + pairwise_welch_holm', 'method_choice_ref': 'method_choice.md#A1', 'conclusion_ref': 'interpretation.md#A1', 'assumptions_ref': 'tests.json#tests[id=A1].assumptions', 'test_ref': 'tests.json#tests[id=A1].test', 'effect_size_ref': 'tests.json#tests[id=A1].effect_size', 'ci_ref': 'tests.json#tests[id"
+        },
+        {
+          "name": "report.A1.interpretation_section",
+          "passed": true,
+          "detail": "section/conclusion missing"
+        },
+        {
+          "name": "report.A1.interpretation_trace_line",
+          "passed": true,
+          "detail": "trace line missing"
+        },
+        {
+          "name": "report.A1.method_choice_section",
+          "passed": true,
+          "detail": "section/rule missing"
+        },
+        {
+          "name": "trace.A1.method_selected_matches",
+          "passed": true,
+          "detail": "selected=welch_anova actual=welch_anova"
+        },
+        {
+          "name": "trace.A1.method_choice_mentions_method",
+          "passed": true,
+          "detail": "method=welch_anova not in section of method_choice.md"
+        },
+        {
+          "name": "trace.A1.conclusion_ref",
+          "passed": true,
+          "detail": "interpretation.md#A1"
+        },
+        {
+          "name": "trace.A1.method_choice_ref",
+          "passed": true,
+          "detail": "method_choice.md#A1"
+        },
+        {
+          "name": "trace.A1.assumptions_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A1].assumptions resolved=True"
+        },
+        {
+          "name": "trace.A1.test_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A1].test resolved=True"
+        },
+        {
+          "name": "trace.A1.effect_size_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A1].effect_size resolved=True"
+        },
+        {
+          "name": "trace.A1.ci_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A1].effect_size.ci95 resolved=True"
+        },
+        {
+          "name": "trace.A1.raw_sha_table",
+          "passed": true,
+          "detail": "{'db': 'iris.db', 'db_sha256': '3d8e169de50ddfd214a669f1c4fcceeb36c590a0d012c8c795533a95871f7272', 'table': 'iris', 'columns_used': ['species', 'petal_length'], 'column_units': {'species': '', 'petal_length': 'cm'}, 'input_rows': 150, 'analysis_n': 150, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+        },
+        {
+          "name": "trace.A1.columns_from_raw_or_derived",
+          "passed": true,
+          "detail": "columns=['species', 'petal_length'] raw=['sepal_length', 'sepal_width', 'petal_length', 'petal_width', 'species']"
+        },
+        {
+          "name": "trace.A1.analysis_n_positive",
+          "passed": true,
+          "detail": "150"
+        },
+        {
+          "name": "report.A1.ci_ordered",
+          "passed": true,
+          "detail": "[0.929133488, 0.955744648]"
+        },
+        {
+          "name": "report.A2.finding_fields",
+          "passed": true,
+          "detail": "finding=A2/ok test=A2/ok"
+        },
+        {
+          "name": "report.A2.finding_trace",
+          "passed": true,
+          "detail": "stored={'method': 'oneway_anova', 'rule': '>=3 groups & all_normal & variance_equal -> oneway_anova + tukey_hsd', 'method_choice_ref': 'method_choice.md#A2', 'conclusion_ref': 'interpretation.md#A2', 'assumptions_ref': 'tests.json#tests[id=A2].assumptions', 'test_ref': 'tests.json#tests[id=A2].test', 'effect_size_ref': 'tests.json#tests[id=A2].effect_size', 'ci_ref': 'tests.json#tests[id=A2].effec"
+        },
+        {
+          "name": "report.A2.interpretation_section",
+          "passed": true,
+          "detail": "section/conclusion missing"
+        },
+        {
+          "name": "report.A2.interpretation_trace_line",
+          "passed": true,
+          "detail": "trace line missing"
+        },
+        {
+          "name": "report.A2.method_choice_section",
+          "passed": true,
+          "detail": "section/rule missing"
+        },
+        {
+          "name": "trace.A2.method_selected_matches",
+          "passed": true,
+          "detail": "selected=oneway_anova actual=oneway_anova"
+        },
+        {
+          "name": "trace.A2.method_choice_mentions_method",
+          "passed": true,
+          "detail": "method=oneway_anova not in section of method_choice.md"
+        },
+        {
+          "name": "trace.A2.conclusion_ref",
+          "passed": true,
+          "detail": "interpretation.md#A2"
+        },
+        {
+          "name": "trace.A2.method_choice_ref",
+          "passed": true,
+          "detail": "method_choice.md#A2"
+        },
+        {
+          "name": "trace.A2.assumptions_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A2].assumptions resolved=True"
+        },
+        {
+          "name": "trace.A2.test_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A2].test resolved=True"
+        },
+        {
+          "name": "trace.A2.effect_size_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A2].effect_size resolved=True"
+        },
+        {
+          "name": "trace.A2.ci_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A2].effect_size.ci95 resolved=True"
+        },
+        {
+          "name": "trace.A2.raw_sha_table",
+          "passed": true,
+          "detail": "{'db': 'iris.db', 'db_sha256': '3d8e169de50ddfd214a669f1c4fcceeb36c590a0d012c8c795533a95871f7272', 'table': 'iris', 'columns_used': ['species', 'sepal_width'], 'column_units': {'species': '', 'sepal_width': 'cm'}, 'input_rows': 150, 'analysis_n': 150, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+        },
+        {
+          "name": "trace.A2.columns_from_raw_or_derived",
+          "passed": true,
+          "detail": "columns=['species', 'sepal_width'] raw=['sepal_length', 'sepal_width', 'petal_length', 'petal_width', 'species']"
+        },
+        {
+          "name": "trace.A2.analysis_n_positive",
+          "passed": true,
+          "detail": "150"
+        },
+        {
+          "name": "report.A2.ci_ordered",
+          "passed": true,
+          "detail": "[0.293369111, 0.515378511]"
+        },
+        {
+          "name": "report.A3.finding_fields",
+          "passed": true,
+          "detail": "finding=A3/ok test=A3/ok"
+        },
+        {
+          "name": "report.A3.finding_trace",
+          "passed": true,
+          "detail": "stored={'method': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'method_choice_ref': 'method_choice.md#A3', 'conclusion_ref': 'interpretation.md#A3', 'assumptions_ref': 'tests.json#tests[id=A3].assumptions', 'test_ref': 'tests.json#tests[id=A3].result', 'effect_size_ref': 'tests.json#tests[id=A3].result.effect_value', 'ci_ref': 'tests.json#tests[id=A3].result.ci95', '"
+        },
+        {
+          "name": "report.A3.interpretation_section",
+          "passed": true,
+          "detail": "section/conclusion missing"
+        },
+        {
+          "name": "report.A3.interpretation_trace_line",
+          "passed": true,
+          "detail": "trace line missing"
+        },
+        {
+          "name": "report.A3.method_choice_section",
+          "passed": true,
+          "detail": "section/rule missing"
+        },
+        {
+          "name": "trace.A3.method_selected_matches",
+          "passed": true,
+          "detail": "selected=spearman_rho actual=spearman_rho"
+        },
+        {
+          "name": "trace.A3.method_choice_mentions_method",
+          "passed": true,
+          "detail": "method=spearman_rho not in section of method_choice.md"
+        },
+        {
+          "name": "trace.A3.conclusion_ref",
+          "passed": true,
+          "detail": "interpretation.md#A3"
+        },
+        {
+          "name": "trace.A3.method_choice_ref",
+          "passed": true,
+          "detail": "method_choice.md#A3"
+        },
+        {
+          "name": "trace.A3.assumptions_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A3].assumptions resolved=True"
+        },
+        {
+          "name": "trace.A3.test_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A3].result resolved=True"
+        },
+        {
+          "name": "trace.A3.effect_size_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A3].result.effect_value resolved=True"
+        },
+        {
+          "name": "trace.A3.ci_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A3].result.ci95 resolved=True"
+        },
+        {
+          "name": "trace.A3.raw_sha_table",
+          "passed": true,
+          "detail": "{'db': 'iris.db', 'db_sha256': '3d8e169de50ddfd214a669f1c4fcceeb36c590a0d012c8c795533a95871f7272', 'table': 'iris', 'columns_used': ['petal_length', 'petal_width'], 'column_units': {'petal_length': 'cm', 'petal_width': 'cm'}, 'input_rows': 150, 'analysis_n': 150, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+        },
+        {
+          "name": "trace.A3.columns_from_raw_or_derived",
+          "passed": true,
+          "detail": "columns=['petal_length', 'petal_width'] raw=['sepal_length', 'sepal_width', 'petal_length', 'petal_width', 'species']"
+        },
+        {
+          "name": "trace.A3.analysis_n_positive",
+          "passed": true,
+          "detail": "150"
+        },
+        {
+          "name": "report.A3.ci_ordered",
+          "passed": true,
+          "detail": "[0.914887141, 0.954494615]"
+        },
+        {
+          "name": "report.traceability_index",
+          "passed": true,
+          "detail": "traceability_index mismatch"
+        },
+        {
+          "name": "report.variable_units_match_desc",
+          "passed": true,
+          "detail": "{'sepal_length': 'cm', 'sepal_width': 'cm', 'petal_length': 'cm', 'petal_width': 'cm'} vs {'sepal_length': 'cm', 'sepal_width': 'cm', 'petal_length': 'cm', 'petal_width': 'cm'}"
+        }
+      ]
+    },
+    {
+      "case": "case-wine",
+      "checked": 197,
+      "passed": 197,
+      "failed": 0,
+      "recompute_checked": 135,
+      "recompute_passed": 135,
+      "checks": [
+        {
+          "name": "artifact.result_required_keys",
+          "passed": true,
+          "detail": "[]"
+        },
+        {
+          "name": "artifact.manifest_input_sha",
+          "passed": true,
+          "detail": "manifest={'file': 'wine.db', 'sha256': '749e238ab51dec5330d854e45dcbb32ce745afff7b6ae65114bfbc603f3a394e', 'bytes': 28672} actual=749e238ab51dec5330d854e45dcbb32ce745afff7b6ae65114bfbc603f3a394e/28672"
+        },
+        {
+          "name": "artifact.manifest_outputs_exist",
+          "passed": true,
+          "detail": "{'desc_stats': 'desc_stats.csv', 'tests': 'tests.json', 'interpretation': 'interpretation.md', 'method_choice': 'method_choice.md', 'schema': 'schema.json', 'run_log': 'run.jsonl'}"
+        },
+        {
+          "name": "artifact.result_outputs_equal_manifest",
+          "passed": true,
+          "detail": "{'desc_stats': 'desc_stats.csv', 'tests': 'tests.json', 'interpretation': 'interpretation.md', 'method_choice': 'method_choice.md', 'schema': 'schema.json', 'run_log': 'run.jsonl'} vs {'desc_stats': 'desc_stats.csv', 'tests': 'tests.json', 'interpretation': 'interpretation.md', 'method_choice': 'method_choice.md', 'schema': 'schema.json', 'run_log': 'run.jsonl'}"
+        },
+        {
+          "name": "artifact.schema_db_table",
+          "passed": true,
+          "detail": "wine.db/wine vs wine.db/wine"
+        },
+        {
+          "name": "artifact.tests_table_nrows",
+          "passed": true,
+          "detail": "tests=wine/178 result_n=178 raw=178"
+        },
+        {
+          "name": "artifact.run_jsonl_valid",
+          "passed": true,
+          "detail": "lines=9"
+        },
+        {
+          "name": "artifact.trace_protocol_anchor",
+          "passed": true,
+          "detail": "{'db': 'wine.db', 'sha256': '749e238ab51dec5330d854e45dcbb32ce745afff7b6ae65114bfbc603f3a394e', 'table': 'wine', 'input_rows': 178}"
+        },
+        {
+          "name": "recompute.A1.group_n.1",
+          "passed": true,
+          "detail": "stored=59 recomputed=59"
+        },
+        {
+          "name": "recompute.A1.group_mean.1",
+          "passed": true,
+          "detail": "stored=13.744745763 recomputed=13.744745762711865"
+        },
+        {
+          "name": "recompute.A1.group_sd.1",
+          "passed": true,
+          "detail": "stored=0.46212536 recomputed=0.46212535966129437"
+        },
+        {
+          "name": "recompute.A1.group_quantiles.1",
+          "passed": true,
+          "detail": "stored=13.75/13.4/14.1 recomputed=13.75/13.4/14.1"
+        },
+        {
+          "name": "recompute.A1.group_n.2",
+          "passed": true,
+          "detail": "stored=71 recomputed=71"
+        },
+        {
+          "name": "recompute.A1.group_mean.2",
+          "passed": true,
+          "detail": "stored=12.278732394 recomputed=12.278732394366195"
+        },
+        {
+          "name": "recompute.A1.group_sd.2",
+          "passed": true,
+          "detail": "stored=0.53796423 recomputed=0.5379642302964676"
+        },
+        {
+          "name": "recompute.A1.group_quantiles.2",
+          "passed": true,
+          "detail": "stored=12.29/11.915/12.515 recomputed=12.29/11.915/12.515"
+        },
+        {
+          "name": "recompute.A1.group_n.3",
+          "passed": true,
+          "detail": "stored=48 recomputed=48"
+        },
+        {
+          "name": "recompute.A1.group_mean.3",
+          "passed": true,
+          "detail": "stored=13.15375 recomputed=13.153750000000002"
+        },
+        {
+          "name": "recompute.A1.group_sd.3",
+          "passed": true,
+          "detail": "stored=0.530241314 recomputed=0.5302413139918747"
+        },
+        {
+          "name": "recompute.A1.group_quantiles.3",
+          "passed": true,
+          "detail": "stored=13.165/12.805/13.505 recomputed=13.165/12.805/13.504999999999999"
+        },
+        {
+          "name": "recompute.A1.test_statistic",
+          "passed": true,
+          "detail": "stored=135.077624243 recomputed=135.07762424279917"
+        },
+        {
+          "name": "recompute.A1.test_p",
+          "passed": true,
+          "detail": "stored=3.3195037956195726e-36 recomputed=3.3195037956195726e-36"
+        },
+        {
+          "name": "recompute.A1.test_df",
+          "passed": true,
+          "detail": "stored=[2, 175] recomputed=[2, 175]"
+        },
+        {
+          "name": "recompute.A1.effect_raw",
+          "passed": true,
+          "detail": "stored=0.606878722 recomputed=0.6068787224337082"
+        },
+        {
+          "name": "recompute.A1.omega_raw",
+          "passed": true,
+          "detail": "stored=0.601035737 recomputed=0.6010357367660907"
+        },
+        {
+          "name": "recompute.A1.method_selection_self_consistent",
+          "passed": true,
+          "detail": "sel={'selected': 'oneway_anova', 'rule': '>=3 groups & all_normal & variance_equal -> oneway_anova + tukey_hsd', 'criteria': {'n_groups': 3, 'normality_alpha': 0.05, 'all_normal': True, 'variance_alpha': None, 'equal_variance': True}, 'alternatives': ['welch_anova（方差不齐时）', 'kruskal_wallis（不正态时）'], 'status': 'ok'} assumptions={'normality': {'alpha': 0.05, 'per_group': [{'label': '1', 'method': 'sha"
+        },
+        {
+          "name": "recompute.A1.ci95_shape",
+          "passed": true,
+          "detail": "ci=[0.52719487, 0.692010275]"
+        },
+        {
+          "name": "recompute.A2.group_n.1",
+          "passed": true,
+          "detail": "stored=59 recomputed=59"
+        },
+        {
+          "name": "recompute.A2.group_mean.1",
+          "passed": true,
+          "detail": "stored=5.528305085 recomputed=5.528305084745763"
+        },
+        {
+          "name": "recompute.A2.group_sd.1",
+          "passed": true,
+          "detail": "stored=1.238572806 recomputed=1.2385728056814824"
+        },
+        {
+          "name": "recompute.A2.group_quantiles.1",
+          "passed": true,
+          "detail": "stored=5.4/4.55/6.225 recomputed=5.4/4.55/6.225"
+        },
+        {
+          "name": "recompute.A2.group_n.2",
+          "passed": true,
+          "detail": "stored=71 recomputed=71"
+        },
+        {
+          "name": "recompute.A2.group_mean.2",
+          "passed": true,
+          "detail": "stored=3.086619718 recomputed=3.086619718309859"
+        },
+        {
+          "name": "recompute.A2.group_sd.2",
+          "passed": true,
+          "detail": "stored=0.924929254 recomputed=0.9249292539153958"
+        },
+        {
+          "name": "recompute.A2.group_quantiles.2",
+          "passed": true,
+          "detail": "stored=2.9/2.535/3.4 recomputed=2.9/2.535/3.4"
+        },
+        {
+          "name": "recompute.A2.group_n.3",
+          "passed": true,
+          "detail": "stored=48 recomputed=48"
+        },
+        {
+          "name": "recompute.A2.group_mean.3",
+          "passed": true,
+          "detail": "stored=7.396249979 recomputed=7.396249979166666"
+        },
+        {
+          "name": "recompute.A2.group_sd.3",
+          "passed": true,
+          "detail": "stored=2.310942149 recomputed=2.3109421491810918"
+        },
+        {
+          "name": "recompute.A2.group_quantiles.3",
+          "passed": true,
+          "detail": "stored=7.55/5.4375/9.225 recomputed=7.55/5.4375/9.225"
+        },
+        {
+          "name": "recompute.A2.test_statistic",
+          "passed": true,
+          "detail": "stored=115.049783031 recomputed=115.04978303065694"
+        },
+        {
+          "name": "recompute.A2.test_p",
+          "passed": true,
+          "detail": "stored=1.0405358382164806e-25 recomputed=1.0405358382164806e-25"
+        },
+        {
+          "name": "recompute.A2.test_df",
+          "passed": true,
+          "detail": "stored=2 recomputed=2"
+        },
+        {
+          "name": "recompute.A2.effect_raw",
+          "passed": true,
+          "detail": "stored=0.64599876 recomputed=0.6459987601751825"
+        },
+        {
+          "name": "recompute.A2.method_selection_self_consistent",
+          "passed": true,
+          "detail": "sel={'selected': 'kruskal_wallis', 'rule': '>=3 groups & not all_normal -> kruskal_wallis + dunn_holm', 'criteria': {'n_groups': 3, 'normality_alpha': 0.05, 'all_normal': False, 'variance_alpha': None, 'equal_variance': False}, 'alternatives': ['oneway_anova / welch_anova（正态且方差满足时）'], 'status': 'ok'} assumptions={'normality': {'alpha': 0.05, 'per_group': [{'label': '1', 'method': 'shapiro_wilk', '"
+        },
+        {
+          "name": "recompute.A2.ci95_shape",
+          "passed": true,
+          "detail": "ci=[0.558260848, 0.720932376]"
+        },
+        {
+          "name": "recompute.A3.n_raw",
+          "passed": true,
+          "detail": "stored=178 recomputed=178"
+        },
+        {
+          "name": "recompute.A3.pearson_r_raw",
+          "passed": true,
+          "detail": "stored=0.546364195 recomputed=0.5463641950837038"
+        },
+        {
+          "name": "recompute.A3.pearson_p_raw",
+          "passed": true,
+          "detail": "stored=3.0563894548680386e-15 recomputed=3.0563894548680386e-15"
+        },
+        {
+          "name": "recompute.A3.spearman_rho_raw",
+          "passed": true,
+          "detail": "stored=0.635424525 recomputed=0.6354245253017291"
+        },
+        {
+          "name": "recompute.A3.spearman_p_raw",
+          "passed": true,
+          "detail": "stored=1.6171527102746814e-21 recomputed=1.6171527102746814e-21"
+        },
+        {
+          "name": "recompute.A3.normality.x.p",
+          "passed": true,
+          "detail": "stored=0.020047980677067468 recomputed=0.020047980677067468"
+        },
+        {
+          "name": "recompute.A3.normality.x.flag",
+          "passed": true,
+          "detail": "stored=False recomputed=False"
+        },
+        {
+          "name": "recompute.A3.normality.y.p",
+          "passed": true,
+          "detail": "stored=9.229209655374867e-07 recomputed=9.229209655374867e-07"
+        },
+        {
+          "name": "recompute.A3.normality.y.flag",
+          "passed": true,
+          "detail": "stored=False recomputed=False"
+        },
+        {
+          "name": "recompute.A3.chosen_rule",
+          "passed": true,
+          "detail": "stored=spearman_rho expected=spearman_rho"
+        },
+        {
+          "name": "recompute.A3.effect_raw",
+          "passed": true,
+          "detail": "stored=0.635424525 recomputed=0.6354245253017291"
+        },
+        {
+          "name": "recompute.A3.ci95_shape",
+          "passed": true,
+          "detail": "ci=[0.538686091, 0.715625944]"
+        },
+        {
+          "name": "recompute.A3.method_selection_self_consistent",
+          "passed": true,
+          "detail": "sel={'selected': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'criteria': {'normality_alpha': 0.05, 'all_normal': False, 'per_variable': [{'variable': 'alcohol', 'method': 'shapiro_wilk', 'n': 178, 'statistic': 0.981804142, 'p': 0.020047980677067468, 'normal': False}, {'variable': 'color_intensity', 'method': 'shapiro_wilk', 'n': 178, 'statistic': 0.940318436, 'p': 9"
+        },
+        {
+          "name": "recompute.desc.variable_set",
+          "passed": true,
+          "detail": "desc=['class_label', 'alcohol', 'malic_acid', 'ash', 'alcalinity_of_ash', 'magnesium', 'total_phenols', 'flavanoids', 'nonflavanoid_phenols', 'proanthocyanins', 'color_intensity', 'hue', 'od280_od315', 'proline'] result=['class_label', 'alcohol', 'malic_acid', 'ash', 'alcalinity_of_ash', 'magnesium', 'total_phenols', 'flavanoids', 'nonflavanoid_phenols', 'proanthocyanins', 'color_intensity', 'hue'"
+        },
+        {
+          "name": "recompute.desc.class_label.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.class_label.mean",
+          "passed": true,
+          "detail": "stored=1.938202247 recomputed=1.9382022471910112"
+        },
+        {
+          "name": "recompute.desc.class_label.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=0.77503499/0.058091329/0.399873125 recomputed=0.7750349899850564/0.058091328507438984/0.3998731252676523"
+        },
+        {
+          "name": "recompute.desc.class_label.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=2.0/1.0/3.0/2.0 recomputed=2.0/1.0/3.0/2.0"
+        },
+        {
+          "name": "recompute.desc.class_label.min_max",
+          "passed": true,
+          "detail": "stored=1.0/3.0 recomputed=1.0/3.0"
+        },
+        {
+          "name": "recompute.desc.class_label.ci95_mean_shape",
+          "passed": true,
+          "detail": "[1.823561497, 2.052842998]"
+        },
+        {
+          "name": "recompute.desc.alcohol.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.alcohol.mean",
+          "passed": true,
+          "detail": "stored=13.000617978 recomputed=13.00061797752809"
+        },
+        {
+          "name": "recompute.desc.alcohol.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=0.811826538/0.060848972/0.062445227 recomputed=0.8118265380058575/0.060848971620319325/0.062445226789151174"
+        },
+        {
+          "name": "recompute.desc.alcohol.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=13.05/12.3625/13.6775/1.315 recomputed=13.05/12.362499999999999/13.6775/1.3150000000000013"
+        },
+        {
+          "name": "recompute.desc.alcohol.min_max",
+          "passed": true,
+          "detail": "stored=11.03/14.83 recomputed=11.03/14.83"
+        },
+        {
+          "name": "recompute.desc.alcohol.ci95_mean_shape",
+          "passed": true,
+          "detail": "[12.880535136, 13.120700819]"
+        },
+        {
+          "name": "recompute.desc.malic_acid.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.malic_acid.mean",
+          "passed": true,
+          "detail": "stored=2.336348315 recomputed=2.3363483146067416"
+        },
+        {
+          "name": "recompute.desc.malic_acid.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=1.117146098/0.08373364/0.478159053 recomputed=1.1171460976144627/0.08373364014001038/0.4781590530102541"
+        },
+        {
+          "name": "recompute.desc.malic_acid.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=1.865/1.6025/3.0825/1.48 recomputed=1.8650000000000002/1.6025/3.0825/1.48"
+        },
+        {
+          "name": "recompute.desc.malic_acid.min_max",
+          "passed": true,
+          "detail": "stored=0.74/5.8 recomputed=0.74/5.8"
+        },
+        {
+          "name": "recompute.desc.malic_acid.ci95_mean_shape",
+          "passed": true,
+          "detail": "[2.171103559, 2.50159307]"
+        },
+        {
+          "name": "recompute.desc.ash.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.ash.mean",
+          "passed": true,
+          "detail": "stored=2.366516854 recomputed=2.3665168539325845"
+        },
+        {
+          "name": "recompute.desc.ash.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=0.274344009/0.020562953/0.115927342 recomputed=0.27434400906081485/0.020562952847724848/0.11592734216319685"
+        },
+        {
+          "name": "recompute.desc.ash.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=2.36/2.21/2.5575/0.3475 recomputed=2.36/2.21/2.5575/0.34750000000000014"
+        },
+        {
+          "name": "recompute.desc.ash.min_max",
+          "passed": true,
+          "detail": "stored=1.36/3.23 recomputed=1.36/3.23"
+        },
+        {
+          "name": "recompute.desc.ash.ci95_mean_shape",
+          "passed": true,
+          "detail": "[2.325936747, 2.407096961]"
+        },
+        {
+          "name": "recompute.desc.alcalinity_of_ash.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.alcalinity_of_ash.mean",
+          "passed": true,
+          "detail": "stored=19.49494382 recomputed=19.49494382022472"
+        },
+        {
+          "name": "recompute.desc.alcalinity_of_ash.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=3.339563767/0.250310887/0.171304098 recomputed=3.339563767173505/0.25031088709189386/0.1713040980250955"
+        },
+        {
+          "name": "recompute.desc.alcalinity_of_ash.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=19.5/17.2/21.5/4.3 recomputed=19.5/17.2/21.5/4.300000000000001"
+        },
+        {
+          "name": "recompute.desc.alcalinity_of_ash.min_max",
+          "passed": true,
+          "detail": "stored=10.6/30.0 recomputed=10.6/30.0"
+        },
+        {
+          "name": "recompute.desc.alcalinity_of_ash.ci95_mean_shape",
+          "passed": true,
+          "detail": "[19.000965997, 19.988921643]"
+        },
+        {
+          "name": "recompute.desc.magnesium.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.magnesium.mean",
+          "passed": true,
+          "detail": "stored=99.741573034 recomputed=99.74157303370787"
+        },
+        {
+          "name": "recompute.desc.magnesium.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=14.282483515/1.070517399/0.143194889 recomputed=14.282483515295665/1.0705173992275108/0.14319488936141875"
+        },
+        {
+          "name": "recompute.desc.magnesium.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=98.0/88.0/107.0/19.0 recomputed=98.0/88.0/107.0/19.0"
+        },
+        {
+          "name": "recompute.desc.magnesium.min_max",
+          "passed": true,
+          "detail": "stored=70.0/162.0 recomputed=70.0/162.0"
+        },
+        {
+          "name": "recompute.desc.magnesium.ci95_mean_shape",
+          "passed": true,
+          "detail": "[97.628952763, 101.854193305]"
+        },
+        {
+          "name": "recompute.desc.total_phenols.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.total_phenols.mean",
+          "passed": true,
+          "detail": "stored=2.29511236 recomputed=2.295112359550562"
+        },
+        {
+          "name": "recompute.desc.total_phenols.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=0.625851049/0.046909519/0.272688632 recomputed=0.6258510488339893/0.04690951936923714/0.27268863166095536"
+        },
+        {
+          "name": "recompute.desc.total_phenols.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=2.355/1.7425/2.8/1.0575 recomputed=2.355/1.7425/2.8/1.0574999999999999"
+        },
+        {
+          "name": "recompute.desc.total_phenols.min_max",
+          "passed": true,
+          "detail": "stored=0.98/3.88 recomputed=0.98/3.88"
+        },
+        {
+          "name": "recompute.desc.total_phenols.ci95_mean_shape",
+          "passed": true,
+          "detail": "[2.202538431, 2.387686288]"
+        },
+        {
+          "name": "recompute.desc.flavanoids.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.flavanoids.mean",
+          "passed": true,
+          "detail": "stored=2.029269663 recomputed=2.0292696629213487"
+        },
+        {
+          "name": "recompute.desc.flavanoids.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=0.998858685/0.074867624/0.492225702 recomputed=0.9988586850169467/0.07486762372489372/0.49222570231448876"
+        },
+        {
+          "name": "recompute.desc.flavanoids.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=2.135/1.205/2.875/1.67 recomputed=2.135/1.205/2.875/1.67"
+        },
+        {
+          "name": "recompute.desc.flavanoids.min_max",
+          "passed": true,
+          "detail": "stored=0.34/5.08 recomputed=0.34/5.08"
+        },
+        {
+          "name": "recompute.desc.flavanoids.ci95_mean_shape",
+          "passed": true,
+          "detail": "[1.881521612, 2.177017714]"
+        },
+        {
+          "name": "recompute.desc.nonflavanoid_phenols.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.nonflavanoid_phenols.mean",
+          "passed": true,
+          "detail": "stored=0.361853933 recomputed=0.3618539325842696"
+        },
+        {
+          "name": "recompute.desc.nonflavanoid_phenols.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=0.12445334/0.009328172/0.343932535 recomputed=0.12445334029667937/0.009328172235374679/0.3439325348984464"
+        },
+        {
+          "name": "recompute.desc.nonflavanoid_phenols.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=0.34/0.27/0.4375/0.1675 recomputed=0.34/0.27/0.4375/0.16749999999999998"
+        },
+        {
+          "name": "recompute.desc.nonflavanoid_phenols.min_max",
+          "passed": true,
+          "detail": "stored=0.13/0.66 recomputed=0.13/0.66"
+        },
+        {
+          "name": "recompute.desc.nonflavanoid_phenols.ci95_mean_shape",
+          "passed": true,
+          "detail": "[0.343445184, 0.380262681]"
+        },
+        {
+          "name": "recompute.desc.proanthocyanins.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.proanthocyanins.mean",
+          "passed": true,
+          "detail": "stored=1.590898876 recomputed=1.5908988764044945"
+        },
+        {
+          "name": "recompute.desc.proanthocyanins.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=0.572358863/0.042900111/0.359770738 recomputed=0.5723588626747613/0.04290011050523641/0.3597707378914737"
+        },
+        {
+          "name": "recompute.desc.proanthocyanins.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=1.555/1.25/1.95/0.7 recomputed=1.5550000000000002/1.25/1.95/0.7"
+        },
+        {
+          "name": "recompute.desc.proanthocyanins.min_max",
+          "passed": true,
+          "detail": "stored=0.41/3.58 recomputed=0.41/3.58"
+        },
+        {
+          "name": "recompute.desc.proanthocyanins.ci95_mean_shape",
+          "passed": true,
+          "detail": "[1.506237344, 1.675560408]"
+        },
+        {
+          "name": "recompute.desc.color_intensity.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.color_intensity.mean",
+          "passed": true,
+          "detail": "stored=5.058089882 recomputed=5.058089882022472"
+        },
+        {
+          "name": "recompute.desc.color_intensity.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=2.318285872/0.173762873/0.458332281 recomputed=2.318285871822413/0.1737628725082296/0.4583322807414108"
+        },
+        {
+          "name": "recompute.desc.color_intensity.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=4.69/3.22/6.2/2.98 recomputed=4.6899999999999995/3.2199999999999998/6.2/2.9800000000000004"
+        },
+        {
+          "name": "recompute.desc.color_intensity.min_max",
+          "passed": true,
+          "detail": "stored=1.28/13.0 recomputed=1.28/13.0"
+        },
+        {
+          "name": "recompute.desc.color_intensity.ci95_mean_shape",
+          "passed": true,
+          "detail": "[4.71517629, 5.401003474]"
+        },
+        {
+          "name": "recompute.desc.hue.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.hue.mean",
+          "passed": true,
+          "detail": "stored=0.957449438 recomputed=0.9574494382022471"
+        },
+        {
+          "name": "recompute.desc.hue.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=0.228571566/0.017132163/0.238729646 recomputed=0.22857156582982338/0.017132163179285623/0.2387296464020077"
+        },
+        {
+          "name": "recompute.desc.hue.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=0.965/0.7825/1.12/0.3375 recomputed=0.965/0.7825/1.12/0.33750000000000013"
+        },
+        {
+          "name": "recompute.desc.hue.min_max",
+          "passed": true,
+          "detail": "stored=0.48/1.71 recomputed=0.48/1.71"
+        },
+        {
+          "name": "recompute.desc.hue.ci95_mean_shape",
+          "passed": true,
+          "detail": "[0.923639847, 0.991259029]"
+        },
+        {
+          "name": "recompute.desc.od280_od315.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.od280_od315.mean",
+          "passed": true,
+          "detail": "stored=2.611685393 recomputed=2.6116853932584267"
+        },
+        {
+          "name": "recompute.desc.od280_od315.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=0.709990429/0.053216033/0.271851438 recomputed=0.7099904287650504/0.053216032524316406/0.27185143761869507"
+        },
+        {
+          "name": "recompute.desc.od280_od315.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=2.78/1.9375/3.17/1.2325 recomputed=2.78/1.9375/3.17/1.2325"
+        },
+        {
+          "name": "recompute.desc.od280_od315.min_max",
+          "passed": true,
+          "detail": "stored=1.27/4.0 recomputed=1.27/4.0"
+        },
+        {
+          "name": "recompute.desc.od280_od315.ci95_mean_shape",
+          "passed": true,
+          "detail": "[2.506665831, 2.716704956]"
+        },
+        {
+          "name": "recompute.desc.proline.n",
+          "passed": true,
+          "detail": "stored=178/0 recomputed=178/0"
+        },
+        {
+          "name": "recompute.desc.proline.mean",
+          "passed": true,
+          "detail": "stored=746.893258427 recomputed=746.8932584269663"
+        },
+        {
+          "name": "recompute.desc.proline.sd_se_cv",
+          "passed": true,
+          "detail": "stored sd/se/cv=314.907474277/23.603313107/0.421623131 recomputed=314.9074742768491/23.60331310721475/0.4216231311821939"
+        },
+        {
+          "name": "recompute.desc.proline.median_q1_q3_iqr",
+          "passed": true,
+          "detail": "stored=673.5/500.5/985.0/484.5 recomputed=673.5/500.5/985.0/484.5"
+        },
+        {
+          "name": "recompute.desc.proline.min_max",
+          "passed": true,
+          "detail": "stored=278.0/1680.0 recomputed=278.0/1680.0"
+        },
+        {
+          "name": "recompute.desc.proline.ci95_mean_shape",
+          "passed": true,
+          "detail": "[700.313130194, 793.47338666]"
+        },
+        {
+          "name": "report.findings_count",
+          "passed": true,
+          "detail": "findings=3 tests=3"
+        },
+        {
+          "name": "report.A1.finding_fields",
+          "passed": true,
+          "detail": "finding=A1/ok test=A1/ok"
+        },
+        {
+          "name": "report.A1.finding_trace",
+          "passed": true,
+          "detail": "stored={'method': 'oneway_anova', 'rule': '>=3 groups & all_normal & variance_equal -> oneway_anova + tukey_hsd', 'method_choice_ref': 'method_choice.md#A1', 'conclusion_ref': 'interpretation.md#A1', 'assumptions_ref': 'tests.json#tests[id=A1].assumptions', 'test_ref': 'tests.json#tests[id=A1].test', 'effect_size_ref': 'tests.json#tests[id=A1].effect_size', 'ci_ref': 'tests.json#tests[id=A1].effec"
+        },
+        {
+          "name": "report.A1.interpretation_section",
+          "passed": true,
+          "detail": "section/conclusion missing"
+        },
+        {
+          "name": "report.A1.interpretation_trace_line",
+          "passed": true,
+          "detail": "trace line missing"
+        },
+        {
+          "name": "report.A1.method_choice_section",
+          "passed": true,
+          "detail": "section/rule missing"
+        },
+        {
+          "name": "trace.A1.method_selected_matches",
+          "passed": true,
+          "detail": "selected=oneway_anova actual=oneway_anova"
+        },
+        {
+          "name": "trace.A1.method_choice_mentions_method",
+          "passed": true,
+          "detail": "method=oneway_anova not in section of method_choice.md"
+        },
+        {
+          "name": "trace.A1.conclusion_ref",
+          "passed": true,
+          "detail": "interpretation.md#A1"
+        },
+        {
+          "name": "trace.A1.method_choice_ref",
+          "passed": true,
+          "detail": "method_choice.md#A1"
+        },
+        {
+          "name": "trace.A1.assumptions_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A1].assumptions resolved=True"
+        },
+        {
+          "name": "trace.A1.test_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A1].test resolved=True"
+        },
+        {
+          "name": "trace.A1.effect_size_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A1].effect_size resolved=True"
+        },
+        {
+          "name": "trace.A1.ci_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A1].effect_size.ci95 resolved=True"
+        },
+        {
+          "name": "trace.A1.raw_sha_table",
+          "passed": true,
+          "detail": "{'db': 'wine.db', 'db_sha256': '749e238ab51dec5330d854e45dcbb32ce745afff7b6ae65114bfbc603f3a394e', 'table': 'wine', 'columns_used': ['class_label', 'alcohol'], 'column_units': {'class_label': '—', 'alcohol': '% v/v'}, 'input_rows': 178, 'analysis_n': 178, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+        },
+        {
+          "name": "trace.A1.columns_from_raw_or_derived",
+          "passed": true,
+          "detail": "columns=['class_label', 'alcohol'] raw=['class_label', 'alcohol', 'malic_acid', 'ash', 'alcalinity_of_ash', 'magnesium', 'total_phenols', 'flavanoids', 'nonflavanoid_phenols', 'proanthocyanins', 'color_intensity', 'hue', 'od280_od315', 'proline']"
+        },
+        {
+          "name": "trace.A1.analysis_n_positive",
+          "passed": true,
+          "detail": "178"
+        },
+        {
+          "name": "report.A1.ci_ordered",
+          "passed": true,
+          "detail": "[0.52719487, 0.692010275]"
+        },
+        {
+          "name": "report.A2.finding_fields",
+          "passed": true,
+          "detail": "finding=A2/ok test=A2/ok"
+        },
+        {
+          "name": "report.A2.finding_trace",
+          "passed": true,
+          "detail": "stored={'method': 'kruskal_wallis', 'rule': '>=3 groups & not all_normal -> kruskal_wallis + dunn_holm', 'method_choice_ref': 'method_choice.md#A2', 'conclusion_ref': 'interpretation.md#A2', 'assumptions_ref': 'tests.json#tests[id=A2].assumptions', 'test_ref': 'tests.json#tests[id=A2].test', 'effect_size_ref': 'tests.json#tests[id=A2].effect_size', 'ci_ref': 'tests.json#tests[id=A2].effect_size.ci"
+        },
+        {
+          "name": "report.A2.interpretation_section",
+          "passed": true,
+          "detail": "section/conclusion missing"
+        },
+        {
+          "name": "report.A2.interpretation_trace_line",
+          "passed": true,
+          "detail": "trace line missing"
+        },
+        {
+          "name": "report.A2.method_choice_section",
+          "passed": true,
+          "detail": "section/rule missing"
+        },
+        {
+          "name": "trace.A2.method_selected_matches",
+          "passed": true,
+          "detail": "selected=kruskal_wallis actual=kruskal_wallis"
+        },
+        {
+          "name": "trace.A2.method_choice_mentions_method",
+          "passed": true,
+          "detail": "method=kruskal_wallis not in section of method_choice.md"
+        },
+        {
+          "name": "trace.A2.conclusion_ref",
+          "passed": true,
+          "detail": "interpretation.md#A2"
+        },
+        {
+          "name": "trace.A2.method_choice_ref",
+          "passed": true,
+          "detail": "method_choice.md#A2"
+        },
+        {
+          "name": "trace.A2.assumptions_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A2].assumptions resolved=True"
+        },
+        {
+          "name": "trace.A2.test_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A2].test resolved=True"
+        },
+        {
+          "name": "trace.A2.effect_size_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A2].effect_size resolved=True"
+        },
+        {
+          "name": "trace.A2.ci_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A2].effect_size.ci95 resolved=True"
+        },
+        {
+          "name": "trace.A2.raw_sha_table",
+          "passed": true,
+          "detail": "{'db': 'wine.db', 'db_sha256': '749e238ab51dec5330d854e45dcbb32ce745afff7b6ae65114bfbc603f3a394e', 'table': 'wine', 'columns_used': ['class_label', 'color_intensity'], 'column_units': {'class_label': '—', 'color_intensity': '—'}, 'input_rows': 178, 'analysis_n': 178, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+        },
+        {
+          "name": "trace.A2.columns_from_raw_or_derived",
+          "passed": true,
+          "detail": "columns=['class_label', 'color_intensity'] raw=['class_label', 'alcohol', 'malic_acid', 'ash', 'alcalinity_of_ash', 'magnesium', 'total_phenols', 'flavanoids', 'nonflavanoid_phenols', 'proanthocyanins', 'color_intensity', 'hue', 'od280_od315', 'proline']"
+        },
+        {
+          "name": "trace.A2.analysis_n_positive",
+          "passed": true,
+          "detail": "178"
+        },
+        {
+          "name": "report.A2.ci_ordered",
+          "passed": true,
+          "detail": "[0.558260848, 0.720932376]"
+        },
+        {
+          "name": "report.A3.finding_fields",
+          "passed": true,
+          "detail": "finding=A3/ok test=A3/ok"
+        },
+        {
+          "name": "report.A3.finding_trace",
+          "passed": true,
+          "detail": "stored={'method': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'method_choice_ref': 'method_choice.md#A3', 'conclusion_ref': 'interpretation.md#A3', 'assumptions_ref': 'tests.json#tests[id=A3].assumptions', 'test_ref': 'tests.json#tests[id=A3].result', 'effect_size_ref': 'tests.json#tests[id=A3].result.effect_value', 'ci_ref': 'tests.json#tests[id=A3].result.ci95', '"
+        },
+        {
+          "name": "report.A3.interpretation_section",
+          "passed": true,
+          "detail": "section/conclusion missing"
+        },
+        {
+          "name": "report.A3.interpretation_trace_line",
+          "passed": true,
+          "detail": "trace line missing"
+        },
+        {
+          "name": "report.A3.method_choice_section",
+          "passed": true,
+          "detail": "section/rule missing"
+        },
+        {
+          "name": "trace.A3.method_selected_matches",
+          "passed": true,
+          "detail": "selected=spearman_rho actual=spearman_rho"
+        },
+        {
+          "name": "trace.A3.method_choice_mentions_method",
+          "passed": true,
+          "detail": "method=spearman_rho not in section of method_choice.md"
+        },
+        {
+          "name": "trace.A3.conclusion_ref",
+          "passed": true,
+          "detail": "interpretation.md#A3"
+        },
+        {
+          "name": "trace.A3.method_choice_ref",
+          "passed": true,
+          "detail": "method_choice.md#A3"
+        },
+        {
+          "name": "trace.A3.assumptions_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A3].assumptions resolved=True"
+        },
+        {
+          "name": "trace.A3.test_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A3].result resolved=True"
+        },
+        {
+          "name": "trace.A3.effect_size_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A3].result.effect_value resolved=True"
+        },
+        {
+          "name": "trace.A3.ci_ref",
+          "passed": true,
+          "detail": "ref=tests.json#tests[id=A3].result.ci95 resolved=True"
+        },
+        {
+          "name": "trace.A3.raw_sha_table",
+          "passed": true,
+          "detail": "{'db': 'wine.db', 'db_sha256': '749e238ab51dec5330d854e45dcbb32ce745afff7b6ae65114bfbc603f3a394e', 'table': 'wine', 'columns_used': ['alcohol', 'color_intensity'], 'column_units': {'alcohol': '% v/v', 'color_intensity': '—'}, 'input_rows': 178, 'analysis_n': 178, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+        },
+        {
+          "name": "trace.A3.columns_from_raw_or_derived",
+          "passed": true,
+          "detail": "columns=['alcohol', 'color_intensity'] raw=['class_label', 'alcohol', 'malic_acid', 'ash', 'alcalinity_of_ash', 'magnesium', 'total_phenols', 'flavanoids', 'nonflavanoid_phenols', 'proanthocyanins', 'color_intensity', 'hue', 'od280_od315', 'proline']"
+        },
+        {
+          "name": "trace.A3.analysis_n_positive",
+          "passed": true,
+          "detail": "178"
+        },
+        {
+          "name": "report.A3.ci_ordered",
+          "passed": true,
+          "detail": "[0.538686091, 0.715625944]"
+        },
+        {
+          "name": "report.traceability_index",
+          "passed": true,
+          "detail": "traceability_index mismatch"
+        },
+        {
+          "name": "report.variable_units_match_desc",
+          "passed": true,
+          "detail": "{'class_label': '—', 'alcohol': '% v/v', 'malic_acid': 'g/L', 'ash': 'g/L', 'alcalinity_of_ash': '—', 'magnesium': 'mg/L', 'total_phenols': '—', 'flavanoids': '—', 'nonflavanoid_phenols': '—', 'proanthocyanins': '—', 'color_intensity': '—', 'hue': '—', 'od280_od315': '—', 'proline': 'mg/L'} vs {'class_label': '—', 'alcohol': '% v/v', 'malic_acid': 'g/L', 'ash': 'g/L', 'alcalinity_of_ash': '—', 'ma"
+        }
+      ]
+    }
+  ],
+  "cross_checked": 500,
+  "cross_passed": 500,
+  "cross_failed": 0,
+  "report_table_recompute_checked": 314,
+  "report_table_recompute_passed": 314,
+  "cross_negative_cases": [
+    {
+      "name": "tamper_result_conclusion",
+      "blocked": true,
+      "failed_count": 1,
+      "failed_checks": [
+        "report.A1.finding_fields"
+      ]
+    },
+    {
+      "name": "tamper_tests_effect",
+      "blocked": true,
+      "failed_count": 1,
+      "failed_checks": [
+        "recompute.A1.effect_raw"
+      ]
+    },
+    {
+      "name": "tamper_desc_mean",
+      "blocked": true,
+      "failed_count": 1,
+      "failed_checks": [
+        "recompute.desc.cement.mean"
+      ]
+    },
+    {
+      "name": "tamper_interpretation_section",
+      "blocked": true,
+      "failed_count": 2,
+      "failed_checks": [
+        "report.A1.interpretation_section",
+        "trace.A1.conclusion_ref"
+      ]
+    },
+    {
+      "name": "tamper_method_choice",
+      "blocked": true,
+      "failed_count": 2,
+      "failed_checks": [
+        "report.A1.method_choice_section",
+        "trace.A1.method_choice_mentions_method"
+      ]
+    },
+    {
+      "name": "tamper_manifest_sha",
+      "blocked": true,
+      "failed_count": 1,
+      "failed_checks": [
+        "artifact.manifest_input_sha"
+      ]
+    },
+    {
+      "name": "tamper_traceability_sha",
+      "blocked": true,
+      "failed_count": 1,
+      "failed_checks": [
+        "report.traceability_index"
+      ]
+    }
+  ],
+  "cross_negative_all_blocked": true
 }

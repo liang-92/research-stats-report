@@ -122,7 +122,7 @@
 | status | 何时用 | 下游怎么读 |
 |-|-|-|
 | `ok` | 全部检查通过、全部检验可做、单位齐全 | 可直接用 |
-| `partial` | 有条目 `not_applicable`、缺单位、类型漂移、空表、样本过小 | 能用，但要读 `uncertainties` |
+| `partial` | 有条目 `not_applicable`/`failed`、空表、未知分析类型等无法完整执行的情况 | 能用，但要读 `uncertainties`；缺单位与类型漂移仅在 `uncertainties` 提示，不单独触发 `partial` |
 | `failed` | 数据库损坏、关键字段缺失到无法继续 | 不能用，只有错误说明 |
 ---
 

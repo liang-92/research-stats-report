@@ -87,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
         ),
         encoding="utf-8",
     )
-    # 给一份最小的数据字典，避免因缺单位定义被判 partial
+    # 给一份最小的数据字典（单位完整；缺单位只提示、不降级，这里仍按规范给出完整字典）
     (inp / "data_dictionary.md").write_text(
         "| 字段 | 含义 | 单位 |\n|---|---|---|\n"
         "| sepal_length | 萼片长 | cm |\n"

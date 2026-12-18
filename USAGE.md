@@ -10,13 +10,13 @@
 
 ## 本地
 
-    python examples\build_example.py
     python scripts\stats_pipeline.py --input-dir examples\case-minimal\input --output-dir examples\case-minimal\output
 
-示例库 `assay.db` 是现场生成的二进制，不随包分发；没跑第一行时管线会报 `error_code=db_missing`，`run.jsonl` 记 `input_shape_error`，不会吐 `unable to open database file`。
+示例库 `assay.db` 是现场生成的二进制，不随包分发；输入目录等于包内示例且库不存在时，管线会自动调用 `examples\build_example.py` 建库并在 `run.jsonl` 记 `demo_bootstrap`。其他目录缺库会报 `error_code=db_missing`、`run.jsonl` 记 `input_shape_error`，不会吐 `unable to open database file`；也可先手动运行 `python examples\build_example.py`。
 
-真实案例（夹具不在包内时跳过）：
+真实案例（`cases\` 不随包分发，先重建；不需要时可跳过）：
 
+    python selftest\cases_blob.py --dest cases
     python scripts\stats_pipeline.py --input-dir cases\case-iris\input --output-dir out\case-iris
 
 `--db` 与 `--table` 可覆盖 case.json 里的库名与表名，用于临时换数据：
@@ -59,7 +59,7 @@
 
 ## 输出怎么读
 
-先看 `result.json` 的 `status`：`ok` 直接用，`partial` 读 `uncertainties` 再用，`failed` 不能用。
+先看 `result.json` 的 `status`：`ok` 直接用，`partial` 读 `uncertainties` 再用，`failed` 不能用。缺单位、类型漂移、数值列/产物审计提示不会把正常跑通的结果降为 `partial`/`failed`；只有分析条目不可执行（如缺列、样本不足、未知分析类型）才 `partial`。
 
 再看 `interpretation.md` 的"一句话结论"，这部分的每句都带统计量与效应量，可以直接改写进论文结果段。
 

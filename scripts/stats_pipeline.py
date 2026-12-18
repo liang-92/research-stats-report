@@ -35,6 +35,71 @@ from db_probe import probe  # noqa: E402
 MAX_GROUP_LEVELS = 20
 
 
+def normalize_unit_label(raw) -> str:
+    """把 data_dictionary 里的无量纲占位符统一写成 unitless。"""
+    text = str(raw or "").strip().strip("`").strip().strip('"').strip("'").strip()
+    if text.lower() in {
+        "",
+        "-",
+        "--",
+        "—",
+        "–",
+        "na",
+        "n/a",
+        "none",
+        "null",
+        "nan",
+        "无量纲",
+        "dimensionless",
+    }:
+        return "unitless"
+    return text
+
+
+def combined_unit(unit_x: str, unit_y: str) -> str:
+    """给双变量/配对检验提供非空 unit 字段；两列同单位时只写一次。"""
+    ux = str(unit_x or "").strip()
+    uy = str(unit_y or "").strip()
+    if ux and uy and ux != uy:
+        return f"{ux} vs {uy}"
+    return ux or uy or ""
+
+
+def parse_dictionary_units(text: str) -> dict[str, str]:
+    """解析 Markdown 数据字典，兼容 |列|单位| 与 |列|描述|单位| 两种表头。"""
+    table_rows: list[list[str]] = []
+    for line in (text or "").splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+        if not cells or all(set(cell) <= set("-: ") for cell in cells):
+            continue
+        table_rows.append(cells)
+    if len(table_rows) < 2:
+        return {}
+    header = table_rows[0]
+    unit_idx = None
+    for i, cell in enumerate(header):
+        low = cell.lower()
+        if "单位" in cell or "unit" in low:
+            unit_idx = i
+            break
+    if unit_idx is None:
+        unit_idx = 2 if len(header) >= 3 else (1 if len(header) == 2 else None)
+    out: dict[str, str] = {}
+    for cells in table_rows[1:]:
+        if len(cells) < 2:
+            continue
+        name = cells[0].strip().strip("`").strip()
+        if not name or name in {"列", "变量", "字段", "column", "variable"}:
+            continue
+        if unit_idx is None or len(cells) <= unit_idx:
+            continue
+        out[name] = normalize_unit_label(cells[unit_idx])
+    return out
+
+
 def now() -> str:
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
@@ -108,8 +173,13 @@ def maybe_bootstrap_demo(input_dir: Path, db_path: Path, log: "RunLog") -> Path:
     return db_path
 
 
-def validate_inputs(input_dir: Path, db_path: Path, case: dict) -> None:
-    """在打开数据库之前做输入体检。只读，不改任何文件。"""
+def validate_inputs(input_dir: Path, db_path: Path, case: dict) -> list[dict]:
+    """在打开数据库之前做输入体检。只读，不改任何文件。
+
+    目录/数据库层面的问题无法继续执行，仍抛 InputShapeError；
+    analysis_plan 结构异常（非数组、条目非对象）降级为 warning/uncertainty，
+    由 normalize_plan() 跳过坏条目或回退，不把整单直接判 failed。
+    """
     if not input_dir.exists():
         raise InputShapeError(
             "input_dir_missing",
@@ -161,26 +231,47 @@ def validate_inputs(input_dir: Path, db_path: Path, case: dict) -> None:
             stage="corrupt",
         )
 
+    warnings: list[dict] = []
     plan = case.get("analysis_plan")
     if plan is not None and not isinstance(plan, list):
-        raise InputShapeError(
-            "plan_not_list",
-            f"case.json 的 analysis_plan 应为数组，实际是 {type(plan).__name__}",
-            '写成 [{"id": "A1", "type": "group_compare", "outcome": ..., "group": ...}] 的形式',
+        salvage = isinstance(plan, dict) and any(k in plan for k in ("type", "outcome", "group", "x", "y"))
+        detail = (
+            f"analysis_plan 应为数组，实际是 {type(plan).__name__}；已按单条分析项处理"
+            if salvage
+            else f"analysis_plan 应为数组，实际是 {type(plan).__name__}；已忽略该结构，按可用数值列自动回退或仅做描述统计"
         )
-    for idx, item in enumerate(plan or []):
-        if not isinstance(item, dict):
-            raise InputShapeError(
-                "plan_item_not_object",
-                f"analysis_plan 第 {idx} 项不是对象：{item!r}",
-                "每一项都应是含 id/type 的对象",
-            )
-        if not item.get("type"):
-            raise InputShapeError(
-                "plan_item_no_type",
-                f"analysis_plan 第 {idx} 项缺 type 字段：{item!r}",
-                "type 取 group_compare / correlation / paired",
-            )
+        warnings.append(
+            {
+                "code": "plan_not_list",
+                "detail": detail,
+                "hint": '写成 [{"id": "A1", "type": "group_compare", "outcome": ..., "group": ...}] 的数组形式',
+            }
+        )
+    elif isinstance(plan, list):
+        for idx, item in enumerate(plan):
+            if not isinstance(item, dict):
+                warnings.append(
+                    {
+                        "code": "plan_item_not_object",
+                        "detail": f"analysis_plan 第 {idx} 项不是对象（实际是 {type(item).__name__}）；已跳过该条目",
+                        "hint": "每一项都应是含 id/type 或必要字段的 JSON 对象",
+                    }
+                )
+    return warnings
+
+
+def normalize_plan(raw_plan: object) -> list[dict]:
+    """把 analysis_plan 规范成可执行条目列表，不因坏结构中断正常分析。
+
+    list：保留其中 dict 条目；
+    dict：若含任一契约字段则当作单条分析项，否则忽略；
+    其他非 list：忽略，后续按数值列自动回退或仅做描述统计。
+    """
+    if isinstance(raw_plan, list):
+        return [item for item in raw_plan if isinstance(item, dict)]
+    if isinstance(raw_plan, dict) and any(k in raw_plan for k in ("type", "outcome", "group", "x", "y")):
+        return [raw_plan]
+    return []
 
 
 REQUIRED_ARTIFACTS = (
@@ -247,6 +338,23 @@ def contract_allows_extra(case: dict) -> bool:
     if not isinstance(contract, dict):
         return True
     return contract.get("additionalProperties") is not False
+
+
+def resolve_plan_type(item: dict) -> tuple[str | None, str]:
+    """确定分析项类型：显式 type 优先；缺失时只用题面 analysis_plan 允许的字段推断。
+
+    允许字段：id / type / outcome / group / x / y。
+    显式 type 原样返回；缺 type 时只用 outcome+group → group_compare、x+y → correlation；
+    不读取 paired、design、id 名称等非契约字段猜测；paired 类型必须显式写 type。
+    """
+    kind = item.get("type")
+    if isinstance(kind, str) and kind.strip():
+        return kind, "explicit"
+    if item.get("outcome") and item.get("group"):
+        return "group_compare", "inferred_outcome_group"
+    if item.get("x") and item.get("y"):
+        return "correlation", "inferred_x_y"
+    return None, "missing_type_unrecognized"
 
 
 def load_frame(db_path: Path, table: str) -> pd.DataFrame:
@@ -334,8 +442,66 @@ def apply_derive(frame: pd.DataFrame, rules: list[dict]) -> tuple[pd.DataFrame, 
     return frame, log
 
 
+def _plan_columns(plan: list[dict] | None) -> list[str]:
+    plan_cols: list[str] = []
+    for item in plan or []:
+        for key in ("outcome", "x", "y"):
+            value = item.get(key)
+            if value and value not in plan_cols:
+                plan_cols.append(value)
+    return plan_cols
+
+
+def detect_text_numeric_columns(frame: pd.DataFrame, probe_info: dict, plan: list[dict] | None = None) -> list[dict]:
+    """识别声明为 TEXT、内容却是可解析数值的列，并保留证据。
+
+    两类 TEXT 场景必须分开：
+    - 可解析数值：返回候选，进入 numeric_cols / desc_stats / 单位映射 / 检验；
+    - 全 TEXT 非数值：parseable=0，不进入 numeric_cols，后续无法分析时按 failed 处置。
+    """
+    plan_cols = set(_plan_columns(plan))
+    candidates: list[dict] = []
+    for col in probe_info.get("columns", []):
+        name = col.get("name")
+        if not name or name not in frame.columns or col.get("role") == "numeric":
+            continue
+        series = frame[name]
+        text_series = series.astype(str).str.strip()
+        nonblank_mask = series.notna() & (text_series != "")
+        n_nonblank = int(nonblank_mask.sum())
+        if n_nonblank == 0:
+            continue
+        converted = pd.to_numeric(series, errors="coerce")
+        parsed_mask = converted.notna() & nonblank_mask
+        n_parsed = int(parsed_mask.sum())
+        if n_parsed == 0:
+            continue
+        ratio = n_parsed / n_nonblank
+        distinct = int(converted[parsed_mask].nunique())
+        is_plan = name in plan_cols
+        accepted = (is_plan and ratio >= 0.5) or (ratio >= 0.95 and distinct >= 10)
+        if not accepted:
+            continue
+        candidates.append(
+            {
+                "column": name,
+                "declared": col.get("declared_type"),
+                "parseable": n_parsed,
+                "nonblank": n_nonblank,
+                "parseable_ratio": round(ratio, 6),
+                "distinct_parsed": distinct,
+                "plan_referenced": is_plan,
+                "decision": "accepted_text_numeric",
+            }
+        )
+    return candidates
+
+
 def coerce_numeric(
-    frame: pd.DataFrame, probe_info: dict, plan: list[dict] | None = None
+    frame: pd.DataFrame,
+    probe_info: dict,
+    plan: list[dict] | None = None,
+    extra_numeric_cols: list[str] | None = None,
 ) -> tuple[pd.DataFrame, list[dict]]:
     """把数值列转成数值型，记录每列的转换成功率。
 
@@ -364,13 +530,7 @@ def coerce_numeric(
                 }
             )
 
-    plan_cols: list[str] = []
-    for item in plan or []:
-        for key in ("outcome", "x", "y"):
-            value = item.get(key)
-            if value and value not in plan_cols:
-                plan_cols.append(value)
-
+    plan_cols = _plan_columns(plan)
     for name in plan_cols:
         if name in handled or name not in frame.columns:
             continue
@@ -380,12 +540,32 @@ def coerce_numeric(
         lost = int(lost_mask.sum())
         samples = [str(v) for v in original[lost_mask].astype(str).unique()[:3]]
         frame[name] = converted
+        handled.add(name)
         actions.append(
             {
                 "column": name,
                 "action": "to_numeric_on_plan_column",
                 "coerced_extra_na": lost,
                 "declared": "not_numeric_role",
+                "unparsable_samples": samples,
+            }
+        )
+    for name in extra_numeric_cols or []:
+        if name in handled or name not in frame.columns:
+            continue
+        original = frame[name]
+        converted = pd.to_numeric(original, errors="coerce")
+        lost_mask = converted.isna() & original.notna()
+        lost = int(lost_mask.sum())
+        samples = [str(v) for v in original[lost_mask].astype(str).unique()[:3]]
+        frame[name] = converted
+        handled.add(name)
+        actions.append(
+            {
+                "column": name,
+                "action": "to_numeric_on_text_numeric_column",
+                "coerced_extra_na": lost,
+                "declared": "TEXT_parseable_numeric",
                 "unparsable_samples": samples,
             }
         )
@@ -433,6 +613,14 @@ def analyse_group_compare(
         return result
 
     values = pd.to_numeric(frame[outcome], errors="coerce")
+    if int(values.notna().sum()) == 0:
+        result.update(
+            {
+                "status": "not_applicable",
+                "conclusion": f"数值列 {outcome} 没有可解析的数值（有效样本 0），无法进行组间比较",
+            }
+        )
+        return result
     n_total = len(values)
     n_missing = int(values.isna().sum())
     if n_total and n_missing / n_total > 0.4:
@@ -644,6 +832,7 @@ def analyse_correlation(frame: pd.DataFrame, plan: dict, units: dict) -> dict:
         "type": "correlation",
         "x": x,
         "y": y,
+        "unit": combined_unit(units.get(x, ""), units.get(y, "")),
         "unit_x": units.get(x, ""),
         "unit_y": units.get(y, ""),
         "status": "ok",
@@ -655,6 +844,20 @@ def analyse_correlation(frame: pd.DataFrame, plan: dict, units: dict) -> dict:
         return out
     res = sl.correlation(frame[x], frame[y])
     out["result"] = res
+    pair = pd.DataFrame({"x": pd.to_numeric(frame[x], errors="coerce"), "y": pd.to_numeric(frame[y], errors="coerce")}).dropna()
+    if len(pair) >= 3:
+        nx = sl.normality_test(pair["x"], x)
+        ny = sl.normality_test(pair["y"], y)
+        out["assumptions"] = {
+            "normality": {
+                "alpha": sl.NORMALITY_ALPHA,
+                "per_variable": [
+                    {"variable": x, "method": "shapiro_wilk", "n": nx.get("n"), "statistic": nx.get("statistic"), "p": nx.get("p"), "normal": nx.get("normal")},
+                    {"variable": y, "method": "shapiro_wilk", "n": ny.get("n"), "statistic": ny.get("statistic"), "p": ny.get("p"), "normal": ny.get("normal")},
+                ],
+                "all_normal": bool(nx.get("normal") and ny.get("normal")),
+            }
+        }
     if res.get("chosen") is None:
         out.update({"status": "not_applicable", "conclusion": res.get("note", "样本不足")})
         return out
@@ -677,7 +880,9 @@ def analyse_paired(frame: pd.DataFrame, plan: dict, units: dict) -> dict:
         "type": "paired",
         "x": x,
         "y": y,
-        "unit": units.get(x, ""),
+        "unit": combined_unit(units.get(x, ""), units.get(y, "")),
+        "unit_x": units.get(x, ""),
+        "unit_y": units.get(y, ""),
         "status": "ok",
         "test": {},
         "effect_size": {},
@@ -692,7 +897,18 @@ def analyse_paired(frame: pd.DataFrame, plan: dict, units: dict) -> dict:
         out.update({"status": "not_applicable", "conclusion": f"有效配对 {n} 对，样本不足"})
         return out
     diff = (pair["x"] - pair["y"]).to_numpy()
-    normal = sl.normality_test(diff, "difference")["normal"]
+    normres = sl.normality_test(diff, "difference")
+    normal = normres["normal"]
+    out["assumptions"] = {
+        "normality": {
+            "alpha": sl.NORMALITY_ALPHA,
+            "method": "shapiro_wilk",
+            "n": normres.get("n"),
+            "statistic": normres.get("statistic"),
+            "p": normres.get("p"),
+            "normal": normal,
+        }
+    }
     if float(np.var(diff, ddof=1)) == 0:
         out.update({"status": "not_applicable", "test": {"method": "not_applicable", "reason": "配对差值零方差"}, "conclusion": "配对差值零方差，检验无定义"})
         return out
@@ -703,18 +919,35 @@ def analyse_paired(frame: pd.DataFrame, plan: dict, units: dict) -> dict:
         res = sl.stats.wilcoxon(pair["x"], pair["y"])
         method, stat, p, df = "wilcoxon_signed_rank", float(res.statistic), float(res.pvalue), None
     dz = float(np.mean(diff) / np.std(diff, ddof=1))
-    ci = sl.bootstrap_ci(lambda a, b: float(np.mean(a - b)), pair["x"].to_numpy(), pair["y"].to_numpy())
+    mean_diff = float(np.mean(diff))
+    sd_diff = float(np.std(diff, ddof=1))
+    # 均值差 CI 用配对差 x-y 的 t 区间：只在配对差上算 SE，不能把 x/y 当独立样本重采样。
+    tcrit = float(sl.stats.t.ppf(1 - sl.ALPHA / 2, n - 1))
+    se_diff = sd_diff / math.sqrt(n)
+    mean_diff_ci = [
+        round(mean_diff - tcrit * se_diff, 9),
+        round(mean_diff + tcrit * se_diff, 9),
+    ]
+    # cohens_dz 的 CI 单独在配对差上 bootstrap，避免把均值差 CI 填进效应量字段。
+    dz_ci = sl.bootstrap_ci(
+        lambda d: float(np.mean(d) / np.std(d, ddof=1)) if np.std(d, ddof=1) > 0 else float("nan"),
+        diff,
+    )
     out["test"] = {"method": method, "statistic": round(stat, 9), "df": df, "p": float(p), "n_pairs": n}
     out["effect_size"] = {
         "name": "cohens_dz",
         "value": round(dz, 9),
-        "ci95": ci,
+        "ci95": mean_diff_ci,
+        "ci95_definition": "mean_diff 的配对 t 95% CI；cohens_dz 的 CI 单独见 cohens_dz_ci95",
+        "mean_diff": round(mean_diff, 9),
+        "mean_diff_ci95": mean_diff_ci,
+        "cohens_dz_ci95": dz_ci,
         "interpretation": sl.interpret_effect("cohens_d", dz),
-        "mean_diff": round(float(np.mean(diff)), 9),
     }
     out["conclusion"] = (
-        f"{x} 与 {y} 的配对均值差={round(float(np.mean(diff)), 9)}（95% CI [{ci[0]}, {ci[1]}]），"
-        f"{method} 检验 {sl.fmt_p_text(p)}，cohens_dz={round(dz, 9)}（{sl.interpret_effect('cohens_d', dz)}）。"
+        f"{x} 与 {y} 的配对均值差={round(mean_diff, 9)}（95% CI [{mean_diff_ci[0]}, {mean_diff_ci[1]}]，配对 t 区间），"
+        f"{method} 检验 {sl.fmt_p_text(p)}，cohens_dz={round(dz, 9)}"
+        f"（{sl.interpret_effect('cohens_d', dz)}；95% CI [{dz_ci[0]}, {dz_ci[1]}]）。"
     )
     return out
 
@@ -783,6 +1016,17 @@ def build_interpretation(case_id: str, tests: list[dict], desc: pd.DataFrame) ->
             t = item.get("test", {})
             lines.append(f"配对检验：{t.get('method')}，统计量={t.get('statistic')}，{sl.fmt_p_text(t.get('p'))}，配对对数={t.get('n_pairs')}")
         lines.append(f"**结论：** {item['conclusion']}")
+        trace = item.get("traceability") or {}
+        if trace:
+            raw = trace.get("raw_data") or {}
+            sel = item.get("method_selection") or {}
+            lines.append(
+                f"可追溯：方法选择={trace.get('method_choice_ref')}（{sel.get('rule')}）；"
+                f"假设={trace.get('assumptions_ref') or '不适用'}；检验={trace.get('test_ref')}；"
+                f"效应量={trace.get('effect_size_ref')}；95% CI={trace.get('ci_ref')}；"
+                f"原始数据={raw.get('db')}#{raw.get('table')}（sha256={str(raw.get('db_sha256'))[:16]}…，"
+                f"columns={raw.get('columns_used')}，analysis_n={raw.get('analysis_n')}，input_rows={raw.get('input_rows')}）。"
+            )
         lines.append("")
 
     lines.append("## 统计显著与实际意义")
@@ -860,8 +1104,172 @@ def build_method_choice(tests: list[dict]) -> str:
             )
         elif item["type"] == "paired":
             lines.append(f"- 识别为配对设计，采用 {item.get('test', {}).get('method')}。若误当独立样本，标准误会偏大、检验效能下降。")
+        sel = item.get("method_selection") or {}
+        trace = item.get("traceability") or {}
+        if sel:
+            lines.append(f"- 方法选择判据：{sel.get('rule')}；判据取值={json.dumps(sel.get('criteria'), ensure_ascii=False)}；备选={sel.get('alternatives')}。")
+        if trace:
+            raw = trace.get("raw_data") or {}
+            lines.append(
+                f"- 追溯：假设={trace.get('assumptions_ref') or '不适用'}；检验={trace.get('test_ref')}；"
+                f"效应量={trace.get('effect_size_ref')}；CI={trace.get('ci_ref')}；"
+                f"原始表={raw.get('db')}#{raw.get('table')}（sha256={str(raw.get('db_sha256'))[:16]}…，"
+                f"columns={raw.get('columns_used')}，analysis_n={raw.get('analysis_n')}）。"
+            )
         lines.append("")
     return "\n".join(lines)
+
+
+def enrich_traceability(
+    tests: list[dict],
+    table: str,
+    db_name: str,
+    db_sha: str,
+    input_rows: int,
+    frame_columns: list[str],
+    units: dict,
+) -> None:
+    """为每条检验附上可机检、可回溯的五段链路：方法选择→假设→检验→效应量/CI→原始表。"""
+    for item in tests:
+        kind = item.get("type")
+        tid = item.get("id")
+        status = item.get("status")
+        assumptions = item.get("assumptions") or {}
+        selected = None
+        rule = ""
+        criteria: dict = {}
+        alternatives: list[str] = []
+        columns: list[str] = []
+        n_used = None
+        test_ref = f"tests.json#tests[id={tid}].test"
+        effect_ref = f"tests.json#tests[id={tid}].effect_size"
+        ci_ref = f"tests.json#tests[id={tid}].effect_size.ci95"
+        if kind == "group_compare":
+            test = item.get("test") or {}
+            selected = test.get("method")
+            norm = assumptions.get("normality") or {}
+            var = assumptions.get("variance") or {}
+            n_groups = len(item.get("groups") or [])
+            criteria = {
+                "n_groups": n_groups,
+                "normality_alpha": norm.get("alpha"),
+                "all_normal": norm.get("all_normal"),
+                "variance_alpha": var.get("alpha"),
+                "equal_variance": var.get("equal"),
+            }
+            if selected == "student_t":
+                rule = "2 groups & all_normal & variance_equal -> student_t"
+                alternatives = ["welch_t（方差不齐时）", "mann_whitney_u（不正态时）"]
+            elif selected == "welch_t":
+                rule = "2 groups & all_normal & variance_unequal -> welch_t"
+                alternatives = ["student_t（方差齐时）", "mann_whitney_u（不正态时）"]
+            elif selected == "mann_whitney_u":
+                rule = "2 groups & not all_normal -> mann_whitney_u"
+                alternatives = ["student_t / welch_t（正态且方差满足时）"]
+            elif selected == "oneway_anova":
+                rule = ">=3 groups & all_normal & variance_equal -> oneway_anova + tukey_hsd"
+                alternatives = ["welch_anova（方差不齐时）", "kruskal_wallis（不正态时）"]
+            elif selected == "welch_anova":
+                rule = ">=3 groups & all_normal & variance_unequal -> welch_anova + pairwise_welch_holm"
+                alternatives = ["oneway_anova（方差齐时）", "kruskal_wallis（不正态时）"]
+            elif selected == "kruskal_wallis":
+                rule = ">=3 groups & not all_normal -> kruskal_wallis + dunn_holm"
+                alternatives = ["oneway_anova / welch_anova（正态且方差满足时）"]
+            elif selected is None:
+                rule = f"status={status}：未能执行检验（组数不足或数据约束），原因见 conclusion"
+            columns = [str(item.get("group")), str(item.get("outcome"))]
+            n_used = sum(int(g.get("n") or 0) for g in (item.get("groups") or []))
+        elif kind == "correlation":
+            result = item.get("result") or {}
+            selected = result.get("chosen")
+            norm = assumptions.get("normality") or {}
+            criteria = {
+                "normality_alpha": norm.get("alpha"),
+                "all_normal": norm.get("all_normal"),
+                "per_variable": norm.get("per_variable"),
+            }
+            rule = (
+                "both variables normal (Shapiro-Wilk p>alpha) -> pearson_r"
+                if selected == "pearson_r"
+                else "at least one variable non-normal -> spearman_rho"
+                if selected == "spearman_rho"
+                else f"status={status}：未能执行相关分析，原因见 conclusion"
+            )
+            alternatives = ["spearman_rho（任意变量偏离正态时）"] if selected == "pearson_r" else ["pearson_r（两变量均近似正态时）"]
+            columns = [str(item.get("x")), str(item.get("y"))]
+            n_used = result.get("n")
+            test_ref = f"tests.json#tests[id={tid}].result"
+            effect_ref = f"tests.json#tests[id={tid}].result.effect_value"
+            ci_ref = f"tests.json#tests[id={tid}].result.ci95"
+        elif kind == "paired":
+            test = item.get("test") or {}
+            selected = test.get("method")
+            norm = assumptions.get("normality") or {}
+            criteria = {
+                "normality_alpha": norm.get("alpha"),
+                "differences_normal": norm.get("normal"),
+                "n_pairs": test.get("n_pairs"),
+            }
+            rule = (
+                "paired design & differences normal -> paired_t"
+                if selected == "paired_t"
+                else "paired design & differences non-normal -> wilcoxon_signed_rank"
+                if selected == "wilcoxon_signed_rank"
+                else f"status={status}：未能执行配对检验，原因见 conclusion"
+            )
+            alternatives = ["wilcoxon_signed_rank（差值不正态时）"] if selected == "paired_t" else ["paired_t（差值近似正态时）"]
+            columns = [str(item.get("x")), str(item.get("y"))]
+            n_used = test.get("n_pairs") or norm.get("n")
+        else:
+            rule = f"status={status}：未形成可执行检验，原因见 conclusion"
+            columns = [c for c in (item.get("x"), item.get("y"), item.get("outcome"), item.get("group")) if c]
+        columns = [c for c in columns if c and c != "None" and c in frame_columns]
+        item["method_selection"] = {
+            "selected": selected,
+            "rule": rule,
+            "criteria": criteria,
+            "alternatives": alternatives,
+            "status": status,
+        }
+        item["traceability"] = {
+            "finding_id": tid,
+            "conclusion_ref": f"interpretation.md#{tid}",
+            "method_choice_ref": f"method_choice.md#{tid}",
+            "assumptions_ref": f"tests.json#tests[id={tid}].assumptions" if assumptions else None,
+            "test_ref": test_ref,
+            "effect_size_ref": effect_ref,
+            "ci_ref": ci_ref,
+            "raw_data": {
+                "db": db_name,
+                "db_sha256": db_sha,
+                "table": table,
+                "columns_used": columns,
+                "column_units": {c: units.get(c, "") for c in columns},
+                "input_rows": input_rows,
+                "analysis_n": n_used,
+                "analysis_n_note": "按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和",
+            },
+        }
+
+
+def trace_summary(item: dict) -> dict:
+    trace = item.get("traceability") or {}
+    raw = trace.get("raw_data") or {}
+    sel = item.get("method_selection") or {}
+    return {
+        "method": sel.get("selected"),
+        "rule": sel.get("rule"),
+        "method_choice_ref": trace.get("method_choice_ref"),
+        "conclusion_ref": trace.get("conclusion_ref"),
+        "assumptions_ref": trace.get("assumptions_ref"),
+        "test_ref": trace.get("test_ref"),
+        "effect_size_ref": trace.get("effect_size_ref"),
+        "ci_ref": trace.get("ci_ref"),
+        "raw_data_ref": f"{raw.get('db')}#{raw.get('table')}",
+        "db_sha256": raw.get("db_sha256"),
+        "columns_used": raw.get("columns_used"),
+        "analysis_n": raw.get("analysis_n"),
+    }
 
 
 def run(input_dir: Path, output_dir: Path, db_override: str | None, table_override: str | None) -> dict:
@@ -891,6 +1299,8 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
         ],
     }
 
+    input_warnings: list[dict] = []
+    input_warning_msgs: list[str] = []
     try:
         case = {}
         case_path = input_dir / "case.json"
@@ -898,7 +1308,9 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             case = json.loads(case_path.read_text(encoding="utf-8"))
         case_id = case.get("case_id") or input_dir.name
         result["case_id"] = case_id
-        log.add("load_case", "ok", {"case_id": case_id, "plan_items": len(case.get("analysis_plan", []))})
+        raw_plan = case.get("analysis_plan")
+        plan = normalize_plan(raw_plan)
+        log.add("load_case", "ok", {"case_id": case_id, "plan_items": len(plan)})
 
         # 目录级体检先做：目录不存在时后面的 glob 只会得到空列表，报错会跑偏成"未找到数据库文件"
         if not input_dir.exists():
@@ -926,12 +1338,23 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             db_name = candidates[0].name
         db_path = Path(db_name) if Path(db_name).is_absolute() else input_dir / db_name
         table = table_override or case.get("table")
-        plan = case.get("analysis_plan", []) or []
         # 包内示例允许一条命令跑通：库不存在时自动建；其他目录仍报 db_missing
         db_path = maybe_bootstrap_demo(input_dir, db_path, log)
-        # 打开数据库之前先体检：缺库/0 字节/不是 SQLite 时给可读报错，不让 sqlite3 抛原始 OperationalError
-        validate_inputs(input_dir, db_path, case)
-        log.add("validate_input", "ok", {"db": db_path.name, "bytes": db_path.stat().st_size, "plan_items": len(plan)})
+        # 打开数据库之前先体检：目录/库层面的问题给可读报错；analysis_plan 结构问题只记 warning。
+        input_warnings = validate_inputs(input_dir, db_path, case)
+        input_warning_msgs = [f"输入结构提示（{w['code']}）：{w['detail']}" for w in input_warnings]
+        log.add(
+            "validate_input",
+            "ok",
+            {
+                "db": db_path.name,
+                "bytes": db_path.stat().st_size,
+                "plan_items": len(plan),
+                "warnings": [w["code"] for w in input_warnings],
+            },
+        )
+        for w in input_warnings:
+            log.add("input_shape_warning", "warning", w)
         table, table_basis = pick_table(db_path, plan, explicit=table)
 
         info = probe(db_path, table)
@@ -949,8 +1372,14 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
         )
 
         frame = load_frame(db_path, table)
-        frame, coerce_log = coerce_numeric(frame, info, plan)
-        log.add("coerce_numeric", "ok", {"columns": coerce_log})
+        text_numeric_evidence = detect_text_numeric_columns(frame, info, plan)
+        text_numeric_cols = [item["column"] for item in text_numeric_evidence]
+        frame, coerce_log = coerce_numeric(frame, info, plan, extra_numeric_cols=text_numeric_cols)
+        log.add(
+            "coerce_numeric",
+            "ok",
+            {"columns": coerce_log, "text_numeric_columns": text_numeric_evidence},
+        )
 
         frame, derive_log = apply_derive(frame, case.get("derive", []))
         derive_skipped = [d["name"] for d in derive_log if d.get("status") == "skipped"]
@@ -966,43 +1395,20 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             dictionary_text = dict_path.read_text(encoding="utf-8")
 
         numeric_cols = [c["name"] for c in info["columns"] if c["role"] == "numeric" and c["name"] in frame.columns]
-        # SQLite 列亲和性为 TEXT、内容却是数字的库很常见（平台给的库、别人导出的库都这样）。
-        # 只信 probe 的 role 会让 desc_stats 变成空表、variables 为空，报告直接少一块证据。
-        # 这里按"能解析成数字的比例"补：分析计划点名的列只要有数字就收，其余列要求 ≥95% 且至少 10 个不同值。
-        numeric_series: dict[str, pd.Series] = {c: frame[c] for c in numeric_cols}
-        plan_refs = {
-            str(item.get(key))
-            for item in (plan or [])
-            for key in ("outcome", "group", "x", "y")
-            if item.get(key)
-        }
-        for col in frame.columns:
-            if col in numeric_series:
-                continue
-            coerced = pd.to_numeric(frame[col], errors="coerce")
-            share = float(coerced.notna().mean()) if len(frame) else 0.0
-            if share <= 0:
-                continue
-            if (col in plan_refs) or (share >= 0.95 and int(coerced.nunique()) >= 10):
-                numeric_series[col] = coerced
+        # 第三轮语义：TEXT 声明但内容可解析为数值的列也纳入描述统计/单位映射/检验；
+        # 全 TEXT 非数值列不会被 detect_text_numeric_columns 接收，保持"无可用数值列 -> failed"。
+        for col in text_numeric_cols:
+            if col not in numeric_cols and col in frame.columns:
                 numeric_cols.append(col)
-        if numeric_cols:
-            log.add("coerce_numeric_columns", "ok", {"columns": numeric_cols})
-        else:
-            log.add("coerce_numeric_columns", "failed", {"columns": [], "note": "没有任何列能解析成数字"})
         units = {}
+        dictionary_units = parse_dictionary_units(dictionary_text)
         for col in numeric_cols:
-            header = "（" + col + "）"
-            for line in dictionary_text.splitlines():
-                if line.strip().startswith("|") and col in line:
-                    cells = [c.strip() for c in line.strip().strip("|").split("|")]
-                    if len(cells) >= 3 and cells[0].strip("`") == col:
-                        units[col] = cells[2]
-                        break
+            if col in dictionary_units:
+                units[col] = dictionary_units[col]
 
         desc_rows = []
         for col in numeric_cols:
-            desc_rows.append(sl.describe_numeric(numeric_series[col], unit=units.get(col, ""), label=col))
+            desc_rows.append(sl.describe_numeric(frame[col], unit=units.get(col, ""), label=col))
         desc = pd.DataFrame(desc_rows)
         desc_path = output_dir / "desc_stats.csv"
         desc.to_csv(desc_path, index=False, encoding="utf-8")
@@ -1024,17 +1430,67 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             bin_orders.setdefault(str(column), [str(x) for x in levels])
         tests = []
         for item in plan:
-            kind = item.get("type")
+            kind, type_source = resolve_plan_type(item)
             if kind == "group_compare":
-                tests.append(analyse_group_compare(frame, item, units, bin_orders))
+                if not item.get("outcome") or not item.get("group"):
+                    produced = {
+                        "id": item.get("id", "?"),
+                        "type": "group_compare",
+                        "status": "failed",
+                        "conclusion": "分析项缺少必要字段：group_compare 需要 outcome 与 group",
+                    }
+                else:
+                    produced = analyse_group_compare(frame, item, units, bin_orders)
             elif kind == "correlation":
-                tests.append(analyse_correlation(frame, item, units))
+                if not item.get("x") or not item.get("y"):
+                    produced = {
+                        "id": item.get("id", "?"),
+                        "type": "correlation",
+                        "status": "failed",
+                        "conclusion": "分析项缺少必要字段：correlation 需要 x 与 y",
+                    }
+                else:
+                    produced = analyse_correlation(frame, item, units)
             elif kind == "paired":
-                tests.append(analyse_paired(frame, item, units))
+                if not item.get("x") or not item.get("y"):
+                    produced = {
+                        "id": item.get("id", "?"),
+                        "type": "paired",
+                        "status": "failed",
+                        "conclusion": "分析项缺少必要字段：paired 需要 x 与 y",
+                    }
+                else:
+                    produced = analyse_paired(frame, item, units)
             else:
-                tests.append({"id": item.get("id", "?"), "type": str(kind), "status": "not_applicable", "conclusion": "未知分析类型"})
+                if type_source == "explicit":
+                    conclusion = f"未知分析类型：{kind}（支持 group_compare / correlation / paired）"
+                    display_type = str(kind)
+                else:
+                    conclusion = (
+                        "缺少 type 且无法推断分析类型：需提供 type，或提供 outcome+group（group_compare）"
+                        "或 x+y（correlation）；paired 类型需显式写 type"
+                    )
+                    display_type = str(item.get("type") or "unknown")
+                produced = {
+                    "id": item.get("id", "?"),
+                    "type": display_type,
+                    "status": "failed",
+                    "conclusion": conclusion,
+                }
+            if type_source != "explicit":
+                log.add(
+                    "plan_type_inferred" if kind else "plan_item_unusable",
+                    "ok" if kind else "failed",
+                    {"id": item.get("id", "?"), "type": kind, "source": type_source},
+                )
+                if kind:
+                    produced["type_source"] = type_source
+            tests.append(produced)
         log.add("analyse", "ok", {"items": len(tests)})
         annotate_p_text(tests)
+        input_sha = sha256_of(db_path)
+        input_bytes = db_path.stat().st_size
+        enrich_traceability(tests, table, db_path.name, input_sha, int(len(frame)), list(frame.columns), units)
 
         tests_payload = {
             "case_id": case_id,
@@ -1050,6 +1506,11 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
                 "correlation": [0.1, 0.3, 0.5],
             },
             "bootstrap": {"rounds": sl.BOOTSTRAP_ROUNDS, "seed": sl.BOOTSTRAP_SEED, "method": "percentile"},
+            "traceability_protocol": {
+                "chain": ["method_selection", "assumptions", "test", "effect_size", "ci95", "raw_data"],
+                "raw_data_anchor": {"db": str(db_path.name), "sha256": input_sha, "table": table, "input_rows": int(len(frame))},
+                "ref_format": "tests.json#tests[id=<id>].<field> / interpretation.md#<id> / method_choice.md#<id>",
+            },
             "tests": tests,
         }
         (output_dir / "tests.json").write_text(json.dumps(tests_payload, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -1067,6 +1528,7 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             "probe": {k: v for k, v in info.items() if k != "sample_rows"},
                 "table_selection": table_basis,
             "coercions": coerce_log,
+            "text_numeric_columns": text_numeric_evidence,
             "derives": derive_log,
             "units": units,
             "environment": {"python": platform.python_version(), "scipy": scipy.__version__, "numpy": np.__version__, "pandas": pd.__version__},
@@ -1079,7 +1541,7 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             "python": platform.python_version(),
             "deps": {"numpy": np.__version__, "scipy": scipy.__version__, "pandas": pd.__version__},
             "random_seed": sl.BOOTSTRAP_SEED,
-            "inputs": [{"file": db_path.name, "sha256": sha256_of(db_path), "bytes": db_path.stat().st_size}],
+            "inputs": [{"file": db_path.name, "sha256": input_sha, "bytes": input_bytes}],
             "outputs": {
                 "desc_stats": "desc_stats.csv",
                 "tests": "tests.json",
@@ -1100,6 +1562,7 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
                 "status": t.get("status"),
                 "conclusion": t["conclusion"],
                 "notes": t.get("notes") or [],
+                "trace": trace_summary(t),
             }
             for t in tests
         ]
@@ -1108,11 +1571,14 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             if t["type"] == "group_compare" and t.get("assumptions"):
                 assumptions.append({"id": t["id"], "assumptions": t["assumptions"]})
         unknown_units = [c for c in numeric_cols if not units.get(c)]
+        # 主状态只由分析是否真正跑通决定：缺单位、类型漂移只是提示，写入 uncertainties，
+        # 不再把正常有效的分析降成 partial；只有单项不可执行才 partial，空表也 partial。
         status = "ok"
-        if any(t.get("status") != "ok" for t in tests) or unknown_units or info["type_drift"]:
+        if any(t.get("status") != "ok" for t in tests):
             status = "partial"
 
         extra_uncertainties = []
+        extra_uncertainties.extend(input_warning_msgs)
         posthoc_caveats = []
         for item in (tests if isinstance(tests, list) else tests.get("tests", [])):
             ph = item.get("posthoc") or {}
@@ -1140,20 +1606,29 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             drift_cols = [d["column"] if isinstance(d, dict) else str(d) for d in info["type_drift"]]
             extra_uncertainties.append(f"声明类型与实际存储不一致的列：{drift_cols}")
 
-        # 产物审计：空文件不许配 ok。没有数值列等于连描述统计都无从算起，判 failed；
-        # 有数值列但某个产物为空，判 partial，其余分析结论仍可用。
+        # 产物审计只作附加证据：正常有数值列的输入不因审计降级；只有连一个数值列都没有、
+        # 统计描述与检验客观无法执行时，才判 failed 并把空产物写进 uncertainties/failures。
         product_failures = audit_outputs(output_dir, len(desc_rows), numeric_cols)
         allow_extra = contract_allows_extra(case)
+        cannot_analyze = bool(product_failures) and (not numeric_cols) and not any(
+            t.get("status") == "ok" for t in tests
+        )
         if product_failures:
-            status = "partial" if numeric_cols else "failed"
-            empty_desc = any(f["file"] == "desc_stats.csv" for f in product_failures)
-            if empty_desc and not numeric_cols:
-                status = "failed"
             summary = "产物为空：" + "；".join(
                 f"{f['file']}（{f['reason']}，{f['bytes']} B）" for f in product_failures
             )
-            extra_uncertainties.append(summary)
-            log.add("audit_outputs", status, {"failures": product_failures, "extra_key_allowed": allow_extra})
+            if cannot_analyze:
+                status = "failed"
+                extra_uncertainties.append(summary)
+                extra_uncertainties.append(
+                    "无法执行统计：没有任何数值列（role=numeric）且没有任何分析项成功，"
+                    "请检查列的实际存储类型/数值内容或 analysis_plan 的必要字段"
+                )
+            log.add(
+                "audit_outputs",
+                "failed" if cannot_analyze else "warning",
+                {"failures": product_failures, "extra_key_allowed": allow_extra, "status_changed": cannot_analyze},
+            )
 
         result.update(
             {
@@ -1162,8 +1637,9 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
                 "n_rows": int(len(frame)),
                 "variables": [{"name": c, "unit": units.get(c, "")} for c in numeric_cols],
                 "key_findings": key_findings,
+                "traceability_index": {t["id"]: trace_summary(t) for t in tests},
                 "assumptions": assumptions,
-                **({"failures": product_failures} if allow_extra else {}),
+                **({"failures": product_failures if cannot_analyze else []} if allow_extra else {}),
                 # 表名未知时怎么选中这张表的，必须能被验收方看到
                 "table_selection": table_basis,
                 "uncertainties": [

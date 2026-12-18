@@ -34,6 +34,7 @@ DEFAULT_EXCLUDES = (
     "tmp",
     "fault_runs",
     "gain_runs",
+    "quality_runs",
     "fixtures",
 )
 

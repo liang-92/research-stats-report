@@ -31,10 +31,10 @@
 | 效应量个数 | 0 | 5 | +5 |
 | 置信区间个数 | 0 | 9 | +9 |
 | 校正后的事后比较组对 | 0 | 18 | +18 |
-| 可追溯留痕条数 | 3 | 66 | +63 |
+| 可追溯留痕条数 | 3 | 63 | +60 |
 | 需要人工补写的结论条数 | 9 | 0 | −9 |
 | 人工步骤数（三例合计） | 15 | 6 | −9 |
-| 三例总耗时（含进程启动） | 4.605 s | 13.637 s | skill 更慢，如实记（本次干净副本实测；前轮实测 13.133 s → 35.212 s，同机单次有波动；精确值见 `gain_report.json`） |
+| 三例总耗时（含进程启动） | 10.415 s | 19.724 s | skill 更慢，如实记（v0.7.2 干净解压副本实测 `fixtures.mode=rebuilt_temp`；上一轮 3.661 s → 9.484 s，同机单次有波动；精确值见 `gain_report.json`） |
 
 ## 验证数字（全部来自实际运行）
 
@@ -47,10 +47,12 @@
 | 破坏性测试 | 9 类，通过 9 | `selftest/fault_report.json` → `passed` / `faults` |
 | 契约校验 | 4/4 通过（3 案例 + 最小示例） | 各 `out/*/contract_report.json` |
 | 与基线对比 | 六项计数 + 耗时/人工步骤全部可复算 | `gain_report.json` → `delta` / `manual_steps` / `seconds` |
-| 边界用例 | 3/3（小样本 / 缺失组 / 非正态走 Kruskal-Wallis） | `selftest/edge_cases.py` |
+| 边界用例 | 8/8（小样本 / 缺失组 / 非正态、真实 iris 稀有组、真实 wine 45% 缺失、paired 零方差、paired Wilcoxon、paired t） | `selftest/edge_cases.py` |
 | 一键 demo | 干净解压、无 `assay.db`，一条命令 `ok`/rc=0/8 产物 | `run.jsonl` → `demo_bootstrap` |
-| 单例耗时 | 本次 iris 4.39s / wine 5.61s / concrete 3.64s（同机复跑有波动） | `gain_report.json` → `cases[].skill_seconds` |
-| 资源占用 | 50 个文件（49 计入 + `compliance.json` 自身）/ 442,941 B，全部 UTF-8 文本 | `compliance.json` |
+| 单例耗时 | 本轮 concrete 2.77s / iris 3.03s / wine 3.69s（同机复跑有波动） | `gain_report.json` → `cases[].skill_seconds` |
+| 输入体检与缺 type 边界 | `input_shape.py` 16/16：analysis_plan 非数组/项非对象仅 warning 仍 ok；缺单位不降级；缺 type 仅按契约字段推断，可推断仍 ok、不可推断单项 failed/整单 partial；两类 TEXT 分开断言；显式未知 type 明确失败；必填字段齐全 | `selftest/input_shape.py` |
+| 空产物审计边界 | `empty_product.py` 4/4；全文本不可执行才 failed，正常数值库 ok 且 `failures=[]` | `selftest/empty_product.py` |
+| 资源占用 | 49 个文件（48 计入 + `compliance.json` 自身，最终字节以 `compliance.json` 为准）/ 全部 UTF-8 文本，无 symlink | `compliance.json` |
 
 ## 口径说明（避免误读）
 
@@ -112,9 +114,9 @@ Linux 实跑通过（Python 3.12.11）：selftest 3 案例 ×3 次全过，对�
 
 ## 提交字段
 
-- GitHub 仓库：https://github.com/liang-92/research-stats-report
-- 指定作品文件：`SKILL.md`（与 `GITHUB_URL.txt` 第二行一致）
-- 版本：0.6.3
+- 指定作品文件：包根 `SKILL.md`
+- 外部仓库链接：本冻结包不含 `GITHUB_URL.txt`，也未写入占位链接；按要求不推送 GitHub，暂不计 GitHub 生态证据
+- 版本：0.7.3（基于 v0.7.2 修复最终复核三项 P1；包内 49 个文本文件，含 compliance.json）
 - 评分维度与产物的逐行对应见 `RUBRIC.md`，本文不重复自述
 ## 0.6.2 — 2026-12-16（一键 demo、边界用例、基线可复算）
 
@@ -129,3 +131,40 @@ Linux 实跑通过（Python 3.12.11）：selftest 3 案例 ×3 次全过，对�
 - 保留全部原有实测：六项计数与差值（假设检查 21 vs 0、方法误用 12 vs 0、效应量 5 vs 0、区间 9 vs 0、校正组对 18 vs 0、留痕 66 vs 3 / delta 63）、人工补写 9 → 0、人工步骤 15 → 6；耗时如实记 skill 更慢（本次干净副本 4.605 s → 13.637 s；前轮 13.133 s → 35.212 s，同机单次有波动，精确值以根 `gain_report.json` 的 `seconds` 节为准）。
 - `SUBMISSION.md` 首节标题改为 `## 好任务：这是一个什么任务`，与 `## 好作品体现在哪`、`## 好效果用什么证明` 组成"好任务 / 好作品 / 好效果"三块，正文内容未删。
 - 包内仍 50 个文本文件；`README.md`、`RUBRIC.md`、`audit/defect_log.md` 等引用路径同步为根 `gain_report.json`；`compliance.json` 按最终包重算。
+
+## 0.7.0 — 2026-12-17（恢复第一轮正常路径判定；P0 回退修复）
+
+- **恢复 0.6.0 数值列口径**：删除 TEXT 数值自动补收，`variables` / `desc_stats.csv` 只基于 probe 判定的数值列；分析计划引用的非数值列仍由 `coerce_numeric` 转换并留痕，但不再扩张数值列、不再放大缺单位告警。
+- **主状态恢复**：正常有效输入保持 `status=ok`；缺单位、类型漂移只写 `uncertainties` 提示，不触发 `partial`；缺 `analysis_plan.type` 时仅按题面契约字段 `outcome+group` / `x+y` 保守推断（0.7.1 更正：删除 `paired/design` 非契约字段推断），能推断则正常执行，无法推断才把该条标 `failed` 并写清原因（整单 `partial`、rc=0，不整单 `failed`）。
+- **产物审计只作附加证据**：`failures` 仍按契约允许输出、`run.jsonl` 记审计事件；只有无任何数值列且没有任何检验跑通的客观不可执行输入才 `failed`，正常输入绝不因审计降级。
+- **首屏路径恢复与可复现**：`SKILL.md` 首屏恢复平台主命令 `--input-dir /input --output-dir /app/output`，同时保留干净解压一条命令可跑的本地示例（自动 `demo_bootstrap` 建库）；`USAGE.md` 真实案例补 `cases_blob.py --dest cases` 前置重建；`README.md` 标注 `cases/` 不随包分发。
+- **证据字段与自测保留**：保留 `InputShapeError`、`error_code`/`hint`、`validate_input`、`demo_bootstrap`、`failures` 等二轮新增附加信息；`input_shape.py` 扩为 9 场景覆盖缺单位与缺 type 分支；`fault_injection.py` 支持干净解压临时重建夹具并清理；`empty_product.py` 4 项、`edge_cases.py` 3 项保留。
+- 实测：`run_selftest.py` 9 runs 全过（13 facts / 26 internal / deterministic_all=true / status=pass）；`input_shape.py` 9/9、`empty_product.py` 4/4、`edge_cases.py` 3/3、`fault_injection.py` 9/9 均 rc=0；`baseline_compare.py` rc=0（留痕 63 vs 3 / delta 60，人工步骤 15 vs 6，人工补写 9→0；三例总耗时 5.110 s → 12.991 s，skill 更慢如实记）；根 `gain_report.json` 为干净解压副本真实输出（`fixtures.mode=rebuilt_temp`）。
+
+## 0.7.1 — 2026-12-17（送复测前补充核验）
+
+- **analysis_plan 结构异常改为提示**：`validate_inputs()` 对非数组 `analysis_plan` 返回 `plan_not_list` warning，对数组中非对象项返回 `plan_item_not_object` warning；warning 进入 `uncertainties` 与 `run.jsonl` 的 `input_shape_warning`，`normalize_plan()` 仅保留可分析项，仍能分析时 `status=ok`、rc=0，不再整单 `failed`。若对象含契约字段 `type/outcome/group/x/y` 则按单条处理，否则按可用数值列回退或仅描述统计。
+- **缺 type 推断只用契约字段**：`resolve_plan_type()` 保留显式 `type` 与 `outcome+group`→`group_compare`、`x+y`→`correlation`；`paired` 必须显式写 `type`，仅带 `paired/design` 等非契约字段时不推断，该条 `failed`、整单 `partial`、rc=0，并在 `conclusion` 写清缺少字段与推断规则。显式未知 `type` 仍明确失败并列出支持类型，整单 `partial`、rc=0。
+- **两类 TEXT 分开实测**：声明 TEXT 且内容可解析数值的 `value` 列，probe 记 `role=text/numeric_share=0.0`，分析计划引用后由 `coerce_numeric()` 转数值并记 `coercions.action=to_numeric_on_plan_column`，检验 `ok`、`failures=[]`，`audit_outputs` 仅 warning 且 `status_changed=false`，最终 `status=ok`、rc=0；全 TEXT 且内容为非数值文本时，组间比较返回 `not_applicable` 并写"数值列 note 没有可解析的数值（有效样本 0）"，产物审计因无任何可执行分析判 `failed`、rc=1，`failures` 点名 `desc_stats.csv no_data_rows`。
+- **结果契约不减少**：所有定向场景 `result.json` 保留 `assumptions, case_id, failures, key_findings, n_rows, outputs, schema_declared, status, table_selection, uncertainties, variables` 全部原有字段。
+- **自测与证据**：`input_shape.py` 16/16、`run_selftest.py` 9 runs 全过、`empty_product.py` 4/4、`edge_cases.py` 3/3、`fault_injection.py` 9/9、`baseline_compare.py` rc=0；9 个定向命令场景原文见交付证据 `r31_scenario_log.txt`。根 `gain_report.json` 为最终代码在干净解压副本中的真实输出（`fixtures.mode=rebuilt_temp`）：六项计数 21 vs 0 / 12→0 / 5 vs 0 / 9 vs 0 / 18 vs 0 / 63 vs 3（delta 60），人工补写 9→0，人工步骤 15→6，三例总耗时 3.661 s vs 9.484 s（skill 更慢，如实记）。
+
+
+## 0.7.2 — 2026-12-17（提升轮：统计报告全链路追溯与跨产物一致性）
+
+本轮保持 v0.7.1 第三轮恢复语义零回退（正常输入 `status=ok`、缺单位/类型漂移不降级、`analysis_plan` 非数组/项非对象只 warning、两类 TEXT 分开判定、缺 type 只用契约字段推断、显式未知 type 单条 failed/整单 partial/rc=0、result 原 11 必填键齐全），只补附加追溯字段与可复核证据；不提交平台、不推 GitHub、不填表。
+
+- **方法选择可解释**：`stats_pipeline.py` 为每个检验生成 `method_selection{selected,rule,criteria,alternatives,status}`，规则覆盖 kruskal_wallis / oneway_anova / welch_anova / student_t / welch_t / mann_whitney_u / pearson_r / spearman_rho / paired_t / wilcoxon_signed_rank / not_applicable / failed；`analyse_correlation` 与 `analyse_paired` 补 `assumptions.normality`（alpha、Shapiro n/statistic/p/normal 或 paired 差值检验），原检验/效应量/status 判定不变。
+- **结论→原始数据追溯链**：`enrich_traceability()` 为每项检验写入 `traceability{finding_id,conclusion_ref,method_choice_ref,assumptions_ref,test_ref,effect_size_ref,ci_ref,raw_data{db,db_sha256,table,columns_used,column_units,input_rows,analysis_n,analysis_n_note}}`；`tests.json` 顶层新增 `traceability_protocol`；`result.json` 每个 `key_findings[]` 新增 `trace`、顶层新增 `traceability_index`（原 11 必填键保留）；`interpretation.md` 每项结论后与 `method_choice.md` 每节内新增“可追溯/方法选择判据”行。
+- **跨产物独立重算与负例**：`selftest/verify_claims.py` 从原始 SQLite 直读重算 group_compare 各组统计、kruskal/oneway/welch/student_t/welch_t/mann_whitney、correlation 与 paired 检验统计量/p/效应量/CI 结构、desc_stats 全字段、manifest sha/bytes、schema、tests/result/interpretation/method_choice 引用关系；实测 `claims_checked=9/passed=9`、`cross_checked=500/passed=500/failed=0`、`report_table_recompute_checked=314/passed=314/failed=0`，原 4 个结论负例 + 新增 7 个跨产物负例共 11/11 被拦（`negative_all_blocked=true`、`cross_negative_all_blocked=true`）。
+- **真实边界**：`selftest/edge_cases.py` 扩为 8 用例全过，含真实 UCI iris 单朵花稀有组 n=1 排除后 `welch_anova` 且 `status=ok`（notes 写明排除组）、真实 UCI wine 每 20 行置空 9 行（45% 缺失）后仍完成 `oneway_anova`/`status=ok` 且 notes 写“缺失比例 80/178=44.9% 超过 40%，结论受限；已按完整案例（complete case）分析”、paired 零方差 `partial/not_applicable`、paired Wilcoxon、paired t（含 method_selection/ci）。
+- **回归实测**：`run_selftest.py` 9 runs、`status=pass`、13 facts/0 failed、26 internal/0 failed、`deterministic_all=true`；`fault_injection.py` 9/9；`input_shape.py` 16/16 rc=0；`empty_product.py` 4/4；`baseline_compare.py` rc=0（六项计数与 v0.7.1 同口径，根 `gain_report.json` 刷新）；`verify_claims.py --negative-test` 与 `edge_cases.py` 均 rc=0。
+- **三 UCI 实测方法**：concrete A1 kruskal_wallis / A2、A3 spearman_rho；iris A1 welch_anova / A2 oneway_anova / A3 spearman_rho；wine A1 oneway_anova / A2 kruskal_wallis / A3 spearman_rho；三例 `status=ok`、rc=0，`tests.json` 与 `result.json` 原规模字段均保留且增加追溯字段。
+- **文档同步**：`SKILL.md` 输出表与自查命令、`RUBRIC.md` 五维得分差距审计/覆盖矩阵/追溯证据/正反例口径/公开来源调研记录；`compliance.json` 按最终 50 文件重生成。
+
+## 0.7.3 — 2026-12-18（最终复核 P1 修复）
+
+- **P1：分布说明不再卡在“样本不足”**。`scripts/stats_lib.py` 的 `describe_numeric()` 将 `distribution_note` 初始化为 `None`；n=0 与 n<3 才写“样本不足，无法描述”；n≥3 按 sd/偏度写入零方差/右偏/左偏/近似对称与偏度、范围、IQR 说明。重跑 p1/p2/p3 后 `desc_stats.csv` 中 n≥3 的行不含“样本不足”。
+- **P1：配对 CI 与效应量 CI 分离**。`scripts/stats_pipeline.py#analyse_paired` 对配对差 `diff=x-y` 计算配对 t 均值差 95% CI：`tcrit=t.ppf(1-alpha/2,n-1)`、`se=sd(diff)/sqrt(n)`；`effect_size.ci95` 保留为 `mean_diff_ci95` 兼容 evaluator 并写 `ci95_definition`；`cohens_dz_ci95` 单独在 `diff` 上 bootstrap。`c0_p3_blind_8e2d` A2 实跑 `mean_diff_ci95=[5.069869549,7.177030451]`，与独立重算 `[5.06986955,7.17703045]` 误差 <1e-3；`cohens_dz_ci95=[1.855075586,5.085353759]`。
+- **P1：TEXT 数值列识别与单位映射**。`stats_pipeline.py` 新增 `normalize_unit_label()`、`combined_unit()`、`parse_dictionary_units()`（兼容两列/三列表）与 `detect_text_numeric_columns()`；TEXT 数值列进入 `numeric_cols` 并写入 `schema.json.text_numeric_columns` 与 `run.jsonl` 的 `coerce_numeric`；`analyse_group_compare` / `analyse_correlation` / `analyse_paired` 输出 `unit`（及 `unit_x`/`unit_y`），无量纲写 `unitless`。`c0-p3-textnumeric` 的 C1/C2 `unit=mg/L`、`desc_stats.csv` 2 行、单位映射对账通过；全 TEXT 非数值 `c0-b2-nonnumeric` 仍 `status=failed`、rc=1、desc_stats 0 行。
+- **零回退**：缺 `analysis_plan` type 仅按契约字段推断、非数组/项非对象仅 warning、缺单位/类型漂移不降级、正常输入 `status=ok`、`result.json` 原 11 必填键齐全均保持；包内 49 个文本文件；未提交平台、未推 GitHub、未填表。
