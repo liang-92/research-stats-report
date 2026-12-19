@@ -27,8 +27,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 CASES = ROOT / "cases"
-if not CASES.exists():
-    CASES = ROOT.parent / "_evidence" / "cases_B"
+_TMP_CASES: Path | None = None
+
+
+def ensure_cases() -> Path:
+    """干净解压时若没有 cases/ 或外部 _evidence，则用 cases_blob 重建到临时目录。"""
+    global CASES, _TMP_CASES
+    if CASES.exists() and list(CASES.glob("case-*")):
+        return CASES
+    ext = ROOT.parent / "_evidence" / "cases_B"
+    if ext.exists() and list(ext.glob("case-*")):
+        CASES = ext
+        return CASES
+    import tempfile
+    import cases_blob
+
+    _TMP_CASES = Path(tempfile.mkdtemp(prefix="b_bench_cases_"))
+    cases_blob.materialize(_TMP_CASES)
+    CASES = _TMP_CASES
+    return CASES
+
+
 OUT = ROOT / "selftest" / "bench_runs"
 
 BUDGET_SECONDS = 900
@@ -93,6 +112,7 @@ def bench_one(case_dir: Path) -> dict:
 
 
 def main() -> int:
+    ensure_cases()
     OUT.mkdir(parents=True, exist_ok=True)
     results = [bench_one(c) for c in sorted(CASES.glob("case-*"))]
     heaviest = max(results, key=lambda r: r["input_rows"]) if results else None

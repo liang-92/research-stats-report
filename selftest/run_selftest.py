@@ -191,6 +191,44 @@ def check_internal(tests: dict, desc_csv: Path, interpretation: Path) -> list[di
     for item in tests.get("tests", []):
         test = item.get("test") or {}
         eff = item.get("effect_size") or {}
+        checks.append(
+            {
+                "check": f"{item.get('id')}_contract_fields",
+                "detail": {
+                    "unit": item.get("unit"),
+                    "method": item.get("method"),
+                    "has_effect_size": isinstance(eff, dict) and bool(eff),
+                    "has_ci95": isinstance(item.get("ci95"), list),
+                    "assumptions": bool(item.get("assumptions")),
+                },
+                "ok": bool(item.get("unit"))
+                and bool(item.get("method"))
+                and isinstance(eff, dict)
+                and bool(eff)
+                and isinstance(item.get("ci95"), list)
+                and isinstance(item.get("assumptions"), dict)
+                and bool(item.get("assumptions")),
+            }
+        )
+        for key in ("bootstrap_formula_check", "formula_check"):
+            sub = eff.get(key)
+            if isinstance(sub, dict):
+                checks.append(
+                    {
+                        "check": f"{item.get('id')}_{key}",
+                        "detail": {"pass": sub.get("pass"), "max_abs_diff": sub.get("max_abs_diff", sub.get("abs_diff"))},
+                        "ok": bool(sub.get("pass")),
+                    }
+                )
+        md = item.get("mean_diff_ci_formula_check")
+        if isinstance(md, dict):
+            checks.append(
+                {
+                    "check": f"{item.get('id')}_mean_diff_ci_formula_check",
+                    "detail": {"pass": md.get("pass"), "abs_diff": md.get("abs_diff")},
+                    "ok": bool(md.get("pass")),
+                }
+            )
         if eff.get("name") == "eta_squared" and test.get("ss_total"):
             recomputed = test["ss_between"] / test["ss_total"]
             checks.append(

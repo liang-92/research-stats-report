@@ -24,6 +24,21 @@ CASES = ROOT.parent / "_evidence" / "cases_B"
 TMP = HERE / "table_variant_runs"
 PY = sys.executable
 PIPELINE = ROOT / "scripts" / "stats_pipeline.py"
+_TMP_CASES: Path | None = None
+
+
+def ensure_cases() -> Path:
+    """优先用例外部目录；干净解压时用 cases_blob 现场重建到临时目录，不依赖包外 _evidence。"""
+    global CASES, _TMP_CASES
+    if CASES.exists() and list(CASES.glob("*/input/*.db")):
+        return CASES
+    import tempfile
+    import cases_blob
+
+    _TMP_CASES = Path(tempfile.mkdtemp(prefix="b_table_variant_cases_"))
+    cases_blob.materialize(_TMP_CASES)
+    CASES = _TMP_CASES
+    return CASES
 
 
 def find_db() -> Path | None:
@@ -61,6 +76,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json-out", default=None)
     args = parser.parse_args(argv)
 
+    ensure_cases()
     src = find_db()
     checks = []
     if src is None:

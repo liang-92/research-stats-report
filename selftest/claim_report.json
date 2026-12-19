@@ -257,7 +257,7 @@
         {
           "name": "artifact.manifest_input_sha",
           "passed": true,
-          "detail": "manifest={'file': 'concrete.db', 'sha256': 'bfc8a81cb32b764fc1238f8720c819e3406a4272199b38f238342d7f153e0bbb', 'bytes': 65536} actual=bfc8a81cb32b764fc1238f8720c819e3406a4272199b38f238342d7f153e0bbb/65536"
+          "detail": "manifest={'file': 'concrete.db', 'sha256': 'd62ad17d3c1ea685ef449c15aebcfd52d35edf4ac8b3ad11808abb8ae4b6acd1', 'bytes': 65536} actual=d62ad17d3c1ea685ef449c15aebcfd52d35edf4ac8b3ad11808abb8ae4b6acd1/65536"
         },
         {
           "name": "artifact.manifest_outputs_exist",
@@ -282,12 +282,12 @@
         {
           "name": "artifact.run_jsonl_valid",
           "passed": true,
-          "detail": "lines=9"
+          "detail": "lines=11"
         },
         {
           "name": "artifact.trace_protocol_anchor",
           "passed": true,
-          "detail": "{'db': 'concrete.db', 'sha256': 'bfc8a81cb32b764fc1238f8720c819e3406a4272199b38f238342d7f153e0bbb', 'table': 'concrete', 'input_rows': 1030}"
+          "detail": "{'db': 'concrete.db', 'sha256': 'd62ad17d3c1ea685ef449c15aebcfd52d35edf4ac8b3ad11808abb8ae4b6acd1', 'table': 'concrete', 'input_rows': 1030}"
         },
         {
           "name": "recompute.A1.group_n.<=7d",
@@ -412,7 +412,7 @@
         {
           "name": "recompute.A2.pearson_p_raw",
           "passed": true,
-          "detail": "stored=1.3234579488354936e-65 recomputed=1.3234579488354936e-65"
+          "detail": "stored=1.3234579488355193e-65 recomputed=1.3234579488355193e-65"
         },
         {
           "name": "recompute.A2.spearman_rho_raw",
@@ -427,7 +427,7 @@
         {
           "name": "recompute.A2.normality.x.p",
           "passed": true,
-          "detail": "stored=2.0765235729118928e-16 recomputed=2.0765235729118928e-16"
+          "detail": "stored=2.076524024668452e-16 recomputed=2.076524024668452e-16"
         },
         {
           "name": "recompute.A2.normality.x.flag",
@@ -437,7 +437,7 @@
         {
           "name": "recompute.A2.normality.y.p",
           "passed": true,
-          "detail": "stored=9.023181248931863e-11 recomputed=9.023181248931863e-11"
+          "detail": "stored=9.023183593812802e-11 recomputed=9.023183593812802e-11"
         },
         {
           "name": "recompute.A2.normality.y.flag",
@@ -462,7 +462,7 @@
         {
           "name": "recompute.A2.method_selection_self_consistent",
           "passed": true,
-          "detail": "sel={'selected': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'criteria': {'normality_alpha': 0.05, 'all_normal': False, 'per_variable': [{'variable': 'cement', 'method': 'shapiro_wilk', 'n': 1030, 'statistic': 0.958955647, 'p': 2.0765235729118928e-16, 'normal': False}, {'variable': 'strength', 'method': 'shapiro_wilk', 'n': 1030, 'statistic': 0.979792534, 'p': 9.023"
+          "detail": "sel={'selected': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'criteria': {'normality_alpha': 0.05, 'all_normal': False, 'per_variable': [{'variable': 'cement', 'method': 'shapiro_wilk', 'n': 1030, 'statistic': 0.958955648, 'p': 2.076524024668452e-16, 'normal': False}, {'variable': 'strength', 'method': 'shapiro_wilk', 'n': 1030, 'statistic': 0.979792535, 'p': 9.0231"
         },
         {
           "name": "recompute.A3.n_raw",
@@ -472,12 +472,12 @@
         {
           "name": "recompute.A3.pearson_r_raw",
           "passed": true,
-          "detail": "stored=-0.289613476 recomputed=-0.2896134756904156"
+          "detail": "stored=-0.289613476 recomputed=-0.28961347569041557"
         },
         {
           "name": "recompute.A3.pearson_p_raw",
           "passed": true,
-          "detail": "stored=2.3660726996002744e-21 recomputed=2.3660726996002744e-21"
+          "detail": "stored=2.3660726996003364e-21 recomputed=2.3660726996003364e-21"
         },
         {
           "name": "recompute.A3.spearman_rho_raw",
@@ -492,7 +492,7 @@
         {
           "name": "recompute.A3.normality.x.p",
           "passed": true,
-          "detail": "stored=1.4733856014643884e-10 recomputed=1.4733856014643884e-10"
+          "detail": "stored=1.4733857113630764e-10 recomputed=1.4733857113630764e-10"
         },
         {
           "name": "recompute.A3.normality.x.flag",
@@ -502,7 +502,7 @@
         {
           "name": "recompute.A3.normality.y.p",
           "passed": true,
-          "detail": "stored=9.023181248931863e-11 recomputed=9.023181248931863e-11"
+          "detail": "stored=9.023183593812802e-11 recomputed=9.023183593812802e-11"
         },
         {
           "name": "recompute.A3.normality.y.flag",
@@ -527,7 +527,7 @@
         {
           "name": "recompute.A3.method_selection_self_consistent",
           "passed": true,
-          "detail": "sel={'selected': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'criteria': {'normality_alpha': 0.05, 'all_normal': False, 'per_variable': [{'variable': 'water', 'method': 'shapiro_wilk', 'n': 1030, 'statistic': 0.980399024, 'p': 1.4733856014643884e-10, 'normal': False}, {'variable': 'strength', 'method': 'shapiro_wilk', 'n': 1030, 'statistic': 0.979792534, 'p': 9.0231"
+          "detail": "sel={'selected': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'criteria': {'normality_alpha': 0.05, 'all_normal': False, 'per_variable': [{'variable': 'water', 'method': 'shapiro_wilk', 'n': 1030, 'statistic': 0.980399024, 'p': 1.4733857113630764e-10, 'normal': False}, {'variable': 'strength', 'method': 'shapiro_wilk', 'n': 1030, 'statistic': 0.979792535, 'p': 9.0231"
         },
         {
           "name": "recompute.desc.variable_set",
@@ -877,7 +877,7 @@
         {
           "name": "trace.A1.raw_sha_table",
           "passed": true,
-          "detail": "{'db': 'concrete.db', 'db_sha256': 'bfc8a81cb32b764fc1238f8720c819e3406a4272199b38f238342d7f153e0bbb', 'table': 'concrete', 'columns_used': ['age_group', 'strength'], 'column_units': {'age_group': '', 'strength': 'MPa'}, 'input_rows': 1030, 'analysis_n': 1030, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+          "detail": "{'db': 'concrete.db', 'db_sha256': 'd62ad17d3c1ea685ef449c15aebcfd52d35edf4ac8b3ad11808abb8ae4b6acd1', 'table': 'concrete', 'columns_used': ['age_group', 'strength'], 'column_units': {'age_group': 'unknown', 'strength': 'MPa'}, 'input_rows': 1030, 'analysis_n': 1030, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
         },
         {
           "name": "trace.A1.columns_from_raw_or_derived",
@@ -902,7 +902,7 @@
         {
           "name": "report.A2.finding_trace",
           "passed": true,
-          "detail": "stored={'method': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'method_choice_ref': 'method_choice.md#A2', 'conclusion_ref': 'interpretation.md#A2', 'assumptions_ref': 'tests.json#tests[id=A2].assumptions', 'test_ref': 'tests.json#tests[id=A2].result', 'effect_size_ref': 'tests.json#tests[id=A2].result.effect_value', 'ci_ref': 'tests.json#tests[id=A2].result.ci95', '"
+          "detail": "stored={'method': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'method_choice_ref': 'method_choice.md#A2', 'conclusion_ref': 'interpretation.md#A2', 'assumptions_ref': 'tests.json#tests[id=A2].assumptions', 'test_ref': 'tests.json#tests[id=A2].result', 'effect_size_ref': 'tests.json#tests[id=A2].effect_size.value', 'ci_ref': 'tests.json#tests[id=A2].effect_size.ci95'"
         },
         {
           "name": "report.A2.interpretation_section",
@@ -952,17 +952,17 @@
         {
           "name": "trace.A2.effect_size_ref",
           "passed": true,
-          "detail": "ref=tests.json#tests[id=A2].result.effect_value resolved=True"
+          "detail": "ref=tests.json#tests[id=A2].effect_size.value resolved=True"
         },
         {
           "name": "trace.A2.ci_ref",
           "passed": true,
-          "detail": "ref=tests.json#tests[id=A2].result.ci95 resolved=True"
+          "detail": "ref=tests.json#tests[id=A2].effect_size.ci95 resolved=True"
         },
         {
           "name": "trace.A2.raw_sha_table",
           "passed": true,
-          "detail": "{'db': 'concrete.db', 'db_sha256': 'bfc8a81cb32b764fc1238f8720c819e3406a4272199b38f238342d7f153e0bbb', 'table': 'concrete', 'columns_used': ['cement', 'strength'], 'column_units': {'cement': 'kg/m3', 'strength': 'MPa'}, 'input_rows': 1030, 'analysis_n': 1030, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+          "detail": "{'db': 'concrete.db', 'db_sha256': 'd62ad17d3c1ea685ef449c15aebcfd52d35edf4ac8b3ad11808abb8ae4b6acd1', 'table': 'concrete', 'columns_used': ['cement', 'strength'], 'column_units': {'cement': 'kg/m3', 'strength': 'MPa'}, 'input_rows': 1030, 'analysis_n': 1030, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
         },
         {
           "name": "trace.A2.columns_from_raw_or_derived",
@@ -987,7 +987,7 @@
         {
           "name": "report.A3.finding_trace",
           "passed": true,
-          "detail": "stored={'method': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'method_choice_ref': 'method_choice.md#A3', 'conclusion_ref': 'interpretation.md#A3', 'assumptions_ref': 'tests.json#tests[id=A3].assumptions', 'test_ref': 'tests.json#tests[id=A3].result', 'effect_size_ref': 'tests.json#tests[id=A3].result.effect_value', 'ci_ref': 'tests.json#tests[id=A3].result.ci95', '"
+          "detail": "stored={'method': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'method_choice_ref': 'method_choice.md#A3', 'conclusion_ref': 'interpretation.md#A3', 'assumptions_ref': 'tests.json#tests[id=A3].assumptions', 'test_ref': 'tests.json#tests[id=A3].result', 'effect_size_ref': 'tests.json#tests[id=A3].effect_size.value', 'ci_ref': 'tests.json#tests[id=A3].effect_size.ci95'"
         },
         {
           "name": "report.A3.interpretation_section",
@@ -1037,17 +1037,17 @@
         {
           "name": "trace.A3.effect_size_ref",
           "passed": true,
-          "detail": "ref=tests.json#tests[id=A3].result.effect_value resolved=True"
+          "detail": "ref=tests.json#tests[id=A3].effect_size.value resolved=True"
         },
         {
           "name": "trace.A3.ci_ref",
           "passed": true,
-          "detail": "ref=tests.json#tests[id=A3].result.ci95 resolved=True"
+          "detail": "ref=tests.json#tests[id=A3].effect_size.ci95 resolved=True"
         },
         {
           "name": "trace.A3.raw_sha_table",
           "passed": true,
-          "detail": "{'db': 'concrete.db', 'db_sha256': 'bfc8a81cb32b764fc1238f8720c819e3406a4272199b38f238342d7f153e0bbb', 'table': 'concrete', 'columns_used': ['water', 'strength'], 'column_units': {'water': 'kg/m3', 'strength': 'MPa'}, 'input_rows': 1030, 'analysis_n': 1030, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+          "detail": "{'db': 'concrete.db', 'db_sha256': 'd62ad17d3c1ea685ef449c15aebcfd52d35edf4ac8b3ad11808abb8ae4b6acd1', 'table': 'concrete', 'columns_used': ['water', 'strength'], 'column_units': {'water': 'kg/m3', 'strength': 'MPa'}, 'input_rows': 1030, 'analysis_n': 1030, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
         },
         {
           "name": "trace.A3.columns_from_raw_or_derived",
@@ -1092,7 +1092,7 @@
         {
           "name": "artifact.manifest_input_sha",
           "passed": true,
-          "detail": "manifest={'file': 'iris.db', 'sha256': '3d8e169de50ddfd214a669f1c4fcceeb36c590a0d012c8c795533a95871f7272', 'bytes': 16384} actual=3d8e169de50ddfd214a669f1c4fcceeb36c590a0d012c8c795533a95871f7272/16384"
+          "detail": "manifest={'file': 'iris.db', 'sha256': 'b2db958175fe97e3340f645c88bfc1797d9731c1f480762f3daeb6e60af7ecd3', 'bytes': 16384} actual=b2db958175fe97e3340f645c88bfc1797d9731c1f480762f3daeb6e60af7ecd3/16384"
         },
         {
           "name": "artifact.manifest_outputs_exist",
@@ -1117,12 +1117,12 @@
         {
           "name": "artifact.run_jsonl_valid",
           "passed": true,
-          "detail": "lines=9"
+          "detail": "lines=11"
         },
         {
           "name": "artifact.trace_protocol_anchor",
           "passed": true,
-          "detail": "{'db': 'iris.db', 'sha256': '3d8e169de50ddfd214a669f1c4fcceeb36c590a0d012c8c795533a95871f7272', 'table': 'iris', 'input_rows': 150}"
+          "detail": "{'db': 'iris.db', 'sha256': 'b2db958175fe97e3340f645c88bfc1797d9731c1f480762f3daeb6e60af7ecd3', 'table': 'iris', 'input_rows': 150}"
         },
         {
           "name": "recompute.A1.group_n.Iris-setosa",
@@ -1322,12 +1322,12 @@
         {
           "name": "recompute.A3.pearson_r_raw",
           "passed": true,
-          "detail": "stored=0.962865431 recomputed=0.962865431402796"
+          "detail": "stored=0.962865431 recomputed=0.9628654314027961"
         },
         {
           "name": "recompute.A3.pearson_p_raw",
           "passed": true,
-          "detail": "stored=4.6750039073286175e-86 recomputed=4.6750039073286175e-86"
+          "detail": "stored=4.675003907328585e-86 recomputed=4.675003907328585e-86"
         },
         {
           "name": "recompute.A3.spearman_rho_raw",
@@ -1342,7 +1342,7 @@
         {
           "name": "recompute.A3.normality.x.p",
           "passed": true,
-          "detail": "stored=7.412263006369754e-10 recomputed=7.412263006369754e-10"
+          "detail": "stored=7.412263135173186e-10 recomputed=7.412263135173186e-10"
         },
         {
           "name": "recompute.A3.normality.x.flag",
@@ -1352,7 +1352,7 @@
         {
           "name": "recompute.A3.normality.y.p",
           "passed": true,
-          "detail": "stored=1.6804651671396515e-08 recomputed=1.6804651671396515e-08"
+          "detail": "stored=1.680465210314913e-08 recomputed=1.680465210314913e-08"
         },
         {
           "name": "recompute.A3.normality.y.flag",
@@ -1377,7 +1377,7 @@
         {
           "name": "recompute.A3.method_selection_self_consistent",
           "passed": true,
-          "detail": "sel={'selected': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'criteria': {'normality_alpha': 0.05, 'all_normal': False, 'per_variable': [{'variable': 'petal_length', 'method': 'shapiro_wilk', 'n': 150, 'statistic': 0.876268055, 'p': 7.412263006369754e-10, 'normal': False}, {'variable': 'petal_width', 'method': 'shapiro_wilk', 'n': 150, 'statistic': 0.901834938, 'p':"
+          "detail": "sel={'selected': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'criteria': {'normality_alpha': 0.05, 'all_normal': False, 'per_variable': [{'variable': 'petal_length', 'method': 'shapiro_wilk', 'n': 150, 'statistic': 0.876268055, 'p': 7.412263135173186e-10, 'normal': False}, {'variable': 'petal_width', 'method': 'shapiro_wilk', 'n': 150, 'statistic': 0.901834938, 'p':"
         },
         {
           "name": "recompute.desc.variable_set",
@@ -1577,7 +1577,7 @@
         {
           "name": "trace.A1.raw_sha_table",
           "passed": true,
-          "detail": "{'db': 'iris.db', 'db_sha256': '3d8e169de50ddfd214a669f1c4fcceeb36c590a0d012c8c795533a95871f7272', 'table': 'iris', 'columns_used': ['species', 'petal_length'], 'column_units': {'species': '', 'petal_length': 'cm'}, 'input_rows': 150, 'analysis_n': 150, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+          "detail": "{'db': 'iris.db', 'db_sha256': 'b2db958175fe97e3340f645c88bfc1797d9731c1f480762f3daeb6e60af7ecd3', 'table': 'iris', 'columns_used': ['species', 'petal_length'], 'column_units': {'species': 'unitless', 'petal_length': 'cm'}, 'input_rows': 150, 'analysis_n': 150, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
         },
         {
           "name": "trace.A1.columns_from_raw_or_derived",
@@ -1662,7 +1662,7 @@
         {
           "name": "trace.A2.raw_sha_table",
           "passed": true,
-          "detail": "{'db': 'iris.db', 'db_sha256': '3d8e169de50ddfd214a669f1c4fcceeb36c590a0d012c8c795533a95871f7272', 'table': 'iris', 'columns_used': ['species', 'sepal_width'], 'column_units': {'species': '', 'sepal_width': 'cm'}, 'input_rows': 150, 'analysis_n': 150, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+          "detail": "{'db': 'iris.db', 'db_sha256': 'b2db958175fe97e3340f645c88bfc1797d9731c1f480762f3daeb6e60af7ecd3', 'table': 'iris', 'columns_used': ['species', 'sepal_width'], 'column_units': {'species': 'unitless', 'sepal_width': 'cm'}, 'input_rows': 150, 'analysis_n': 150, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
         },
         {
           "name": "trace.A2.columns_from_raw_or_derived",
@@ -1687,7 +1687,7 @@
         {
           "name": "report.A3.finding_trace",
           "passed": true,
-          "detail": "stored={'method': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'method_choice_ref': 'method_choice.md#A3', 'conclusion_ref': 'interpretation.md#A3', 'assumptions_ref': 'tests.json#tests[id=A3].assumptions', 'test_ref': 'tests.json#tests[id=A3].result', 'effect_size_ref': 'tests.json#tests[id=A3].result.effect_value', 'ci_ref': 'tests.json#tests[id=A3].result.ci95', '"
+          "detail": "stored={'method': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'method_choice_ref': 'method_choice.md#A3', 'conclusion_ref': 'interpretation.md#A3', 'assumptions_ref': 'tests.json#tests[id=A3].assumptions', 'test_ref': 'tests.json#tests[id=A3].result', 'effect_size_ref': 'tests.json#tests[id=A3].effect_size.value', 'ci_ref': 'tests.json#tests[id=A3].effect_size.ci95'"
         },
         {
           "name": "report.A3.interpretation_section",
@@ -1737,17 +1737,17 @@
         {
           "name": "trace.A3.effect_size_ref",
           "passed": true,
-          "detail": "ref=tests.json#tests[id=A3].result.effect_value resolved=True"
+          "detail": "ref=tests.json#tests[id=A3].effect_size.value resolved=True"
         },
         {
           "name": "trace.A3.ci_ref",
           "passed": true,
-          "detail": "ref=tests.json#tests[id=A3].result.ci95 resolved=True"
+          "detail": "ref=tests.json#tests[id=A3].effect_size.ci95 resolved=True"
         },
         {
           "name": "trace.A3.raw_sha_table",
           "passed": true,
-          "detail": "{'db': 'iris.db', 'db_sha256': '3d8e169de50ddfd214a669f1c4fcceeb36c590a0d012c8c795533a95871f7272', 'table': 'iris', 'columns_used': ['petal_length', 'petal_width'], 'column_units': {'petal_length': 'cm', 'petal_width': 'cm'}, 'input_rows': 150, 'analysis_n': 150, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+          "detail": "{'db': 'iris.db', 'db_sha256': 'b2db958175fe97e3340f645c88bfc1797d9731c1f480762f3daeb6e60af7ecd3', 'table': 'iris', 'columns_used': ['petal_length', 'petal_width'], 'column_units': {'petal_length': 'cm', 'petal_width': 'cm'}, 'input_rows': 150, 'analysis_n': 150, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
         },
         {
           "name": "trace.A3.columns_from_raw_or_derived",
@@ -1792,7 +1792,7 @@
         {
           "name": "artifact.manifest_input_sha",
           "passed": true,
-          "detail": "manifest={'file': 'wine.db', 'sha256': '749e238ab51dec5330d854e45dcbb32ce745afff7b6ae65114bfbc603f3a394e', 'bytes': 28672} actual=749e238ab51dec5330d854e45dcbb32ce745afff7b6ae65114bfbc603f3a394e/28672"
+          "detail": "manifest={'file': 'wine.db', 'sha256': '1cf11f8e7feb970ae4bcbd86604d2b3f16bb15d012f7dd63f328940aea86d637', 'bytes': 28672} actual=1cf11f8e7feb970ae4bcbd86604d2b3f16bb15d012f7dd63f328940aea86d637/28672"
         },
         {
           "name": "artifact.manifest_outputs_exist",
@@ -1817,12 +1817,12 @@
         {
           "name": "artifact.run_jsonl_valid",
           "passed": true,
-          "detail": "lines=9"
+          "detail": "lines=11"
         },
         {
           "name": "artifact.trace_protocol_anchor",
           "passed": true,
-          "detail": "{'db': 'wine.db', 'sha256': '749e238ab51dec5330d854e45dcbb32ce745afff7b6ae65114bfbc603f3a394e', 'table': 'wine', 'input_rows': 178}"
+          "detail": "{'db': 'wine.db', 'sha256': '1cf11f8e7feb970ae4bcbd86604d2b3f16bb15d012f7dd63f328940aea86d637', 'table': 'wine', 'input_rows': 178}"
         },
         {
           "name": "recompute.A1.group_n.1",
@@ -1887,12 +1887,12 @@
         {
           "name": "recompute.A1.test_statistic",
           "passed": true,
-          "detail": "stored=135.077624243 recomputed=135.07762424279917"
+          "detail": "stored=135.077624243 recomputed=135.07762424279912"
         },
         {
           "name": "recompute.A1.test_p",
           "passed": true,
-          "detail": "stored=3.3195037956195726e-36 recomputed=3.3195037956195726e-36"
+          "detail": "stored=3.319503795619654e-36 recomputed=3.319503795619654e-36"
         },
         {
           "name": "recompute.A1.test_df",
@@ -2022,7 +2022,7 @@
         {
           "name": "recompute.A3.pearson_p_raw",
           "passed": true,
-          "detail": "stored=3.0563894548680386e-15 recomputed=3.0563894548680386e-15"
+          "detail": "stored=3.0563894548680548e-15 recomputed=3.0563894548680548e-15"
         },
         {
           "name": "recompute.A3.spearman_rho_raw",
@@ -2037,7 +2037,7 @@
         {
           "name": "recompute.A3.normality.x.p",
           "passed": true,
-          "detail": "stored=0.020047980677067468 recomputed=0.020047980677067468"
+          "detail": "stored=0.020047981728854945 recomputed=0.020047981728854945"
         },
         {
           "name": "recompute.A3.normality.x.flag",
@@ -2047,7 +2047,7 @@
         {
           "name": "recompute.A3.normality.y.p",
           "passed": true,
-          "detail": "stored=9.229209655374867e-07 recomputed=9.229209655374867e-07"
+          "detail": "stored=9.22920982432373e-07 recomputed=9.22920982432373e-07"
         },
         {
           "name": "recompute.A3.normality.y.flag",
@@ -2072,7 +2072,7 @@
         {
           "name": "recompute.A3.method_selection_self_consistent",
           "passed": true,
-          "detail": "sel={'selected': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'criteria': {'normality_alpha': 0.05, 'all_normal': False, 'per_variable': [{'variable': 'alcohol', 'method': 'shapiro_wilk', 'n': 178, 'statistic': 0.981804142, 'p': 0.020047980677067468, 'normal': False}, {'variable': 'color_intensity', 'method': 'shapiro_wilk', 'n': 178, 'statistic': 0.940318436, 'p': 9"
+          "detail": "sel={'selected': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'criteria': {'normality_alpha': 0.05, 'all_normal': False, 'per_variable': [{'variable': 'alcohol', 'method': 'shapiro_wilk', 'n': 178, 'statistic': 0.981804142, 'p': 0.020047981728854945, 'normal': False}, {'variable': 'color_intensity', 'method': 'shapiro_wilk', 'n': 178, 'statistic': 0.940318436, 'p': 9"
         },
         {
           "name": "recompute.desc.variable_set",
@@ -2572,7 +2572,7 @@
         {
           "name": "trace.A1.raw_sha_table",
           "passed": true,
-          "detail": "{'db': 'wine.db', 'db_sha256': '749e238ab51dec5330d854e45dcbb32ce745afff7b6ae65114bfbc603f3a394e', 'table': 'wine', 'columns_used': ['class_label', 'alcohol'], 'column_units': {'class_label': '—', 'alcohol': '% v/v'}, 'input_rows': 178, 'analysis_n': 178, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+          "detail": "{'db': 'wine.db', 'db_sha256': '1cf11f8e7feb970ae4bcbd86604d2b3f16bb15d012f7dd63f328940aea86d637', 'table': 'wine', 'columns_used': ['class_label', 'alcohol'], 'column_units': {'class_label': 'unitless', 'alcohol': '% v/v'}, 'input_rows': 178, 'analysis_n': 178, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
         },
         {
           "name": "trace.A1.columns_from_raw_or_derived",
@@ -2657,7 +2657,7 @@
         {
           "name": "trace.A2.raw_sha_table",
           "passed": true,
-          "detail": "{'db': 'wine.db', 'db_sha256': '749e238ab51dec5330d854e45dcbb32ce745afff7b6ae65114bfbc603f3a394e', 'table': 'wine', 'columns_used': ['class_label', 'color_intensity'], 'column_units': {'class_label': '—', 'color_intensity': '—'}, 'input_rows': 178, 'analysis_n': 178, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+          "detail": "{'db': 'wine.db', 'db_sha256': '1cf11f8e7feb970ae4bcbd86604d2b3f16bb15d012f7dd63f328940aea86d637', 'table': 'wine', 'columns_used': ['class_label', 'color_intensity'], 'column_units': {'class_label': 'unitless', 'color_intensity': 'unitless'}, 'input_rows': 178, 'analysis_n': 178, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
         },
         {
           "name": "trace.A2.columns_from_raw_or_derived",
@@ -2682,7 +2682,7 @@
         {
           "name": "report.A3.finding_trace",
           "passed": true,
-          "detail": "stored={'method': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'method_choice_ref': 'method_choice.md#A3', 'conclusion_ref': 'interpretation.md#A3', 'assumptions_ref': 'tests.json#tests[id=A3].assumptions', 'test_ref': 'tests.json#tests[id=A3].result', 'effect_size_ref': 'tests.json#tests[id=A3].result.effect_value', 'ci_ref': 'tests.json#tests[id=A3].result.ci95', '"
+          "detail": "stored={'method': 'spearman_rho', 'rule': 'at least one variable non-normal -> spearman_rho', 'method_choice_ref': 'method_choice.md#A3', 'conclusion_ref': 'interpretation.md#A3', 'assumptions_ref': 'tests.json#tests[id=A3].assumptions', 'test_ref': 'tests.json#tests[id=A3].result', 'effect_size_ref': 'tests.json#tests[id=A3].effect_size.value', 'ci_ref': 'tests.json#tests[id=A3].effect_size.ci95'"
         },
         {
           "name": "report.A3.interpretation_section",
@@ -2732,17 +2732,17 @@
         {
           "name": "trace.A3.effect_size_ref",
           "passed": true,
-          "detail": "ref=tests.json#tests[id=A3].result.effect_value resolved=True"
+          "detail": "ref=tests.json#tests[id=A3].effect_size.value resolved=True"
         },
         {
           "name": "trace.A3.ci_ref",
           "passed": true,
-          "detail": "ref=tests.json#tests[id=A3].result.ci95 resolved=True"
+          "detail": "ref=tests.json#tests[id=A3].effect_size.ci95 resolved=True"
         },
         {
           "name": "trace.A3.raw_sha_table",
           "passed": true,
-          "detail": "{'db': 'wine.db', 'db_sha256': '749e238ab51dec5330d854e45dcbb32ce745afff7b6ae65114bfbc603f3a394e', 'table': 'wine', 'columns_used': ['alcohol', 'color_intensity'], 'column_units': {'alcohol': '% v/v', 'color_intensity': '—'}, 'input_rows': 178, 'analysis_n': 178, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
+          "detail": "{'db': 'wine.db', 'db_sha256': '1cf11f8e7feb970ae4bcbd86604d2b3f16bb15d012f7dd63f328940aea86d637', 'table': 'wine', 'columns_used': ['alcohol', 'color_intensity'], 'column_units': {'alcohol': '% v/v', 'color_intensity': 'unitless'}, 'input_rows': 178, 'analysis_n': 178, 'analysis_n_note': '按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和'}"
         },
         {
           "name": "trace.A3.columns_from_raw_or_derived",
@@ -2767,7 +2767,7 @@
         {
           "name": "report.variable_units_match_desc",
           "passed": true,
-          "detail": "{'class_label': '—', 'alcohol': '% v/v', 'malic_acid': 'g/L', 'ash': 'g/L', 'alcalinity_of_ash': '—', 'magnesium': 'mg/L', 'total_phenols': '—', 'flavanoids': '—', 'nonflavanoid_phenols': '—', 'proanthocyanins': '—', 'color_intensity': '—', 'hue': '—', 'od280_od315': '—', 'proline': 'mg/L'} vs {'class_label': '—', 'alcohol': '% v/v', 'malic_acid': 'g/L', 'ash': 'g/L', 'alcalinity_of_ash': '—', 'ma"
+          "detail": "{'class_label': 'unitless', 'alcohol': '% v/v', 'malic_acid': 'g/L', 'ash': 'g/L', 'alcalinity_of_ash': 'unitless', 'magnesium': 'mg/L', 'total_phenols': 'unitless', 'flavanoids': 'unitless', 'nonflavanoid_phenols': 'unitless', 'proanthocyanins': 'unitless', 'color_intensity': 'unitless', 'hue': 'unitless', 'od280_od315': 'unitless', 'proline': 'mg/L'} vs {'class_label': 'unitless', 'alcohol': '% "
         }
       ]
     }

@@ -255,3 +255,12 @@
 - `scripts/stats_pipeline.py`：`analyse_paired` 的均值差 CI 改为配对差 x−y 的配对 t 区间（`mean_diff_ci95`，兼容 `ci95`），`cohens_dz_ci95` 单独在配对差上 bootstrap；新增 `normalize_unit_label`/`combined_unit`/`parse_dictionary_units`（兼容两列/三列表）和 `detect_text_numeric_columns`，TEXT 数值列进入 numeric_cols、desc_stats、tests 与单位映射，无量纲写 `unitless`；`analyse_correlation`/`analyse_paired` 输出 `unit`/`unit_x`/`unit_y`。
 - `selftest/input_shape.py`、`selftest/edge_cases.py` 同步 TEXT 数值列证据口径：有 `schema.text_numeric_columns` 证据且无 audit failed；全 TEXT 非数值仍 failed。
 - 包内 49 个文本文件；未提交平台、未推 GitHub、未填表。
+
+## 0.7.4 — 2026-12-19（回归加固：GitHub 入口、SKILL 压缩、单位/配对/公式对照与外部夹具）
+
+- 根目录新增 `GITHUB_URL.txt`（第 50 个文件），首行为公开仓库 URL；远端尚未同步 v0.7.4，待用户确认后由主控推送，不计远端逐文件一致证据。
+- `scripts/stats_lib.py`：新增 Welch eta² 独立公式对照、固定种子 bootstrap 公式对照、独立重采样工具；`fisher_ci` 对非有限 r、|r|≥1、n<4 返回 `[None, None]`；常数列相关不输出 NaN，返回无定义说明。
+- `scripts/stats_pipeline.py`：单位冲突保留首条并记录 `unit_conflicts`；SQLite 只读可用、不可读/连接失败归 `db_unreadable`/`db_connection_failed`；支持 `pivot_pair` 长表转配对宽表；检测重复行与 -999/-9999/9999 哨兵值并写入 uncertainties；`finalize_test_records` 保证每条 test 的 unit/method/effect_size/ci95/assumptions 非空；新增 `method_choice` 与 `statistical_assumptions`、`figure_selection`（明确不生成图表及依据）。
+- `scripts/contract_guard.py`：`p=0` 检测改用精确正则，避免把 `p=0.0004` 误报为零显示。
+- `selftest/*`：清理对包外 `_raw`/`_evidence` 的运行依赖，缺失夹具时由 `cases_blob` 自动物化/解码；内部检查补充公式对照与每条 test 字段非空；`baseline_compare.py` 报告明确 non-agent 脚本基线，未验证增益字段。
+- `SKILL.md` 压缩到 ≤7500 B，表细节迁至 `USAGE.md`；外部新增 paired wide/long、高缺失、单位冲突、SQLite 只读/不可读、重复值与哨兵值夹具并独立重复回归；包内 50 个文本文件，未提交平台、未推 GitHub、未填表。

@@ -37,14 +37,25 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+_CASES_TMP: Path | None = None
 
 
 def cases_dir() -> Path:
-    """夹具目录：包内 cases/ 优先；交付包不含夹具时回落上级 _evidence/cases_B。"""
+    """夹具目录：包内 cases/ 优先；其次外部 _evidence/cases_B；都没有时用 cases_blob 现场重建。"""
+    global _CASES_TMP
     local = ROOT / "cases"
-    if local.exists():
+    if local.exists() and list(local.glob("case-*")):
         return local
-    return ROOT.parent / "_evidence" / "cases_B"
+    ext = ROOT.parent / "_evidence" / "cases_B"
+    if ext.exists() and list(ext.glob("case-*")):
+        return ext
+    if _CASES_TMP is None:
+        import tempfile
+        import cases_blob
+
+        _CASES_TMP = Path(tempfile.mkdtemp(prefix="b_quality_cases_"))
+        cases_blob.materialize(_CASES_TMP)
+    return _CASES_TMP
 
 SCRIPTS = ROOT / "scripts"
 OUT = ROOT / "selftest" / "quality_runs"

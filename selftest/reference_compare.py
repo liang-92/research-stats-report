@@ -102,6 +102,13 @@ def datasets() -> dict[str, dict]:
             header=None,
             names=["sepal_length", "sepal_width", "petal_length", "petal_width", "species"],
         )
+    else:
+        # 干净解压无包外 _raw：从包内 cases_blob 的解码结果构造 iris，保持对照完整
+        import cases_blob
+
+        bundle = cases_blob.decode("iris")
+        iris = pd.DataFrame(bundle["rows"], columns=bundle["columns"])
+    if len(iris):
         out["iris"] = {
             "groups": [g["sepal_width"].to_numpy(float) for _, g in iris.groupby("species")],
             "labels": sorted(iris["species"].unique()),

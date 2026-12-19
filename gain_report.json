@@ -1,16 +1,21 @@
 {
   "report": "baseline_compare",
   "baseline": "朴素两两 t 检验（只取 p）",
+  "arm_type": "non_agent_script_baseline",
+  "real_agent_arm": false,
+  "use_gain_local": 0,
+  "use_gain_status": "unverified",
+  "use_gain_note": "缺少真实同模型、同权限、同预算双 Agent 臂；本报告只是脚本基线与 skill 对照，不是 Agent 臂，使用增益本地按 0 记且未验证，不写预计分或平台预测分",
   "cases": [
     {
       "case": "case-concrete",
       "skill": {
         "assumption_checks": 5,
         "misuse": 0,
-        "effect_sizes": 1,
-        "intervals": 3,
+        "effect_sizes": 3,
+        "intervals": 5,
         "corrected_pairs": 6,
-        "trace_records": 21
+        "trace_records": 23
       },
       "baseline": {
         "assumption_checks": 0,
@@ -21,8 +26,8 @@
         "trace_records": 1,
         "pairs_tested": 0
       },
-      "skill_seconds": 5.978,
-      "baseline_seconds": 4.552,
+      "skill_seconds": 2.532,
+      "baseline_seconds": 0.574,
       "skill_manual_steps": 2,
       "baseline_manual_steps": 5,
       "skill_manual_conclusions_missing": 0,
@@ -33,10 +38,10 @@
       "skill": {
         "assumption_checks": 8,
         "misuse": 0,
-        "effect_sizes": 2,
-        "intervals": 3,
+        "effect_sizes": 3,
+        "intervals": 4,
         "corrected_pairs": 6,
-        "trace_records": 16
+        "trace_records": 18
       },
       "baseline": {
         "assumption_checks": 0,
@@ -47,8 +52,8 @@
         "trace_records": 1,
         "pairs_tested": 6
       },
-      "skill_seconds": 5.46,
-      "baseline_seconds": 2.976,
+      "skill_seconds": 3.014,
+      "baseline_seconds": 0.569,
       "skill_manual_steps": 2,
       "baseline_manual_steps": 5,
       "skill_manual_conclusions_missing": 0,
@@ -59,10 +64,10 @@
       "skill": {
         "assumption_checks": 8,
         "misuse": 0,
-        "effect_sizes": 2,
-        "intervals": 3,
+        "effect_sizes": 3,
+        "intervals": 4,
         "corrected_pairs": 6,
-        "trace_records": 26
+        "trace_records": 28
       },
       "baseline": {
         "assumption_checks": 0,
@@ -73,8 +78,8 @@
         "trace_records": 1,
         "pairs_tested": 6
       },
-      "skill_seconds": 8.286,
-      "baseline_seconds": 2.887,
+      "skill_seconds": 3.577,
+      "baseline_seconds": 0.58,
       "skill_manual_steps": 2,
       "baseline_manual_steps": 5,
       "skill_manual_conclusions_missing": 0,
@@ -85,10 +90,10 @@
     "skill": {
       "assumption_checks": 21,
       "misuse": 0,
-      "effect_sizes": 5,
-      "intervals": 9,
+      "effect_sizes": 9,
+      "intervals": 13,
       "corrected_pairs": 18,
-      "trace_records": 63
+      "trace_records": 69
     },
     "baseline": {
       "assumption_checks": 0,
@@ -102,10 +107,10 @@
   "delta": {
     "assumption_checks": 21,
     "misuse": 12,
-    "effect_sizes": 5,
-    "intervals": 9,
+    "effect_sizes": 9,
+    "intervals": 13,
     "corrected_pairs": 18,
-    "trace_records": 60
+    "trace_records": 66
   },
   "manual_fill_in": {
     "skill": 0,
@@ -121,8 +126,8 @@
     }
   },
   "seconds": {
-    "baseline_total": 10.415,
-    "skill_total": 19.724,
+    "baseline_total": 1.723,
+    "skill_total": 9.123,
     "note": "含进程启动与写盘；skill 多做假设检查、效应量与留痕，通常比 naive 慢"
   },
   "fixtures": {

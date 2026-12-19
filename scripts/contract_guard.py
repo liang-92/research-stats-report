@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -160,7 +161,8 @@ def run(case_path: Path, result_path: Path, output_dir: Path | None, db_path: Pa
                 if not item.get(field):
                     finding_issues.append({"index": i, "problem": f"missing_{field}"})
             text = str(item.get("conclusion", ""))
-            if "p=0" in text.replace(" ", ""):
+            # 只拦真的把 p 写成 0（如 p=0、p=0.0、p=0.000），不能误伤 p=0.0004 这类合法小数
+            if re.search(r"p\s*=\s*0(?:\.0+)?(?![.\d])", text):
                 finding_issues.append({"index": i, "problem": "p_display_as_zero"})
     add("key_findings_well_formed", not finding_issues, {"issues": finding_issues})
 

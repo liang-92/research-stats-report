@@ -146,7 +146,10 @@ def describe_numeric(values: pd.Series, unit: str = "", label: str = "") -> dict
             "kurtosis": round(float(x.kurt()), 9) if n > 3 else None,
         }
     )
-    if sd is not None and n > 1:
+    if sd is not None and n > 1 and sd == 0:
+        # 零方差时 t 区间退化为点质量 [mean, mean]；scipy 在 scale=0 时返回 NaN，这里显式处理。
+        out["ci95_mean"] = [round(mean, 9), round(mean, 9)]
+    elif sd is not None and n > 1:
         lo, hi = stats.t.interval(0.95, n - 1, loc=mean, scale=sd / math.sqrt(n))
         out["ci95_mean"] = [round(float(lo), 9), round(float(hi), 9)]
 
@@ -460,6 +463,28 @@ def eta_squared(anova: dict) -> float:
     return float(anova["ss_between"] / total)
 
 
+def eta_squared_independent(groups: list[np.ndarray], anova: dict) -> dict:
+    """eta² 的独立公式对照：直接按定义 1 - SS_within/SS_total 重算，
+    与 eta_squared(anova) 的 SS_between/SS_total 逐值比较，供 Welch 等分支留证。"""
+    arrays = [np.asarray(g, dtype=float) for g in groups if len(g) > 0]
+    if not arrays:
+        return {"formula": "1 - SS_within/SS_total", "value": None, "abs_diff": None, "pass": False}
+    grand = np.concatenate(arrays)
+    grand_mean = float(grand.mean())
+    ss_total = float(np.sum((grand - grand_mean) ** 2))
+    ss_within = float(sum(float(np.sum((g - g.mean()) ** 2)) for g in arrays))
+    complement = float(1.0 - ss_within / ss_total) if ss_total > 0 else float("nan")
+    direct = float(eta_squared(anova))
+    diff = abs(complement - direct) if math.isfinite(complement) and math.isfinite(direct) else None
+    return {
+        "formula": "1 - SS_within/SS_total",
+        "value": round(complement, 9) if math.isfinite(complement) else None,
+        "direct_value": round(direct, 9) if math.isfinite(direct) else None,
+        "abs_diff": round(diff, 12) if diff is not None else None,
+        "pass": bool(diff is not None and diff <= 1e-9),
+    }
+
+
 def omega_squared(anova: dict) -> float:
     total = anova.get("ss_total")
     ms_within = anova.get("ms_within")
@@ -476,8 +501,8 @@ def epsilon_squared(kruskal: dict) -> float:
 
 
 def fisher_ci(r: float, n: int) -> list[float]:
-    """相关系数的 Fisher z 95% CI；n<4 或 |r|>=1 时返回 None。"""
-    if n < 4 or abs(r) >= 1:
+    """相关系数的 Fisher z 95% CI；n<4、|r|>=1 或 r 非有限值时返回 None。"""
+    if n < 4 or not math.isfinite(float(r)) or abs(r) >= 1:
         return [None, None]
     z = 0.5 * math.log((1 + r) / (1 - r))
     se = 1 / math.sqrt(n - 3)
@@ -501,6 +526,81 @@ def bootstrap_ci(stat_fn, *arrays, rounds: int = BOOTSTRAP_ROUNDS, seed: int = B
     return [round(float(np.percentile(values, 2.5)), 9), round(float(np.percentile(values, 97.5)), 9)]
 
 
+def _independent_percentile(sorted_values: list[float], q: float) -> float:
+    """手动线性插值百分位，不调用 numpy.percentile，作为独立公式对照。"""
+    n = len(sorted_values)
+    if n == 0:
+        return float("nan")
+    if n == 1:
+        return float(sorted_values[0])
+    pos = (n - 1) * (q / 100.0)
+    lo = int(math.floor(pos))
+    hi = int(math.ceil(pos))
+    if lo == hi:
+        return float(sorted_values[lo])
+    frac = pos - lo
+    return float(sorted_values[lo] * (1.0 - frac) + sorted_values[hi] * frac)
+
+
+def bootstrap_ci_independent(
+    stat_fn, *arrays, rounds: int = BOOTSTRAP_ROUNDS, seed: int = BOOTSTRAP_SEED
+) -> dict:
+    """固定种子 bootstrap CI 的独立实现对照：逐轮显式列表重采样 + 手写百分位插值。
+
+    与 bootstrap_ci 使用相同 seed 与 draws 顺序，因此可直接逐端点比对；
+    独立实现不复用 numpy.percentile，也不调用 bootstrap_ci。
+    """
+    rng = np.random.Generator(np.random.PCG64(seed))
+    sizes = [len(a) for a in arrays]
+    values: list[float] = []
+    for _ in range(rounds):
+        samples = [a[rng.integers(0, int(size), int(size))] for a, size in zip(arrays, sizes)]
+        value = stat_fn(*samples)
+        if value is None or (isinstance(value, float) and math.isnan(value)):
+            continue
+        values.append(float(value))
+    if not values:
+        return {"ci95": [None, None], "rounds": rounds, "seed": seed, "method": "manual_percentile"}
+    values.sort()
+    lo = _independent_percentile(values, 2.5)
+    hi = _independent_percentile(values, 97.5)
+    return {
+        "ci95": [round(lo, 9), round(hi, 9)],
+        "rounds": rounds,
+        "seed": seed,
+        "method": "manual_percentile",
+    }
+
+
+def bootstrap_formula_check(
+    stat_fn,
+    arrays: list[np.ndarray] | tuple[np.ndarray, ...],
+    package_ci: list[float],
+    rounds: int = BOOTSTRAP_ROUNDS,
+    seed: int = BOOTSTRAP_SEED,
+) -> dict:
+    """把 bootstrap_ci 的输出与独立实现逐端点对照，差值应 <= 1e-9。"""
+    independent = bootstrap_ci_independent(stat_fn, *arrays, rounds=rounds, seed=seed)
+    ind_ci = independent.get("ci95") or [None, None]
+    diffs = []
+    for a, b in zip(package_ci or [None, None], ind_ci):
+        if a is None or b is None:
+            diffs.append(None)
+        else:
+            diffs.append(abs(float(a) - float(b)))
+    max_diff = max((d for d in diffs if d is not None), default=None)
+    return {
+        "method": "independent_manual_percentile_bootstrap",
+        "rounds": rounds,
+        "seed": seed,
+        "package_ci95": package_ci,
+        "independent_ci95": ind_ci,
+        "abs_diff": diffs,
+        "max_abs_diff": max_diff,
+        "pass": bool(max_diff is not None and max_diff <= 1e-9),
+    }
+
+
 def correlation(x: pd.Series, y: pd.Series) -> dict:
     """按正态性选 Pearson 或 Spearman，并给 Fisher z 的 CI。"""
     pair = pd.DataFrame({"x": pd.to_numeric(x, errors="coerce"), "y": pd.to_numeric(y, errors="coerce")}).dropna()
@@ -522,6 +622,9 @@ def correlation(x: pd.Series, y: pd.Series) -> dict:
         return out
     pr, pp = stats.pearsonr(pair["x"], pair["y"])
     sr, sp = stats.spearmanr(pair["x"], pair["y"])
+    if not all(math.isfinite(float(v)) for v in (pr, pp, sr, sp)):
+        out["note"] = "变量为常数列或相关统计量非有限，相关分析无定义（非有限值已置空）"
+        return out
     out.update(
         {
             "pearson_r": round(float(pr), 9),

@@ -65,8 +65,12 @@ def combined_unit(unit_x: str, unit_y: str) -> str:
     return ux or uy or ""
 
 
-def parse_dictionary_units(text: str) -> dict[str, str]:
-    """解析 Markdown 数据字典，兼容 |列|单位| 与 |列|描述|单位| 两种表头。"""
+def parse_dictionary_units_with_conflicts(text: str) -> tuple[dict[str, str], list[dict]]:
+    """解析 Markdown 数据字典，兼容 |列|单位| 与 |列|描述|单位| 两种表头。
+
+    同一列重复定义且单位不一致时不静默取最后一条：保留首条并把冲突写进返回的
+    conflicts，同时把输出单位标成显式冲突串，便于 tests.json / schema.json / 报告看到。
+    """
     table_rows: list[list[str]] = []
     for line in (text or "").splitlines():
         stripped = line.strip()
@@ -77,7 +81,7 @@ def parse_dictionary_units(text: str) -> dict[str, str]:
             continue
         table_rows.append(cells)
     if len(table_rows) < 2:
-        return {}
+        return {}, []
     header = table_rows[0]
     unit_idx = None
     for i, cell in enumerate(header):
@@ -88,6 +92,7 @@ def parse_dictionary_units(text: str) -> dict[str, str]:
     if unit_idx is None:
         unit_idx = 2 if len(header) >= 3 else (1 if len(header) == 2 else None)
     out: dict[str, str] = {}
+    conflicts: list[dict] = []
     for cells in table_rows[1:]:
         if len(cells) < 2:
             continue
@@ -96,8 +101,19 @@ def parse_dictionary_units(text: str) -> dict[str, str]:
             continue
         if unit_idx is None or len(cells) <= unit_idx:
             continue
-        out[name] = normalize_unit_label(cells[unit_idx])
-    return out
+        unit = normalize_unit_label(cells[unit_idx])
+        if name in out and out[name] != unit:
+            conflicts.append({"column": name, "kept": out[name], "conflicting": unit})
+            out[name] = f"{out[name]} | {unit} (conflict)"
+        elif name not in out:
+            out[name] = unit
+    return out, conflicts
+
+
+def parse_dictionary_units(text: str) -> dict[str, str]:
+    """兼容旧调用：只返回单位映射；冲突检测由 parse_dictionary_units_with_conflicts 提供。"""
+    units, _conflicts = parse_dictionary_units_with_conflicts(text)
+    return units
 
 
 def now() -> str:
@@ -212,7 +228,14 @@ def validate_inputs(input_dir: Path, db_path: Path, case: dict) -> list[dict]:
             f"数据库路径不是普通文件：{db_path}",
             "确认 --db 与 case.json 的 db 字段指向单个 .db/.sqlite 文件",
         )
-    size = db_path.stat().st_size
+    try:
+        size = db_path.stat().st_size
+    except OSError as exc:
+        raise InputShapeError(
+            "db_unreadable",
+            f"无法读取数据库文件属性：{db_path.name}（{type(exc).__name__}: {exc}）",
+            "检查文件权限（至少需要读权限）与所在目录是否可进入；只读库可正常运行，但不可读会失败",
+        ) from exc
     if size == 0:
         raise InputShapeError(
             "db_empty",
@@ -220,8 +243,15 @@ def validate_inputs(input_dir: Path, db_path: Path, case: dict) -> list[dict]:
             "文件被截断或传输中断；重新生成或重新拷贝该库",
             stage="corrupt",
         )
-    with db_path.open("rb") as fh:
-        head = fh.read(16)
+    try:
+        with db_path.open("rb") as fh:
+            head = fh.read(16)
+    except OSError as exc:
+        raise InputShapeError(
+            "db_unreadable",
+            f"无法打开数据库文件：{db_path.name}（{type(exc).__name__}: {exc}）",
+            "检查文件权限与路径；连接失败时不伪造统计结果，修复权限后可重跑",
+        ) from exc
     if head != SQLITE_MAGIC:
         printable = head.decode("utf-8", errors="replace").replace("\n", "\\n").replace("\x00", "\\0")
         raise InputShapeError(
@@ -413,9 +443,66 @@ def pick_table(db_path: Path, plan: list[dict], explicit: str | None = None) -> 
 
 
 def apply_derive(frame: pd.DataFrame, rules: list[dict]) -> tuple[pd.DataFrame, list[dict]]:
-    """按 case.json 的 derive 规则生成派生列，并记录映射（可逆追溯）。"""
+    """按 case.json 的 derive 规则生成派生列，并记录映射（可逆追溯）。
+
+    支持：
+    - bin：按 bins/labels 分箱；
+    - pivot_pair：把长表按 subject+condition+value 透视为配对宽表，
+      生成 x_name/y_name 两列，供 analysis_plan 的 paired 使用。
+    """
     log: list[dict] = []
     for rule in rules or []:
+        kind = rule.get("kind")
+        if kind == "pivot_pair":
+            name = str(rule.get("name") or f"pivot_{rule.get('x_name', 'x')}_{rule.get('y_name', 'y')}")
+            subject = rule.get("subject") or rule.get("id_field") or rule.get("id")
+            condition = rule.get("condition") or rule.get("condition_field") or rule.get("group")
+            value = rule.get("value") or rule.get("value_field")
+            levels = [str(x) for x in (rule.get("levels") or [])]
+            x_name = str(rule.get("x_name") or "x")
+            y_name = str(rule.get("y_name") or "y")
+            missing_cols = [c for c in (subject, condition, value) if not c or c not in frame.columns]
+            if len(levels) < 2 or missing_cols:
+                log.append(
+                    {
+                        "name": name,
+                        "kind": "pivot_pair",
+                        "status": "skipped",
+                        "reason": f"长表透视缺少列或 levels 不足 2：missing={missing_cols}, levels={levels}",
+                        "reason_code": "pivot_pair_invalid",
+                    }
+                )
+                continue
+            cond_text = frame[condition].astype(str)
+            x_part = (
+                frame.loc[cond_text == levels[0], [subject, value]]
+                .rename(columns={value: x_name})
+                .drop_duplicates(subset=[subject], keep="first")
+            )
+            y_part = (
+                frame.loc[cond_text == levels[1], [subject, value]]
+                .rename(columns={value: y_name})
+                .drop_duplicates(subset=[subject], keep="first")
+            )
+            pivoted = x_part.merge(y_part, on=subject, how="outer").rename(columns={subject: str(rule.get("subject_name") or subject)})
+            frame = pivoted.reset_index(drop=True)
+            log.append(
+                {
+                    "name": name,
+                    "kind": "pivot_pair",
+                    "status": "ok",
+                    "mapping": {
+                        "subject": subject,
+                        "condition": condition,
+                        "value": value,
+                        "levels": [levels[0], levels[1]],
+                        "x_name": x_name,
+                        "y_name": y_name,
+                    },
+                    "rows": int(len(frame)),
+                }
+            )
+            continue
         name = rule["name"]
         source = rule["source"]
         if source not in frame.columns:
@@ -428,7 +515,7 @@ def apply_derive(frame: pd.DataFrame, rules: list[dict]) -> tuple[pd.DataFrame, 
                 }
             )
             continue
-        if rule.get("kind") == "bin":
+        if kind == "bin":
             bins = rule["bins"]
             labels = rule["labels"]
             derived = pd.cut(
@@ -440,6 +527,22 @@ def apply_derive(frame: pd.DataFrame, rules: list[dict]) -> tuple[pd.DataFrame, 
         else:
             log.append({"name": name, "status": "skipped", "reason": f"未知派生类型 {rule.get('kind')}"})
     return frame, log
+
+
+def detect_data_quality(frame: pd.DataFrame, numeric_cols: list[str]) -> dict:
+    """扫描重复行与疑似哨兵值，只记录不修改数据，供结果解释与风险提示。"""
+    duplicate_rows = int(frame.duplicated().sum()) if len(frame) else 0
+    sentinel_values = {-999.0, -9999.0, 9999.0}
+    sentinel_hits: dict[str, dict] = {}
+    for col in numeric_cols:
+        if col not in frame.columns:
+            continue
+        series = pd.to_numeric(frame[col], errors="coerce")
+        hits = [float(v) for v in series.dropna().tolist() if float(v) in sentinel_values]
+        if hits:
+            uniq = sorted(set(hits))
+            sentinel_hits[col] = {"count": len(hits), "values": uniq}
+    return {"duplicate_rows": duplicate_rows, "sentinel_like": sentinel_hits}
 
 
 def _plan_columns(plan: list[dict] | None) -> list[str]:
@@ -693,21 +796,20 @@ def analyse_group_compare(
             u = test["statistic"]
             effect_value = 1 - 2 * u / (len(a) * len(b))
             effect_name = "rank_biserial"
-            ci = sl.bootstrap_ci(
-                lambda x, y: 1 - 2 * sl.stats.mannwhitneyu(x, y, alternative="two-sided").statistic / (len(x) * len(y)),
-                a,
-                b,
-            )
+            boot_stat = lambda x, y: 1 - 2 * sl.stats.mannwhitneyu(x, y, alternative="two-sided").statistic / (len(x) * len(y))
+            ci = sl.bootstrap_ci(boot_stat, a, b)
         else:
             effect_value = sl.cohens_d(a, b)
             effect_name = "cohens_d"
-            ci = sl.bootstrap_ci(sl.cohens_d, a, b)
+            boot_stat = sl.cohens_d
+            ci = sl.bootstrap_ci(boot_stat, a, b)
         result["effect_size"] = {
             "name": effect_name,
             "value": round(float(effect_value), 9),
             "ci95": ci,
             "interpretation": sl.interpret_effect(effect_name, float(effect_value)),
             "hedges_g": round(sl.hedges_g(a, b), 9),
+            "bootstrap_formula_check": sl.bootstrap_formula_check(boot_stat, [a, b], ci),
         }
         result["conclusion"] = _two_group_sentence(result, labels)
         return result
@@ -717,24 +819,28 @@ def analyse_group_compare(
         test = sl.anova_oneway(arrays)
         effect_name = "eta_squared"
         effect_value = sl.eta_squared(test)
-        ci = sl.bootstrap_ci(lambda *xs: sl.eta_squared(sl.anova_oneway(list(xs))), *arrays)
+        boot_stat = lambda *xs: sl.eta_squared(sl.anova_oneway(list(xs)))
+        ci = sl.bootstrap_ci(boot_stat, *arrays)
         posthoc = sl.posthoc_pairwise(arrays, labels, "tukey")
         extra = {"omega_squared": round(sl.omega_squared(test), 9)}
     elif all_normal and variance.get("equal") is False:
         test = sl.welch_anova(arrays)
         effect_name = "eta_squared"
         effect_value = sl.eta_squared(test)
-        ci = sl.bootstrap_ci(lambda *xs: sl.eta_squared(sl.welch_anova(list(xs))), *arrays)
+        boot_stat = lambda *xs: sl.eta_squared(sl.welch_anova(list(xs)))
+        ci = sl.bootstrap_ci(boot_stat, *arrays)
         posthoc = sl.posthoc_pairwise(arrays, labels, "welch_holm", equal_var=False)
         extra = {
             "omega_squared": round(sl.omega_squared(test), 9),
             "effect_note": "Welch 分支的 eta² 由 SS 分解近似，参见 test.note",
+            "formula_check": sl.eta_squared_independent(arrays, test),
         }
     else:
         test = sl.kruskal_wallis(arrays)
         effect_name = "epsilon_squared"
         effect_value = sl.epsilon_squared(test)
-        ci = sl.bootstrap_ci(lambda *xs: sl.epsilon_squared(sl.kruskal_wallis(list(xs))), *arrays)
+        boot_stat = lambda *xs: sl.epsilon_squared(sl.kruskal_wallis(list(xs)))
+        ci = sl.bootstrap_ci(boot_stat, *arrays)
         posthoc = sl.posthoc_pairwise(arrays, labels, "dunn_holm")
         extra = {}
 
@@ -744,6 +850,7 @@ def analyse_group_compare(
         "value": round(float(effect_value), 9) if not math.isnan(float(effect_value)) else None,
         "ci95": ci,
         "interpretation": sl.interpret_effect(effect_name, float(effect_value)) if not math.isnan(float(effect_value)) else None,
+        "bootstrap_formula_check": sl.bootstrap_formula_check(boot_stat, arrays, ci),
         **extra,
     }
     result["posthoc"] = posthoc
@@ -929,10 +1036,21 @@ def analyse_paired(frame: pd.DataFrame, plan: dict, units: dict) -> dict:
         round(mean_diff + tcrit * se_diff, 9),
     ]
     # cohens_dz 的 CI 单独在配对差上 bootstrap，避免把均值差 CI 填进效应量字段。
-    dz_ci = sl.bootstrap_ci(
-        lambda d: float(np.mean(d) / np.std(d, ddof=1)) if np.std(d, ddof=1) > 0 else float("nan"),
-        diff,
-    )
+    dz_stat = lambda d: float(np.mean(d) / np.std(d, ddof=1)) if np.std(d, ddof=1) > 0 else float("nan")
+    dz_ci = sl.bootstrap_ci(dz_stat, diff)
+    dz_boot_check = sl.bootstrap_formula_check(dz_stat, [diff], dz_ci)
+    # 均值差 CI 与 scipy 配对 t 的 confidence_interval 独立对照
+    try:
+        rel_ci = sl.stats.ttest_rel(pair["x"], pair["y"]).confidence_interval(confidence_level=0.95)
+        ci_lo, ci_hi = float(rel_ci.low), float(rel_ci.high)
+        mean_diff_ci_check = {
+            "method": "scipy_ttest_rel_confidence_interval",
+            "ci95": [round(ci_lo, 9), round(ci_hi, 9)],
+            "abs_diff": [abs(mean_diff_ci[0] - ci_lo), abs(mean_diff_ci[1] - ci_hi)],
+            "pass": bool(abs(mean_diff_ci[0] - ci_lo) <= 1e-9 and abs(mean_diff_ci[1] - ci_hi) <= 1e-9),
+        }
+    except Exception as exc:  # noqa: BLE001
+        mean_diff_ci_check = {"method": "scipy_ttest_rel_confidence_interval", "pass": False, "error": repr(exc)}
     out["test"] = {"method": method, "statistic": round(stat, 9), "df": df, "p": float(p), "n_pairs": n}
     out["effect_size"] = {
         "name": "cohens_dz",
@@ -941,7 +1059,9 @@ def analyse_paired(frame: pd.DataFrame, plan: dict, units: dict) -> dict:
         "ci95_definition": "mean_diff 的配对 t 95% CI；cohens_dz 的 CI 单独见 cohens_dz_ci95",
         "mean_diff": round(mean_diff, 9),
         "mean_diff_ci95": mean_diff_ci,
+        "mean_diff_ci_formula_check": mean_diff_ci_check,
         "cohens_dz_ci95": dz_ci,
+        "bootstrap_formula_check": dz_boot_check,
         "interpretation": sl.interpret_effect("cohens_d", dz),
     }
     out["conclusion"] = (
@@ -1008,10 +1128,13 @@ def build_interpretation(case_id: str, tests: list[dict], desc: pd.DataFrame) ->
                 lines.extend([f"注意：{n}" for n in item["notes"]])
         elif item["type"] == "correlation":
             r = item.get("result", {})
-            lines.append(
-                f"n={r.get('n')}；Pearson r={r.get('pearson_r')}（{sl.fmt_p_text(r.get('pearson_p'))}），"
-                f"Spearman rho={r.get('spearman_rho')}（{sl.fmt_p_text(r.get('spearman_p'))}）；采用 {r.get('chosen')}。"
-            )
+            if item.get("status") == "not_applicable":
+                lines.append(f"本次相关分析不适用：{item.get('conclusion')}；不报告统计量、效应量与置信区间。")
+            else:
+                lines.append(
+                    f"n={r.get('n')}；Pearson r={r.get('pearson_r')}（{sl.fmt_p_text(r.get('pearson_p'))}），"
+                    f"Spearman rho={r.get('spearman_rho')}（{sl.fmt_p_text(r.get('spearman_p'))}）；采用 {r.get('chosen')}。"
+                )
         elif item["type"] == "paired":
             t = item.get("test", {})
             lines.append(f"配对检验：{t.get('method')}，统计量={t.get('statistic')}，{sl.fmt_p_text(t.get('p'))}，配对对数={t.get('n_pairs')}")
@@ -1117,7 +1240,100 @@ def build_method_choice(tests: list[dict]) -> str:
                 f"columns={raw.get('columns_used')}，analysis_n={raw.get('analysis_n')}）。"
             )
         lines.append("")
+    lines.append("## 统计假设与图表选择依赖记录")
+    lines.append(
+        "本包**不生成图表**：输出契约要求的是可复核的 CSV/JSON/Markdown 数值与文字产物，未要求图形文件；"
+        "统计图不是必需交付物，故不额外引入绘图依赖或二进制产物。"
+    )
+    lines.append(
+        "- 组间分布图（箱线/小提琴/均值柱）依赖：分组变量水平定义、异常值是否保留、正态性与方差齐性判定；"
+        "若假设不成立，图形展示应改为中位数与 IQR 并注明非参数检验。"
+    )
+    lines.append(
+        "- 配对差值图/散点图依赖：同一 subject 的配对结构、配对差分布与样本量；"
+        "若差值偏离正态，应以配对差值中位数与符号秩检验为主。"
+    )
+    lines.append(
+        "- 相关散点图依赖：两变量正态性、线性关系与离群点；非正态或存在离群点时用 Spearman 并以秩关系解释。"
+    )
+    lines.append(
+        "- 统计假设策略：先做 Shapiro-Wilk（n>5000 改 D'Agostino K²）与 Levene（中位数中心），"
+        "再按假设选择 Student t / Welch t / Mann-Whitney / ANOVA / Welch ANOVA / Kruskal-Wallis；"
+        "缺失值按完整案例分析，不做插补。"
+    )
+    lines.append("")
     return "\n".join(lines)
+
+
+def _nonempty_unit(value) -> str:
+    text = str(value or "").strip()
+    return text if text else "unknown"
+
+
+def finalize_test_records(tests: list[dict]) -> None:
+    """保证 tests.json 每条记录都有非空 unit / method / effect_size / ci95 / assumptions。
+
+    不删除原有字段；对 correlation 把 result 中的效应量与 CI 镜像到顶层 effect_size，
+    对 not_applicable / failed 项显式写 not_applicable 占位与说明，避免缺字段歧义。
+    """
+    for item in tests:
+        kind = item.get("type")
+        status = item.get("status") or "failed"
+        method = None
+        if kind == "correlation":
+            res = item.get("result") or {}
+            method = res.get("chosen")
+            eff_name = res.get("effect_name") or res.get("chosen")
+            eff_value = res.get("effect_value")
+            ci = res.get("ci95")
+            interpretation = res.get("interpretation")
+            if not (item.get("effect_size") or {}).get("name"):
+                item["effect_size"] = {
+                    "name": eff_name or "not_applicable",
+                    "value": eff_value,
+                    "ci95": ci if isinstance(ci, list) and len(ci) == 2 else [None, None],
+                    "interpretation": interpretation,
+                }
+        elif kind in ("group_compare", "paired"):
+            test = item.get("test") or {}
+            method = test.get("method")
+        if not item.get("unit"):
+            if kind in ("correlation", "paired"):
+                item["unit"] = _nonempty_unit(combined_unit(item.get("unit_x", ""), item.get("unit_y", "")))
+            else:
+                item["unit"] = _nonempty_unit(item.get("unit", ""))
+        if kind in ("correlation", "paired"):
+            item["unit_x"] = _nonempty_unit(item.get("unit_x", item.get("unit", "")))
+            item["unit_y"] = _nonempty_unit(item.get("unit_y", item.get("unit", "")))
+        eff = item.get("effect_size")
+        if not isinstance(eff, dict):
+            eff = {}
+        eff.setdefault("name", "not_applicable")
+        if not eff.get("name"):
+            eff["name"] = "not_applicable"
+        eff.setdefault("value", None)
+        ci = eff.get("ci95")
+        if not (isinstance(ci, list) and len(ci) == 2):
+            eff["ci95"] = [None, None]
+        eff.setdefault("interpretation", None)
+        if status != "ok" and eff.get("name") == "not_applicable" and not eff.get("note"):
+            eff["note"] = item.get("conclusion") or "该分析项未产生可计算的效应量"
+        item["effect_size"] = eff
+        item["ci95"] = eff.get("ci95") or [None, None]
+        if not method:
+            method = "not_applicable" if status == "not_applicable" else ("failed" if status == "failed" else "not_evaluated")
+        item["method"] = str(method)
+        assumptions = item.get("assumptions")
+        if not isinstance(assumptions, dict):
+            assumptions = {}
+        if not assumptions:
+            if status == "not_applicable":
+                assumptions = {"applicable": False, "note": "分析项不适用，未执行假设检验"}
+            elif status == "failed":
+                assumptions = {"applicable": False, "note": "分析项失败，未评估统计假设"}
+            else:
+                assumptions = {"applicable": False, "note": "该分析项无额外分布假设记录"}
+        item["assumptions"] = assumptions
 
 
 def enrich_traceability(
@@ -1199,8 +1415,8 @@ def enrich_traceability(
             columns = [str(item.get("x")), str(item.get("y"))]
             n_used = result.get("n")
             test_ref = f"tests.json#tests[id={tid}].result"
-            effect_ref = f"tests.json#tests[id={tid}].result.effect_value"
-            ci_ref = f"tests.json#tests[id={tid}].result.ci95"
+            effect_ref = f"tests.json#tests[id={tid}].effect_size.value"
+            ci_ref = f"tests.json#tests[id={tid}].effect_size.ci95"
         elif kind == "paired":
             test = item.get("test") or {}
             selected = test.get("method")
@@ -1244,7 +1460,7 @@ def enrich_traceability(
                 "db_sha256": db_sha,
                 "table": table,
                 "columns_used": columns,
-                "column_units": {c: units.get(c, "") for c in columns},
+                "column_units": {c: _nonempty_unit(units.get(c, "")) for c in columns},
                 "input_rows": input_rows,
                 "analysis_n": n_used,
                 "analysis_n_note": "按所用变量完整案例（complete cases）进入检验；分组检验为各组 n 之和",
@@ -1355,9 +1571,17 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
         )
         for w in input_warnings:
             log.add("input_shape_warning", "warning", w)
-        table, table_basis = pick_table(db_path, plan, explicit=table)
-
-        info = probe(db_path, table)
+        try:
+            table, table_basis = pick_table(db_path, plan, explicit=table)
+            info = probe(db_path, table)
+            frame = load_frame(db_path, table)
+        except (sqlite3.Error, OSError) as exc:
+            raise InputShapeError(
+                "db_connection_failed",
+                f"无法连接或读取 SQLite 数据库：{db_path.name}（{type(exc).__name__}: {exc}）",
+                "检查数据库文件权限（只读可读即可）、文件锁与完整性；连接失败时不输出伪造统计结果",
+                stage="corrupt",
+            ) from exc
         table = info["table"]
         log.add(
             "probe_db",
@@ -1371,7 +1595,6 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             },
         )
 
-        frame = load_frame(db_path, table)
         text_numeric_evidence = detect_text_numeric_columns(frame, info, plan)
         text_numeric_cols = [item["column"] for item in text_numeric_evidence]
         frame, coerce_log = coerce_numeric(frame, info, plan, extra_numeric_cols=text_numeric_cols)
@@ -1380,6 +1603,12 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             "ok",
             {"columns": coerce_log, "text_numeric_columns": text_numeric_evidence},
         )
+        data_quality = detect_data_quality(
+            frame,
+            [c["name"] for c in info["columns"] if c.get("role") == "numeric" and c["name"] in frame.columns]
+            + [c for c in text_numeric_cols if c in frame.columns],
+        )
+        log.add("data_quality_scan", "ok", data_quality)
 
         frame, derive_log = apply_derive(frame, case.get("derive", []))
         derive_skipped = [d["name"] for d in derive_log if d.get("status") == "skipped"]
@@ -1401,10 +1630,15 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             if col not in numeric_cols and col in frame.columns:
                 numeric_cols.append(col)
         units = {}
-        dictionary_units = parse_dictionary_units(dictionary_text)
-        for col in numeric_cols:
+        dictionary_units, unit_conflicts = parse_dictionary_units_with_conflicts(dictionary_text)
+        for col in list(dict.fromkeys(list(frame.columns) + numeric_cols + _plan_columns(plan))):
             if col in dictionary_units:
                 units[col] = dictionary_units[col]
+        log.add(
+            "map_units",
+            "ok",
+            {"columns": list(units.keys()), "conflicts": unit_conflicts},
+        )
 
         desc_rows = []
         for col in numeric_cols:
@@ -1488,10 +1722,42 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             tests.append(produced)
         log.add("analyse", "ok", {"items": len(tests)})
         annotate_p_text(tests)
+        finalize_test_records(tests)
         input_sha = sha256_of(db_path)
         input_bytes = db_path.stat().st_size
         enrich_traceability(tests, table, db_path.name, input_sha, int(len(frame)), list(frame.columns), units)
 
+        figure_selection = {
+            "generated": False,
+            "reason": "输出契约为 CSV/JSON/Markdown 数值与文字产物，未要求图形文件；统计图不是必需交付物，不引入额外绘图依赖或二进制产物。",
+            "dependencies": [
+                {
+                    "figure": "group_distribution_box_violin_or_mean_bar",
+                    "depends_on": ["分组水平定义", "异常值处置", "正态性", "方差齐性"],
+                    "decision_rule": "正态且方差齐 → 均值±SD/箱线；不正态或方差不齐 → 中位数/IQR 并注明非参数检验",
+                },
+                {
+                    "figure": "paired_scatter_or_difference_plot",
+                    "depends_on": ["同 subject 配对结构", "配对差分布", "配对样本量"],
+                    "decision_rule": "配对差正态 → 配对 t 与均值差；非正态 → 配对差值中位数与 Wilcoxon 符号秩",
+                },
+                {
+                    "figure": "correlation_scatter",
+                    "depends_on": ["两变量分布", "线性关系", "离群点"],
+                    "decision_rule": "两变量正态 → Pearson 与线性趋势；否则 Spearman 与秩关系",
+                },
+            ],
+        }
+        statistical_assumptions = {
+            "alpha": sl.ALPHA,
+            "normality_alpha": sl.NORMALITY_ALPHA,
+            "variance_alpha": sl.VARIANCE_ALPHA,
+            "policy": "先检假设再选方法；完整案例分析（complete case），不插补；多重比较按 Tukey HSD 或 Holm 校正。",
+            "normality_rule": "每组/配对差 Shapiro-Wilk（n>5000 改 D'Agostino K²）；相关要求两变量均通过。",
+            "variance_rule": "Levene 中位数中心；不齐时用 Welch ANOVA 或 Welch t。",
+            "missing_data_rule": "完整案例分析；缺失比例 >40% 在 tests[].notes 提示结论受限。",
+            "sentinel_rule": "疑似哨兵值只记录不自动删除；重复行保留并在 uncertainties/schema 提示，不静默去重。",
+        }
         tests_payload = {
             "case_id": case_id,
             "table": table,
@@ -1499,6 +1765,8 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             "alpha": sl.ALPHA,
             "assumption_alpha": {"normality": sl.NORMALITY_ALPHA, "variance": sl.VARIANCE_ALPHA},
             "multiple_comparison": "tukey_hsd（ANOVA 后）/ holm（Dunn 与 Welch 两两）",
+            "statistical_assumptions": statistical_assumptions,
+            "figure_selection": figure_selection,
             "effect_size_thresholds": {
                 "cohens_d": [0.2, 0.5, 0.8],
                 "eta_squared": [0.01, 0.06, 0.14],
@@ -1526,11 +1794,15 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             "db": str(db_path.name),
             "table": table,
             "probe": {k: v for k, v in info.items() if k != "sample_rows"},
-                "table_selection": table_basis,
+            "table_selection": table_basis,
             "coercions": coerce_log,
             "text_numeric_columns": text_numeric_evidence,
             "derives": derive_log,
             "units": units,
+            "unit_conflicts": unit_conflicts,
+            "data_quality": data_quality,
+            "statistical_assumptions": statistical_assumptions,
+            "figure_selection": figure_selection,
             "environment": {"python": platform.python_version(), "scipy": scipy.__version__, "numpy": np.__version__, "pandas": pd.__version__},
         }
         (output_dir / "schema.json").write_text(json.dumps(schema_payload, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -1568,8 +1840,8 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
         ]
         assumptions = []
         for t in tests:
-            if t["type"] == "group_compare" and t.get("assumptions"):
-                assumptions.append({"id": t["id"], "assumptions": t["assumptions"]})
+            if t.get("assumptions"):
+                assumptions.append({"id": t["id"], "type": t.get("type"), "assumptions": t["assumptions"]})
         unknown_units = [c for c in numeric_cols if not units.get(c)]
         # 主状态只由分析是否真正跑通决定：缺单位、类型漂移只是提示，写入 uncertainties，
         # 不再把正常有效的分析降成 partial；只有单项不可执行才 partial，空表也 partial。
@@ -1579,6 +1851,28 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
 
         extra_uncertainties = []
         extra_uncertainties.extend(input_warning_msgs)
+        for conflict in unit_conflicts:
+            extra_uncertainties.append(
+                f"单位冲突：列 {conflict['column']} 在数据字典中同时定义为 {conflict['kept']} 与 {conflict['conflicting']}；"
+                "已在 unit 中标注 conflict，请人工确认最终单位"
+            )
+        if data_quality.get("duplicate_rows", 0) > 0:
+            extra_uncertainties.append(
+                f"发现 {data_quality['duplicate_rows']} 条完全重复行；本包未自动去重，"
+                "请在原始数据核对重复来源（统计仍按输入行计算）"
+            )
+        for col, hit in (data_quality.get("sentinel_like") or {}).items():
+            extra_uncertainties.append(
+                f"列 {col} 存在疑似哨兵值 {hit['values']}（共 {hit['count']} 次）；"
+                "本包未自动删除或替换，请确认这些值是否应作为缺失处理"
+            )
+        for col in numeric_cols:
+            if col in frame.columns and len(frame) > 0:
+                miss = int(pd.to_numeric(frame[col], errors="coerce").isna().sum())
+                if miss / len(frame) > 0.4:
+                    extra_uncertainties.append(
+                        f"列 {col} 缺失 {miss}/{len(frame)}（{miss / len(frame):.1%} > 40%），完整案例分析结论受限"
+                    )
         posthoc_caveats = []
         for item in (tests if isinstance(tests, list) else tests.get("tests", [])):
             ph = item.get("posthoc") or {}
@@ -1635,11 +1929,19 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
                 "status": status,
                 "outputs": manifest["outputs"],
                 "n_rows": int(len(frame)),
-                "variables": [{"name": c, "unit": units.get(c, "")} for c in numeric_cols],
+                "variables": [{"name": c, "unit": _nonempty_unit(units.get(c, ""))} for c in numeric_cols],
                 "key_findings": key_findings,
                 "traceability_index": {t["id"]: trace_summary(t) for t in tests},
                 "assumptions": assumptions,
                 **({"failures": product_failures if cannot_analyze else []} if allow_extra else {}),
+                **(
+                    {
+                        "statistical_assumptions": statistical_assumptions,
+                        "figure_selection": figure_selection,
+                    }
+                    if allow_extra
+                    else {}
+                ),
                 # 表名未知时怎么选中这张表的，必须能被验收方看到
                 "table_selection": table_basis,
                 "uncertainties": [

@@ -72,3 +72,12 @@
 想加一个检验方法：在 `stats_lib.py` 加函数并在 `analyse_group_compare` 的选择树里接一支，同时在 `method_choice.md` 的生成逻辑里补一句理由——否则报告会说"用了某方法"但不说为什么。
 
 想让 bootstrap 更快或更稳：调 `BOOTSTRAP_ROUNDS`。降到 500 以下区间端点会明显抖动，不建议；固定种子不要改，否则同一数据两次结果不同，确定性自测会失败。
+
+## v0.7.4 补充说明
+
+- `tests.json` 每条含非空 `unit`（含 `unit_x/unit_y`）、`method`、顶层 `ci95`、完整 `effect_size`（name/value/ci95/interpretation）与 `assumptions`；无量纲或缺失单位统一写 `unitless` / `unknown`，不静默留空。
+- 顶层与结果写入 `statistical_assumptions`、`figure_selection`：本包不生成图表，原因与组间/配对/相关图的依赖及决策规则写入 `tests.json`、`schema.json`、`result.json`（`method_choice.md` 同步）。
+- 新增外部边界能力：`derive.kind="pivot_pair"` 将长表透视为配对宽表；`data_dictionary.md` 同名列单位冲突保留首条并在 `schema.json.unit_conflicts` 与 `uncertainties` 留痕；完全重复行与疑似哨兵值（-999/-9999/9999）只记录不修改数据；只读 SQLite 用 `mode=ro` 正常读取，权限/打开失败显式 `status=failed`、`error_code=db_unreadable|db_connection_failed`。数值列缺失 >40% 写不确定性提示。
+- 新增独立公式对照：Welch eta² 的 `effect_size.formula_check`（`1 - SS_within/SS_total`），bootstrap CI 的 `effect_size.bootstrap_formula_check`（PCG64 固定种子独立重采样 + 手写线性插值百分位），配对均值差 CI 的 `mean_diff_ci_formula_check`（与 `scipy.stats.ttest_rel(...).confidence_interval(0.95)` 对照）；全部字段记录差值/pass。
+- 契约守卫修正 `p=0` 文本检查为精确正则，避免把 `p=0.0004` 这类合法小数误判为 p 显示为 0。
+- 旧 selftest（`table_variant.py`、`iris_version.py`、`benchmark.py`、`quality_rating.py`、`reference_compare.py`）均接入 `selftest/cases_blob.py` 自动重建临时夹具，干净解压无需包外 `_evidence`/`_raw`；`GITHUB_URL.txt` 为第 50 个文本文件，首行指向公开仓库；新版推送 GitHub 需用户确认，由主控处理。

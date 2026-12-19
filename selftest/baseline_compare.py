@@ -208,6 +208,11 @@ def main(argv: list[str] | None = None) -> int:
     report = {
         "report": "baseline_compare",
         "baseline": "朴素两两 t 检验（只取 p）",
+        "arm_type": "non_agent_script_baseline",
+        "real_agent_arm": False,
+        "use_gain_local": 0,
+        "use_gain_status": "unverified",
+        "use_gain_note": "缺少真实同模型、同权限、同预算双 Agent 臂；本报告只是脚本基线与 skill 对照，不是 Agent 臂，使用增益本地按 0 记且未验证，不写预计分或平台预测分",
         "cases": rows,
         "totals": totals,
         "delta": {

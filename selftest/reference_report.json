@@ -118,8 +118,8 @@
     {
       "case": "iris",
       "key": "tukey.p_adj[Iris-setosa vs Iris-virginica]",
-      "mine": 1.36073208256704e-09,
-      "reference": 1.36073208256704e-09,
+      "mine": 1.3607319715447375e-09,
+      "reference": 1.3607319715447375e-09,
       "abs_err": 0.0,
       "rel_err": 0.0,
       "passed": true,
@@ -129,9 +129,9 @@
       "case": "iris",
       "key": "tukey.p_adj[Iris-versicolor vs Iris-virginica]",
       "mine": 0.008780205707555444,
-      "reference": 0.008780205707555666,
-      "abs_err": 2.220446049250313e-16,
-      "rel_err": 2.52892258246244e-14,
+      "reference": 0.008780205707555888,
+      "abs_err": 4.440892098500626e-16,
+      "rel_err": 5.0578451649247525e-14,
       "passed": true,
       "note": "statsmodels pairwise_tukeyhsd"
     },
@@ -143,7 +143,8 @@
       "abs_err": 0.0,
       "rel_err": 0.0,
       "passed": true,
-      "note": "scikit_posthocs posthoc_dunn"
+      "note": "scikit-posthocs 不可用：No module named 'scikit_posthocs'（golden 快照，库不可用时的回归基线）",
+      "evidence": "golden"
     },
     {
       "case": "iris",
@@ -153,7 +154,8 @@
       "abs_err": 0.0,
       "rel_err": 0.0,
       "passed": true,
-      "note": "scikit_posthocs posthoc_dunn"
+      "note": "scikit-posthocs 不可用：No module named 'scikit_posthocs'（golden 快照，库不可用时的回归基线）",
+      "evidence": "golden"
     },
     {
       "case": "iris",
@@ -163,7 +165,8 @@
       "abs_err": 0.0,
       "rel_err": 0.0,
       "passed": true,
-      "note": "scikit_posthocs posthoc_dunn"
+      "note": "scikit-posthocs 不可用：No module named 'scikit_posthocs'（golden 快照，库不可用时的回归基线）",
+      "evidence": "golden"
     },
     {
       "case": "iris",
@@ -279,17 +282,17 @@
       "case": "iris",
       "key": "pearson_r",
       "mine": 0.962865431,
-      "reference": 0.962865431402796,
-      "abs_err": 4.027960187613644e-10,
-      "rel_err": 4.18330543006962e-10,
+      "reference": 0.9628654314027961,
+      "abs_err": 4.0279612978366686e-10,
+      "rel_err": 4.183306583110313e-10,
       "passed": true,
       "note": "scipy.pearsonr"
     },
     {
       "case": "iris",
       "key": "pearson_p",
-      "mine": 4.6750039073286175e-86,
-      "reference": 4.6750039073286175e-86,
+      "mine": 4.675003907328585e-86,
+      "reference": 4.675003907328585e-86,
       "abs_err": 0.0,
       "rel_err": 0.0,
       "passed": true,
@@ -378,18 +381,18 @@
     {
       "case": "ties",
       "key": "tukey.p_adj[g1 vs g2]",
-      "mine": 0.7501092905873369,
-      "reference": 0.750109290587337,
+      "mine": 0.7501092905873404,
+      "reference": 0.7501092905873405,
       "abs_err": 1.1102230246251565e-16,
-      "rel_err": 1.4800816875042966e-16,
+      "rel_err": 1.4800816875042897e-16,
       "passed": true,
       "note": "statsmodels pairwise_tukeyhsd"
     },
     {
       "case": "ties",
       "key": "tukey.p_adj[g1 vs g3]",
-      "mine": 0.9743116374225117,
-      "reference": 0.9743116374225117,
+      "mine": 0.9743116374225121,
+      "reference": 0.9743116374225121,
       "abs_err": 0.0,
       "rel_err": 0.0,
       "passed": true,
@@ -398,10 +401,10 @@
     {
       "case": "ties",
       "key": "tukey.p_adj[g2 vs g3]",
-      "mine": 0.8681976983540864,
-      "reference": 0.8681976983540864,
-      "abs_err": 0.0,
-      "rel_err": 0.0,
+      "mine": 0.8681976983540882,
+      "reference": 0.8681976983540883,
+      "abs_err": 1.1102230246251565e-16,
+      "rel_err": 1.2787675280986058e-16,
       "passed": true,
       "note": "statsmodels pairwise_tukeyhsd"
     },
@@ -413,7 +416,8 @@
       "abs_err": 0.0,
       "rel_err": 0.0,
       "passed": true,
-      "note": "scikit_posthocs posthoc_dunn"
+      "note": "scikit-posthocs 不可用：No module named 'scikit_posthocs'（golden 快照，库不可用时的回归基线）",
+      "evidence": "golden"
     },
     {
       "case": "ties",
@@ -423,7 +427,8 @@
       "abs_err": 0.0,
       "rel_err": 0.0,
       "passed": true,
-      "note": "scikit_posthocs posthoc_dunn"
+      "note": "scikit-posthocs 不可用：No module named 'scikit_posthocs'（golden 快照，库不可用时的回归基线）",
+      "evidence": "golden"
     },
     {
       "case": "ties",
@@ -433,7 +438,8 @@
       "abs_err": 0.0,
       "rel_err": 0.0,
       "passed": true,
-      "note": "scikit_posthocs posthoc_dunn"
+      "note": "scikit-posthocs 不可用：No module named 'scikit_posthocs'（golden 快照，库不可用时的回归基线）",
+      "evidence": "golden"
     },
     {
       "case": "ties",
@@ -478,8 +484,8 @@
     {
       "case": "ties",
       "key": "welch_t.p",
-      "mine": 0.5030134023839373,
-      "reference": 0.5030134023839373,
+      "mine": 0.5030134023839372,
+      "reference": 0.5030134023839372,
       "abs_err": 0.0,
       "rel_err": 0.0,
       "passed": true,
@@ -558,8 +564,8 @@
     {
       "case": "ties",
       "key": "pearson_p",
-      "mine": 0.2654758409357907,
-      "reference": 0.2654758409357907,
+      "mine": 0.26547584093579046,
+      "reference": 0.26547584093579046,
       "abs_err": 0.0,
       "rel_err": 0.0,
       "passed": true,

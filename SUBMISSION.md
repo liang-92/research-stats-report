@@ -52,7 +52,7 @@
 | 单例耗时 | 本轮 concrete 2.77s / iris 3.03s / wine 3.69s（同机复跑有波动） | `gain_report.json` → `cases[].skill_seconds` |
 | 输入体检与缺 type 边界 | `input_shape.py` 16/16：analysis_plan 非数组/项非对象仅 warning 仍 ok；缺单位不降级；缺 type 仅按契约字段推断，可推断仍 ok、不可推断单项 failed/整单 partial；两类 TEXT 分开断言；显式未知 type 明确失败；必填字段齐全 | `selftest/input_shape.py` |
 | 空产物审计边界 | `empty_product.py` 4/4；全文本不可执行才 failed，正常数值库 ok 且 `failures=[]` | `selftest/empty_product.py` |
-| 资源占用 | 49 个文件（48 计入 + `compliance.json` 自身，最终字节以 `compliance.json` 为准）/ 全部 UTF-8 文本，无 symlink | `compliance.json` |
+| 资源占用 | 50 个文件（49 计入 + `compliance.json` 自身，最终字节以 `compliance.json` 为准）/ 全部 UTF-8 文本，无 symlink | `compliance.json` |
 
 ## 口径说明（避免误读）
 
@@ -115,8 +115,8 @@ Linux 实跑通过（Python 3.12.11）：selftest 3 案例 ×3 次全过，对�
 ## 提交字段
 
 - 指定作品文件：包根 `SKILL.md`
-- 外部仓库链接：本冻结包不含 `GITHUB_URL.txt`，也未写入占位链接；按要求不推送 GitHub，暂不计 GitHub 生态证据
-- 版本：0.7.3（基于 v0.7.2 修复最终复核三项 P1；包内 49 个文本文件，含 compliance.json）
+- 外部仓库链接：本轮已新增根目录 `GITHUB_URL.txt`（首行 `https://github.com/liang-92/research-stats-report`，未登录可打开）；按要求不推送 GitHub，远端仍为 v0.7.3 冻结内容，新版本同步待用户确认后由主控处理，暂不计版本一致证据
+- 版本：0.7.4（基于 v0.7.3 补齐统计契约字段、独立公式对照、边界与外部回归并新增 GITHUB_URL.txt；包内 50 个文本文件，含 compliance.json）
 - 评分维度与产物的逐行对应见 `RUBRIC.md`，本文不重复自述
 ## 0.6.2 — 2026-12-16（一键 demo、边界用例、基线可复算）
 

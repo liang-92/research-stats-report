@@ -7,11 +7,11 @@
     "max_file_bytes": 512000,
     "max_total_bytes": 2097152
   },
-  "counted_files": 48,
-  "text_files": 48,
+  "counted_files": 49,
+  "text_files": 49,
   "binary_files": 0,
-  "total_bytes": 663286,
-  "text_bytes": 663286,
+  "total_bytes": 688591,
+  "text_bytes": 688591,
   "binary_bytes": 0,
   "excluded_dirs": [
     "__pycache__",
@@ -31,7 +31,13 @@
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 30410,
+      "bytes": 32118,
+      "text": true,
+      "utf8": true
+    },
+    {
+      "path": "GITHUB_URL.txt",
+      "bytes": 50,
       "text": true,
       "utf8": true
     },
@@ -49,25 +55,25 @@
     },
     {
       "path": "RUBRIC.md",
-      "bytes": 15978,
+      "bytes": 16312,
       "text": true,
       "utf8": true
     },
     {
       "path": "SKILL.md",
-      "bytes": 14158,
+      "bytes": 7497,
       "text": true,
       "utf8": true
     },
     {
       "path": "SUBMISSION.md",
-      "bytes": 23877,
+      "bytes": 24091,
       "text": true,
       "utf8": true
     },
     {
       "path": "USAGE.md",
-      "bytes": 3717,
+      "bytes": 5571,
       "text": true,
       "utf8": true
     },
@@ -121,7 +127,7 @@
     },
     {
       "path": "gain_report.json",
-      "bytes": 3317,
+      "bytes": 3539,
       "text": true,
       "utf8": true
     },
@@ -157,7 +163,7 @@
     },
     {
       "path": "scripts/contract_guard.py",
-      "bytes": 8976,
+      "bytes": 9118,
       "text": true,
       "utf8": true
     },
@@ -169,31 +175,31 @@
     },
     {
       "path": "scripts/stats_lib.py",
-      "bytes": 22299,
+      "bytes": 26796,
       "text": true,
       "utf8": true
     },
     {
       "path": "scripts/stats_pipeline.py",
-      "bytes": 79716,
+      "bytes": 96025,
       "text": true,
       "utf8": true
     },
     {
       "path": "selftest/baseline_compare.py",
-      "bytes": 10124,
+      "bytes": 10506,
       "text": true,
       "utf8": true
     },
     {
       "path": "selftest/bench_report.json",
-      "bytes": 1128,
+      "bytes": 1127,
       "text": true,
       "utf8": true
     },
     {
       "path": "selftest/benchmark.py",
-      "bytes": 3786,
+      "bytes": 4332,
       "text": true,
       "utf8": true
     },
@@ -211,7 +217,7 @@
     },
     {
       "path": "selftest/claim_report.json",
-      "bytes": 110056,
+      "bytes": 107244,
       "text": true,
       "utf8": true
     },
@@ -241,7 +247,7 @@
     },
     {
       "path": "selftest/fault_report.json",
-      "bytes": 6078,
+      "bytes": 5827,
       "text": true,
       "utf8": true
     },
@@ -253,7 +259,7 @@
     },
     {
       "path": "selftest/iris_version.py",
-      "bytes": 5272,
+      "bytes": 8209,
       "text": true,
       "utf8": true
     },
@@ -265,19 +271,19 @@
     },
     {
       "path": "selftest/quality_rating.py",
-      "bytes": 9869,
+      "bytes": 10253,
       "text": true,
       "utf8": true
     },
     {
       "path": "selftest/quality_report.json",
-      "bytes": 3642,
+      "bytes": 3477,
       "text": true,
       "utf8": true
     },
     {
       "path": "selftest/reference_compare.py",
-      "bytes": 13768,
+      "bytes": 14045,
       "text": true,
       "utf8": true
     },
@@ -289,25 +295,25 @@
     },
     {
       "path": "selftest/reference_report.json",
-      "bytes": 15373,
+      "bytes": 15521,
       "text": true,
       "utf8": true
     },
     {
       "path": "selftest/run_selftest.py",
-      "bytes": 15185,
+      "bytes": 16829,
       "text": true,
       "utf8": true
     },
     {
       "path": "selftest/table_variant.py",
-      "bytes": 5661,
+      "bytes": 6017,
       "text": true,
       "utf8": true
     },
     {
       "path": "selftest/test_report.json",
-      "bytes": 11896,
+      "bytes": 15087,
       "text": true,
       "utf8": true
     },

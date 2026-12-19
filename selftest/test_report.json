@@ -31,14 +31,14 @@
         }
       ],
       "files": {
-        "desc_stats.csv": 1914,
-        "tests.json": 16086,
-        "interpretation.md": 5610,
-        "method_choice.md": 3311,
-        "schema.json": 4655,
-        "manifest.json": 777,
-        "run.jsonl": 2075,
-        "result.json": 8586
+        "desc_stats.csv": 2338,
+        "tests.json": 18944,
+        "interpretation.md": 5747,
+        "method_choice.md": 4353,
+        "schema.json": 6470,
+        "manifest.json": 744,
+        "run.jsonl": 2438,
+        "result.json": 12195
       },
       "facts": [
         {
@@ -74,13 +74,54 @@
       ],
       "internal": [
         {
+          "check": "A1_contract_fields",
+          "detail": {
+            "unit": "MPa",
+            "method": "kruskal_wallis",
+            "has_effect_size": true,
+            "has_ci95": true,
+            "assumptions": true
+          },
+          "ok": true
+        },
+        {
+          "check": "A1_bootstrap_formula_check",
+          "detail": {
+            "pass": true,
+            "max_abs_diff": 0.0
+          },
+          "ok": true
+        },
+        {
           "check": "A1_p_text_format",
           "detail": "p<1e-16",
           "ok": true
         },
         {
+          "check": "A2_contract_fields",
+          "detail": {
+            "unit": "kg/m3 vs MPa",
+            "method": "spearman_rho",
+            "has_effect_size": true,
+            "has_ci95": true,
+            "assumptions": true
+          },
+          "ok": true
+        },
+        {
           "check": "A2_p_text_format",
           "detail": "p<1e-16",
+          "ok": true
+        },
+        {
+          "check": "A3_contract_fields",
+          "detail": {
+            "unit": "kg/m3 vs MPa",
+            "method": "spearman_rho",
+            "has_effect_size": true,
+            "has_ci95": true,
+            "assumptions": true
+          },
           "ok": true
         },
         {
@@ -149,14 +190,14 @@
         }
       ],
       "files": {
-        "desc_stats.csv": 839,
-        "tests.json": 17334,
-        "interpretation.md": 6464,
-        "method_choice.md": 3638,
-        "schema.json": 2569,
-        "manifest.json": 769,
-        "run.jsonl": 1453,
-        "result.json": 9519
+        "desc_stats.csv": 1008,
+        "tests.json": 20391,
+        "interpretation.md": 6405,
+        "method_choice.md": 4674,
+        "schema.json": 4502,
+        "manifest.json": 736,
+        "run.jsonl": 1785,
+        "result.json": 12089
       },
       "facts": [
         {
@@ -230,6 +271,33 @@
       ],
       "internal": [
         {
+          "check": "A1_contract_fields",
+          "detail": {
+            "unit": "cm",
+            "method": "welch_anova",
+            "has_effect_size": true,
+            "has_ci95": true,
+            "assumptions": true
+          },
+          "ok": true
+        },
+        {
+          "check": "A1_bootstrap_formula_check",
+          "detail": {
+            "pass": true,
+            "max_abs_diff": 0.0
+          },
+          "ok": true
+        },
+        {
+          "check": "A1_formula_check",
+          "detail": {
+            "pass": true,
+            "max_abs_diff": 0.0
+          },
+          "ok": true
+        },
+        {
           "check": "A1_eta2_from_ss",
           "detail": {
             "reported": 0.941371719,
@@ -251,6 +319,25 @@
           "ok": true
         },
         {
+          "check": "A2_contract_fields",
+          "detail": {
+            "unit": "cm",
+            "method": "oneway_anova",
+            "has_effect_size": true,
+            "has_ci95": true,
+            "assumptions": true
+          },
+          "ok": true
+        },
+        {
+          "check": "A2_bootstrap_formula_check",
+          "detail": {
+            "pass": true,
+            "max_abs_diff": 0.0
+          },
+          "ok": true
+        },
+        {
           "check": "A2_eta2_from_ss",
           "detail": {
             "reported": 0.400782847,
@@ -269,6 +356,17 @@
         {
           "check": "A2_p_text_format",
           "detail": "p<1e-16",
+          "ok": true
+        },
+        {
+          "check": "A3_contract_fields",
+          "detail": {
+            "unit": "cm",
+            "method": "spearman_rho",
+            "has_effect_size": true,
+            "has_ci95": true,
+            "assumptions": true
+          },
           "ok": true
         },
         {
@@ -342,14 +440,14 @@
         }
       ],
       "files": {
-        "desc_stats.csv": 2789,
-        "tests.json": 16308,
-        "interpretation.md": 5753,
-        "method_choice.md": 3377,
-        "schema.json": 6566,
-        "manifest.json": 769,
-        "run.jsonl": 2399,
-        "result.json": 9782
+        "desc_stats.csv": 3449,
+        "tests.json": 19387,
+        "interpretation.md": 5878,
+        "method_choice.md": 4414,
+        "schema.json": 8348,
+        "manifest.json": 736,
+        "run.jsonl": 2865,
+        "result.json": 12573
       },
       "facts": [
         {
@@ -403,6 +501,25 @@
       ],
       "internal": [
         {
+          "check": "A1_contract_fields",
+          "detail": {
+            "unit": "% v/v",
+            "method": "oneway_anova",
+            "has_effect_size": true,
+            "has_ci95": true,
+            "assumptions": true
+          },
+          "ok": true
+        },
+        {
+          "check": "A1_bootstrap_formula_check",
+          "detail": {
+            "pass": true,
+            "max_abs_diff": 0.0
+          },
+          "ok": true
+        },
+        {
           "check": "A1_eta2_from_ss",
           "detail": {
             "reported": 0.606878722,
@@ -424,8 +541,38 @@
           "ok": true
         },
         {
+          "check": "A2_contract_fields",
+          "detail": {
+            "unit": "unitless",
+            "method": "kruskal_wallis",
+            "has_effect_size": true,
+            "has_ci95": true,
+            "assumptions": true
+          },
+          "ok": true
+        },
+        {
+          "check": "A2_bootstrap_formula_check",
+          "detail": {
+            "pass": true,
+            "max_abs_diff": 0.0
+          },
+          "ok": true
+        },
+        {
           "check": "A2_p_text_format",
           "detail": "p<1e-16",
+          "ok": true
+        },
+        {
+          "check": "A3_contract_fields",
+          "detail": {
+            "unit": "% v/v vs unitless",
+            "method": "spearman_rho",
+            "has_effect_size": true,
+            "has_ci95": true,
+            "assumptions": true
+          },
           "ok": true
         },
         {
@@ -477,7 +624,7 @@
     "runs_total": 9,
     "facts_checked": 13,
     "facts_failed": 0,
-    "internal_checked": 26,
+    "internal_checked": 41,
     "internal_failed": 0,
     "deterministic_all": true,
     "status": "pass"
