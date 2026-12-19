@@ -131,7 +131,7 @@
 
 包装层改动，脚本零改动，未重跑自测。
 
-- 新增 `GITHUB_URL.txt`：题面第 79 行硬要求，第一行仓库地址、第二行 `SKILL.md`。此前当作占位件删掉是误判。
+- 新增 `GITHUB_URL.txt`：题面第 79 行硬要求；当前文件仅 1 行仓库地址（已按实际行数更正，无第二行）。此前当作占位件删掉是误判。
 - `SUBMISSION.md` 资源占用由 0.3.0 时期的旧值改为当前值。
 - 冻结为 0.5.0，用于提交快照。
 
@@ -247,20 +247,27 @@
 - `scripts/stats_pipeline.py`：correlation/paired 新增 `assumptions.normality`；新增 `enrich_traceability()`/`trace_summary()`，每项 tests 写 `method_selection`（selected/rule/criteria/alternatives/status）与 `traceability`（finding/conclusion/method/assumptions/test/effect_size/ci 引用 + raw_data db/sha256/table/columns/units/input_rows/analysis_n）；`tests.json` 顶层新增 `traceability_protocol`；`result.json` 新增 `key_findings[].trace` 与 `traceability_index`（原 11 必填键保留）；`interpretation.md`/`method_choice.md` 每项附可追溯行。主状态判定与群检验/效应量/CI 计算口径未改。
 - `selftest/verify_claims.py`：原始 SQLite 直读独立重算统计量/效应量/CI 结构/描述统计，核对 manifest/schema/引用/文本节/追溯摘要；`--negative-test` 保留 4 结论负例并新增 7 跨产物负例，实测 claims 9/9、cross 500/500、report_table_recompute 314/314、11/11 负例拦截；临时目录运行并清理。
 - `selftest/edge_cases.py`：扩为 8 用例 8/8（新增真实 iris 稀有组、真实 wine 45% 缺失、paired 零方差、paired Wilcoxon、paired t）。
-- 文档：`SKILL.md`/`SUBMISSION.md`/`RUBRIC.md` 同步 v0.7.2 追溯字段、五维得分差距审计/覆盖矩阵、正反例口径与公开来源调研记录；`compliance.json` 最终重生成。包内仍 50 个文本文件；未提交平台、未推 GitHub、未填表。
+- 文档：`SKILL.md`/`SUBMISSION.md`/`RUBRIC.md` 同步 v0.7.2 追溯字段、五维得分差距审计/覆盖矩阵、正反例口径与公开来源调研记录；`compliance.json` 最终重生成。包内仍 50 个文本文件；未提交平台、未填表，GitHub 发布状态以统一同步清单为准。
 
 ## 0.7.3 — 2026-12-18（最终复核三项 P1 修复）
 
 - `scripts/stats_lib.py`：`describe_numeric()` 的 `distribution_note` 先置 `None`，n=0 或 n<3 写“样本不足，无法描述”，n≥3 按零方差/偏斜/近似对称与偏度、范围、IQR 写入说明。
 - `scripts/stats_pipeline.py`：`analyse_paired` 的均值差 CI 改为配对差 x−y 的配对 t 区间（`mean_diff_ci95`，兼容 `ci95`），`cohens_dz_ci95` 单独在配对差上 bootstrap；新增 `normalize_unit_label`/`combined_unit`/`parse_dictionary_units`（兼容两列/三列表）和 `detect_text_numeric_columns`，TEXT 数值列进入 numeric_cols、desc_stats、tests 与单位映射，无量纲写 `unitless`；`analyse_correlation`/`analyse_paired` 输出 `unit`/`unit_x`/`unit_y`。
 - `selftest/input_shape.py`、`selftest/edge_cases.py` 同步 TEXT 数值列证据口径：有 `schema.text_numeric_columns` 证据且无 audit failed；全 TEXT 非数值仍 failed。
-- 包内 49 个文本文件；未提交平台、未推 GitHub、未填表。
+- 包内 49 个文本文件；未提交平台、未填表，GitHub 发布状态以统一同步清单为准。
 
 ## 0.7.4 — 2026-12-19（回归加固：GitHub 入口、SKILL 压缩、单位/配对/公式对照与外部夹具）
 
-- 根目录新增 `GITHUB_URL.txt`（第 50 个文件），首行为公开仓库 URL；远端尚未同步 v0.7.4，待用户确认后由主控推送，不计远端逐文件一致证据。
+- 根目录新增 `GITHUB_URL.txt`（第 50 个文件），仅 1 行公开仓库 URL；该版本已同步公开仓库并逐文件回读一致（HEAD a7cc70e62f62）。
 - `scripts/stats_lib.py`：新增 Welch eta² 独立公式对照、固定种子 bootstrap 公式对照、独立重采样工具；`fisher_ci` 对非有限 r、|r|≥1、n<4 返回 `[None, None]`；常数列相关不输出 NaN，返回无定义说明。
 - `scripts/stats_pipeline.py`：单位冲突保留首条并记录 `unit_conflicts`；SQLite 只读可用、不可读/连接失败归 `db_unreadable`/`db_connection_failed`；支持 `pivot_pair` 长表转配对宽表；检测重复行与 -999/-9999/9999 哨兵值并写入 uncertainties；`finalize_test_records` 保证每条 test 的 unit/method/effect_size/ci95/assumptions 非空；新增 `method_choice` 与 `statistical_assumptions`、`figure_selection`（明确不生成图表及依据）。
 - `scripts/contract_guard.py`：`p=0` 检测改用精确正则，避免把 `p=0.0004` 误报为零显示。
 - `selftest/*`：清理对包外 `_raw`/`_evidence` 的运行依赖，缺失夹具时由 `cases_blob` 自动物化/解码；内部检查补充公式对照与每条 test 字段非空；`baseline_compare.py` 报告明确 non-agent 脚本基线，未验证增益字段。
-- `SKILL.md` 压缩到 ≤7500 B，表细节迁至 `USAGE.md`；外部新增 paired wide/long、高缺失、单位冲突、SQLite 只读/不可读、重复值与哨兵值夹具并独立重复回归；包内 50 个文本文件，未提交平台、未推 GitHub、未填表。
+- `SKILL.md` 压缩到 ≤7500 B，表细节迁至 `USAGE.md`；外部新增 paired wide/long、高缺失、单位冲突、SQLite 只读/不可读、重复值与哨兵值夹具并独立重复回归；包内 50 个文本文件，未提交平台、未填表。
+
+## 0.7.5 — 2026-12-19（窄范围收尾：derive 缺源列告警、边界自测固化与文档校正）
+
+- `scripts/stats_pipeline.py`：`derive.source` 缺失时 `result.json.warnings` 与 `schema.json.warnings` 写入去重后的 `derive_source_missing`，`uncertainties` 写一条可定位说明，`run.jsonl` 写 `derive_warning` 审计事件；`LIMITS.md` 改为已落地现状。
+- `selftest/input_shape.py` 扩为 17 场景（缺 derive 源列），`selftest/edge_cases.py` 扩为 20 用例并支持 `--json-out` 合并 `selftest/extra_report.json`；新增夹具覆盖 paired wide/long、高缺失、单位冲突、SQLite 只读/不可读/损坏/缺失 DB、重复值/哨兵值、Welch eta² 与配对 bootstrap CI 固定数值对照。
+- `SUBMISSION.md` 修正 `GITHUB_URL.txt` 仅 1 行的描述并清理过期同步陈述；`RUBRIC.md`/`USAGE.md`/`README.md` 同步真实现状；`baseline_compare.py` 与 `gain_report.json` 增加 `usage_gain=0`、`usage_gain_status=unverified`，保持 non-agent 脚本基线与 `real_agent_arm=false`。
+- 包内仍 50 个文本文件；未提交平台、未填表，GitHub 发布由主控统一处理。

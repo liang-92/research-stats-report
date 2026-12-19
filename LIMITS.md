@@ -38,4 +38,4 @@
 
 ## 第四轮补充（1 条）
 
-**derive 引用不存在的列时不给硬错。** `case.json` 的 `derive.source` 指向库里没有的列名时，派生列被跳过（`derives[].status=skipped`、`reason_code=derive_source_missing`），依赖它的分析项报 `not_applicable`，整单不失败。这是有意的降级，但代价是：如果平台 case.json 的 derive 与库列名对不上，读者只看到"缺少字段"而看不到"derive 的源列名错了"。已在 `derives` 里加 `reason_code` 区分，下一步应升为 `result.json.warnings`。
+**derive 引用不存在的列时不给硬错，但会显式告警。** `case.json` 的 `derive.source` 指向库里没有的列名时，派生列被跳过（`derives[].status=skipped`、`reason_code=derive_source_missing`），依赖它的分析项报 `not_applicable`，整单 `status=partial`、rc=0。`result.json.warnings` 与 `schema.json.warnings` 均写入去重后的 `derive_source_missing`（多条缺源列规则只记一次），`result.json.uncertainties` 写一条包含规则数与规则名的可定位说明，`run.jsonl` 记录一条 `derive_warning` 审计事件；依赖项 `not_applicable` 不变。

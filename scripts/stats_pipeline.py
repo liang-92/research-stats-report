@@ -1502,6 +1502,7 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
         "key_findings": [],
         "assumptions": [],
         "uncertainties": [],
+        "warnings": [],
         "schema_declared": [
             "case_id",
             "status",
@@ -1617,6 +1618,29 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             "ok" if not derive_skipped else "partial",
             {"rules": derive_log, "skipped": derive_skipped},
         )
+        derive_source_missing = [
+            d.get("name") for d in derive_log if d.get("reason_code") == "derive_source_missing"
+        ]
+        warning_codes: list[str] = []
+        for w in input_warnings:
+            code = str(w.get("code") or "")
+            if code and code not in warning_codes:
+                warning_codes.append(code)
+        derive_warning_msgs: list[str] = []
+        if derive_source_missing and "derive_source_missing" not in warning_codes:
+            warning_codes.append("derive_source_missing")
+            detail = {
+                "code": "derive_source_missing",
+                "count": len(derive_source_missing),
+                "rules": derive_source_missing,
+                "detail": "derive 规则的源列不存在，已跳过；依赖该派生列的分析项将 not_applicable",
+            }
+            log.add("derive_warning", "warning", detail)
+            derive_warning_msgs.append(
+                "派生警告（derive_source_missing）："
+                f"{len(derive_source_missing)} 条 derive 规则源列不存在（{', '.join(str(x) for x in derive_source_missing)}），"
+                "已跳过且依赖项将 not_applicable；详见 schema.json#derives"
+            )
 
         dictionary_text = ""
         dict_path = input_dir / "data_dictionary.md"
@@ -1798,6 +1822,7 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
             "coercions": coerce_log,
             "text_numeric_columns": text_numeric_evidence,
             "derives": derive_log,
+            "warnings": warning_codes,
             "units": units,
             "unit_conflicts": unit_conflicts,
             "data_quality": data_quality,
@@ -1851,6 +1876,7 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
 
         extra_uncertainties = []
         extra_uncertainties.extend(input_warning_msgs)
+        extra_uncertainties.extend(derive_warning_msgs)
         for conflict in unit_conflicts:
             extra_uncertainties.append(
                 f"单位冲突：列 {conflict['column']} 在数据字典中同时定义为 {conflict['kept']} 与 {conflict['conflicting']}；"
@@ -1933,6 +1959,7 @@ def run(input_dir: Path, output_dir: Path, db_override: str | None, table_overri
                 "key_findings": key_findings,
                 "traceability_index": {t["id"]: trace_summary(t) for t in tests},
                 "assumptions": assumptions,
+                "warnings": warning_codes,
                 **({"failures": product_failures if cannot_analyze else []} if allow_extra else {}),
                 **(
                     {

@@ -4,8 +4,10 @@
   "arm_type": "non_agent_script_baseline",
   "real_agent_arm": false,
   "use_gain_local": 0,
+  "usage_gain": 0,
   "use_gain_status": "unverified",
-  "use_gain_note": "缺少真实同模型、同权限、同预算双 Agent 臂；本报告只是脚本基线与 skill 对照，不是 Agent 臂，使用增益本地按 0 记且未验证，不写预计分或平台预测分",
+  "usage_gain_status": "unverified",
+  "use_gain_note": "缺少真实同模型、同权限、同预算双 Agent 臂；本报告只是脚本基线与 skill 对照，不是 Agent 臂，usage_gain=0 且未验证，不写预计分或平台预测分",
   "cases": [
     {
       "case": "case-concrete",
@@ -26,8 +28,8 @@
         "trace_records": 1,
         "pairs_tested": 0
       },
-      "skill_seconds": 2.532,
-      "baseline_seconds": 0.574,
+      "skill_seconds": 2.591,
+      "baseline_seconds": 0.627,
       "skill_manual_steps": 2,
       "baseline_manual_steps": 5,
       "skill_manual_conclusions_missing": 0,
@@ -52,8 +54,8 @@
         "trace_records": 1,
         "pairs_tested": 6
       },
-      "skill_seconds": 3.014,
-      "baseline_seconds": 0.569,
+      "skill_seconds": 2.981,
+      "baseline_seconds": 0.642,
       "skill_manual_steps": 2,
       "baseline_manual_steps": 5,
       "skill_manual_conclusions_missing": 0,
@@ -78,8 +80,8 @@
         "trace_records": 1,
         "pairs_tested": 6
       },
-      "skill_seconds": 3.577,
-      "baseline_seconds": 0.58,
+      "skill_seconds": 3.707,
+      "baseline_seconds": 0.639,
       "skill_manual_steps": 2,
       "baseline_manual_steps": 5,
       "skill_manual_conclusions_missing": 0,
@@ -126,8 +128,8 @@
     }
   },
   "seconds": {
-    "baseline_total": 1.723,
-    "skill_total": 9.123,
+    "baseline_total": 1.908,
+    "skill_total": 9.279,
     "note": "含进程启动与写盘；skill 多做假设检查、效应量与留痕，通常比 naive 慢"
   },
   "fixtures": {

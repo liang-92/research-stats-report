@@ -35,10 +35,10 @@
         "tests.json": 18944,
         "interpretation.md": 5747,
         "method_choice.md": 4353,
-        "schema.json": 6470,
+        "schema.json": 6488,
         "manifest.json": 744,
         "run.jsonl": 2438,
-        "result.json": 12195
+        "result.json": 12213
       },
       "facts": [
         {
@@ -194,10 +194,10 @@
         "tests.json": 20391,
         "interpretation.md": 6405,
         "method_choice.md": 4674,
-        "schema.json": 4502,
+        "schema.json": 4520,
         "manifest.json": 736,
         "run.jsonl": 1785,
-        "result.json": 12089
+        "result.json": 12107
       },
       "facts": [
         {
@@ -444,10 +444,10 @@
         "tests.json": 19387,
         "interpretation.md": 5878,
         "method_choice.md": 4414,
-        "schema.json": 8348,
+        "schema.json": 8366,
         "manifest.json": 736,
         "run.jsonl": 2865,
-        "result.json": 12573
+        "result.json": 12591
       },
       "facts": [
         {

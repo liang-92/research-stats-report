@@ -237,5 +237,323 @@
       }
     },
     "returncode": 0
+  },
+  "edge_cases": {
+    "cases": 20,
+    "passed": 20,
+    "results": [
+      {
+        "case": "small_sample",
+        "ok": true,
+        "detail": "status=ok rc=0 desc_bytes=309 methods=['student_t']"
+      },
+      {
+        "case": "missing_group",
+        "ok": true,
+        "detail": "status=ok rc=0 item_status=['ok']"
+      },
+      {
+        "case": "non_normal",
+        "ok": true,
+        "detail": "status=ok rc=0 methods=['kruskal_wallis']"
+      },
+      {
+        "case": "real_iris_rare_group",
+        "ok": true,
+        "detail": "status=ok rc=0 labels=['Iris-setosa', 'Iris-versicolor', 'Iris-virginica'] notes=以下组样本不足 3 例已排除：['rare'] 效应量置信区间为百分位 bootstrap（固定种子），非解析解，区间端点可能与闭式公式有小数点级差异 全部为完整案例分析，若缺失非完全随机（MAR/MNAR），估计会有偏 观察性数据仅给关联 methods=['welch_anova']"
+      },
+      {
+        "case": "real_wine_high_missing",
+        "ok": true,
+        "detail": "status=ok rc=0 missing_rate=0.449 desc_rows=1 item_status=ok notes=缺失比例 80/178=44.9% 超过 40%，结论受限；已按完整案例（complete case）分析 audit_warned=False audit_failed=False methods=['oneway_anova']"
+      },
+      {
+        "case": "paired_zero_variance",
+        "ok": true,
+        "detail": "status=partial rc=0 item=not_applicable reason=配对差值零方差"
+      },
+      {
+        "case": "paired_wilcoxon",
+        "ok": true,
+        "detail": "status=ok rc=0 method=wilcoxon_signed_rank"
+      },
+      {
+        "case": "paired_t",
+        "ok": true,
+        "detail": "status=ok rc=0 method=paired_t"
+      },
+      {
+        "case": "paired_wide",
+        "ok": true,
+        "detail": "rc=0 status=ok n_rows=14 method=paired_t mean_diff=-2.628571429 mean_diff_ci95=[-2.960197371, -2.296945486] cohens_dz=-4.576517582 cohens_dz_ci95=[-6.558063508, -3.839242263] formula_pass=True bootstrap_pass=True",
+        "summary": {
+          "status": "ok",
+          "method": "paired_t",
+          "mean_diff": -2.628571429,
+          "mean_diff_ci95": [
+            -2.960197371,
+            -2.296945486
+          ],
+          "cohens_dz": -4.576517582,
+          "cohens_dz_ci95": [
+            -6.558063508,
+            -3.839242263
+          ],
+          "formula_pass": true,
+          "bootstrap_pass": true
+        }
+      },
+      {
+        "case": "paired_long",
+        "ok": true,
+        "detail": "rc=0 status=ok n_rows=14 derives=[{'name': 'pair_wide', 'kind': 'pivot_pair', 'status': 'ok', 'mapping': {'subject': 'subject', 'condition': 'condition', 'value': 'value', 'levels': ['pre', 'post'], 'x_name': 'pre', 'y_name': 'post'}, 'rows': 14}] method=paired_t mean_diff=-2.628571429 mean_diff_ci95=[-2.960197371, -2.296945486]",
+        "summary": {
+          "status": "ok",
+          "derives": [
+            {
+              "name": "pair_wide",
+              "kind": "pivot_pair",
+              "status": "ok",
+              "mapping": {
+                "subject": "subject",
+                "condition": "condition",
+                "value": "value",
+                "levels": [
+                  "pre",
+                  "post"
+                ],
+                "x_name": "pre",
+                "y_name": "post"
+              },
+              "rows": 14
+            }
+          ],
+          "method": "paired_t",
+          "mean_diff": -2.628571429,
+          "mean_diff_ci95": [
+            -2.960197371,
+            -2.296945486
+          ]
+        }
+      },
+      {
+        "case": "high_missing",
+        "ok": true,
+        "detail": "rc=0 status=ok n_rows=24 n_missing=10 missing_rate=0.416666667 unc_has_40=True notes_has_40=True",
+        "summary": {
+          "status": "ok",
+          "response_missing": "10/24",
+          "missing_rate": 0.416666667,
+          "uncertainty_excerpt": "列 response 缺失 10/24（41.7% > 40%），完整案例分析结论受限"
+        }
+      },
+      {
+        "case": "unit_conflict",
+        "ok": true,
+        "detail": "rc=0 status=ok unit_conflicts=[{'column': 'response', 'kept': 'mg/L', 'conflicting': 'g/L'}] unit=mg/L | g/L (conflict) effect=-4.022544777 unc_has_conflict=True",
+        "summary": {
+          "status": "ok",
+          "unit_conflicts": [
+            {
+              "column": "response",
+              "kept": "mg/L",
+              "conflicting": "g/L"
+            }
+          ],
+          "A1_unit": "mg/L | g/L (conflict)",
+          "A1_cohens_d": -4.022544777
+        }
+      },
+      {
+        "case": "sqlite_readonly",
+        "ok": true,
+        "detail": "rc=0 status=ok n_rows=14 db_mode_after=0o444 outputs=['desc_stats.csv', 'interpretation.md', 'manifest.json', 'method_choice.md', 'result.json', 'run.jsonl', 'schema.json', 'tests.json']",
+        "summary": {
+          "status": "ok",
+          "n_rows": 14,
+          "db_mode_after": "0o444",
+          "items_ok": true
+        }
+      },
+      {
+        "case": "sqlite_unreadable",
+        "ok": true,
+        "detail": "rc=1 status=failed error_code=db_unreadable missing_keys=[] events=[('input_shape_error', 'failed', 'db_unreadable')]",
+        "summary": {
+          "status": "failed",
+          "error_code": "db_unreadable",
+          "required_keys_present": true,
+          "failed_event": true
+        }
+      },
+      {
+        "case": "sqlite_corrupted",
+        "ok": true,
+        "detail": "rc=1 status=failed error_code=db_not_sqlite missing_keys=[] events=[('pipeline_error', 'failed', 'db_not_sqlite')]",
+        "summary": {
+          "status": "failed",
+          "error_code": "db_not_sqlite",
+          "required_keys_present": true,
+          "failed_event": true
+        }
+      },
+      {
+        "case": "sqlite_missing",
+        "ok": true,
+        "detail": "rc=1 status=failed error_code=db_missing missing_keys=[] events=[('input_shape_error', 'failed', 'db_missing')]",
+        "summary": {
+          "status": "failed",
+          "error_code": "db_missing",
+          "required_keys_present": true,
+          "failed_event": true
+        }
+      },
+      {
+        "case": "duplicates_sentinels",
+        "ok": true,
+        "detail": "rc=0 status=ok n_rows=22 duplicate_rows=2 sentinel_like={'flag_value': {'count': 3, 'values': [-9999.0, -999.0, 9999.0]}} unc_duplicate=True unc_sentinel=True",
+        "summary": {
+          "status": "ok",
+          "n_rows": 22,
+          "duplicate_rows": 2,
+          "sentinel_like": {
+            "flag_value": {
+              "count": 3,
+              "values": [
+                -9999.0,
+                -999.0,
+                9999.0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "case": "derive_source_missing",
+        "ok": true,
+        "detail": "rc=0 status=partial warnings=['derive_source_missing'] schema_warnings=['derive_source_missing'] unc_count=1 derive_events=1 rules=[('dose_band_a', 'derive_source_missing', 'skipped'), ('dose_band_b', 'derive_source_missing', 'skipped')] items=['not_applicable', 'ok']",
+        "summary": {
+          "status": "partial",
+          "warnings": [
+            "derive_source_missing"
+          ],
+          "schema_warnings": [
+            "derive_source_missing"
+          ],
+          "uncertainties": [
+            "派生警告（derive_source_missing）：2 条 derive 规则源列不存在（dose_band_a, dose_band_b），已跳过且依赖项将 not_applicable；详见 schema.json#derives"
+          ],
+          "derive_warning_events": 1,
+          "rule_statuses": [
+            [
+              "dose_band_a",
+              "skipped",
+              "derive_source_missing"
+            ],
+            [
+              "dose_band_b",
+              "skipped",
+              "derive_source_missing"
+            ]
+          ],
+          "item_statuses": [
+            "not_applicable",
+            "ok"
+          ]
+        }
+      },
+      {
+        "case": "welch_eta2_formula",
+        "ok": true,
+        "detail": "rc=0 status=ok method_B1=welch_anova eta2=0.47134577 ci95=[0.34369683, 0.693542006] formula={'formula': '1 - SS_within/SS_total', 'value': 0.47134577, 'direct_value': 0.47134577, 'abs_diff': 0.0, 'pass': True} bootstrap={'method': 'independent_manual_percentile_bootstrap', 'rounds': 2000, 'seed': 20261214, 'package_ci95': [0.34369683, 0.693542006], 'independent_ci95': [0.34369683, 0.693542006], 'abs_diff': [0.0, 0.0], 'max_abs_diff': 0.0, 'pass': True} B2=spearman_rho all_fields=True",
+        "summary": {
+          "status": "ok",
+          "method_B1": "welch_anova",
+          "eta_squared": 0.47134577,
+          "eta_squared_ci95": [
+            0.34369683,
+            0.693542006
+          ],
+          "formula_check": {
+            "formula": "1 - SS_within/SS_total",
+            "value": 0.47134577,
+            "direct_value": 0.47134577,
+            "abs_diff": 0.0,
+            "pass": true
+          },
+          "bootstrap_formula_check": {
+            "method": "independent_manual_percentile_bootstrap",
+            "rounds": 2000,
+            "seed": 20261214,
+            "package_ci95": [
+              0.34369683,
+              0.693542006
+            ],
+            "independent_ci95": [
+              0.34369683,
+              0.693542006
+            ],
+            "abs_diff": [
+              0.0,
+              0.0
+            ],
+            "max_abs_diff": 0.0,
+            "pass": true
+          },
+          "all_test_fields_nonempty": true
+        }
+      },
+      {
+        "case": "paired_bootstrap_formula",
+        "ok": true,
+        "detail": "rc=0 status=ok method=paired_t mean_diff=6.12345 mean_diff_ci95=[5.069869549, 7.177030451] cohens_dz=2.720117686 cohens_dz_ci95=[1.855075586, 5.085353759] mean_ci_formula={'method': 'scipy_ttest_rel_confidence_interval', 'ci95': [5.069869549, 7.177030451], 'abs_diff': [4.5845283125345304e-10, 4.5845283125345304e-10], 'pass': True} bootstrap={'method': 'independent_manual_percentile_bootstrap', 'rounds': 2000, 'seed': 20261214, 'package_ci95': [1.855075586, 5.085353759], 'independent_ci95': [1.855075586, 5.085353759], 'abs_diff': [0.0, 0.0], 'max_abs_diff': 0.0, 'pass': True} all_fields=True",
+        "summary": {
+          "status": "ok",
+          "method_A2": "paired_t",
+          "mean_diff": 6.12345,
+          "mean_diff_ci95": [
+            5.069869549,
+            7.177030451
+          ],
+          "cohens_dz": 2.720117686,
+          "cohens_dz_ci95": [
+            1.855075586,
+            5.085353759
+          ],
+          "mean_diff_ci_formula_check": {
+            "method": "scipy_ttest_rel_confidence_interval",
+            "ci95": [
+              5.069869549,
+              7.177030451
+            ],
+            "abs_diff": [
+              4.5845283125345304e-10,
+              4.5845283125345304e-10
+            ],
+            "pass": true
+          },
+          "bootstrap_formula_check": {
+            "method": "independent_manual_percentile_bootstrap",
+            "rounds": 2000,
+            "seed": 20261214,
+            "package_ci95": [
+              1.855075586,
+              5.085353759
+            ],
+            "independent_ci95": [
+              1.855075586,
+              5.085353759
+            ],
+            "abs_diff": [
+              0.0,
+              0.0
+            ],
+            "max_abs_diff": 0.0,
+            "pass": true
+          },
+          "all_test_fields_nonempty": true
+        }
+      }
+    ]
   }
 }

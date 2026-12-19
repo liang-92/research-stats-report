@@ -100,7 +100,7 @@ Linux 实跑通过（Python 3.12.11）：selftest 3 案例 ×3 次全过，对�
 
 本轮只改包装层，不动任何脚本，也没有重跑自测：`selftest/` 下的报告仍是上一轮实跑产物，数字不因本轮改动而变化。
 
-- 新增 `GITHUB_URL.txt`。题面第 79 行要求"在提交目录根路径放置 `GITHUB_URL.txt`，第一行写 GitHub 链接"。此前把它当作占位件处理是误判：该撤的是假链接，不是这个文件本身。现在第一行是真实仓库地址，第二行是 `SKILL.md`。
+- 新增 `GITHUB_URL.txt`。题面第 79 行要求"在提交目录根路径放置 `GITHUB_URL.txt`，第一行写 GitHub 链接"。此前把它当作占位件处理是误判：该撤的是假链接，不是这个文件本身。当前文件实际只有 1 行：`https://github.com/liang-92/research-stats-report`（含末尾换行，共 50 字节），没有第二行；描述已按实际行数更正。
 - `SUBMISSION.md` 的资源占用一行原写"46 文件（42 文本 + 4 二进制）、约 358KB"，那是 0.3.0 时期的值，二进制早已移除，改为当前实际值。
 - 末尾提交字段由"待填写"改为真实链接，并删去原来"不另放占位文件"的错误说法。
 
@@ -115,8 +115,8 @@ Linux 实跑通过（Python 3.12.11）：selftest 3 案例 ×3 次全过，对�
 ## 提交字段
 
 - 指定作品文件：包根 `SKILL.md`
-- 外部仓库链接：本轮已新增根目录 `GITHUB_URL.txt`（首行 `https://github.com/liang-92/research-stats-report`，未登录可打开）；按要求不推送 GitHub，远端仍为 v0.7.3 冻结内容，新版本同步待用户确认后由主控处理，暂不计版本一致证据
-- 版本：0.7.4（基于 v0.7.3 补齐统计契约字段、独立公式对照、边界与外部回归并新增 GITHUB_URL.txt；包内 50 个文本文件，含 compliance.json）
+- 外部仓库链接：根目录 `GITHUB_URL.txt` 仅 1 行，为公开仓库 `https://github.com/liang-92/research-stats-report`（未登录可打开）；上一轮 v0.7.4 已同步公开仓库并逐文件回读一致（HEAD a7cc70e62f62），本包 v0.7.5 收尾修订由主控统一发布
+- 版本：0.7.5（基于 v0.7.4 补 derive_source_missing 去重告警与审计、固化新增边界/公式对照自测、清理过期文档；包内 50 个文本文件，含 compliance.json）
 - 评分维度与产物的逐行对应见 `RUBRIC.md`，本文不重复自述
 ## 0.6.2 — 2026-12-16（一键 demo、边界用例、基线可复算）
 
@@ -167,4 +167,12 @@ Linux 实跑通过（Python 3.12.11）：selftest 3 案例 ×3 次全过，对�
 - **P1：分布说明不再卡在“样本不足”**。`scripts/stats_lib.py` 的 `describe_numeric()` 将 `distribution_note` 初始化为 `None`；n=0 与 n<3 才写“样本不足，无法描述”；n≥3 按 sd/偏度写入零方差/右偏/左偏/近似对称与偏度、范围、IQR 说明。重跑 p1/p2/p3 后 `desc_stats.csv` 中 n≥3 的行不含“样本不足”。
 - **P1：配对 CI 与效应量 CI 分离**。`scripts/stats_pipeline.py#analyse_paired` 对配对差 `diff=x-y` 计算配对 t 均值差 95% CI：`tcrit=t.ppf(1-alpha/2,n-1)`、`se=sd(diff)/sqrt(n)`；`effect_size.ci95` 保留为 `mean_diff_ci95` 兼容 evaluator 并写 `ci95_definition`；`cohens_dz_ci95` 单独在 `diff` 上 bootstrap。`c0_p3_blind_8e2d` A2 实跑 `mean_diff_ci95=[5.069869549,7.177030451]`，与独立重算 `[5.06986955,7.17703045]` 误差 <1e-3；`cohens_dz_ci95=[1.855075586,5.085353759]`。
 - **P1：TEXT 数值列识别与单位映射**。`stats_pipeline.py` 新增 `normalize_unit_label()`、`combined_unit()`、`parse_dictionary_units()`（兼容两列/三列表）与 `detect_text_numeric_columns()`；TEXT 数值列进入 `numeric_cols` 并写入 `schema.json.text_numeric_columns` 与 `run.jsonl` 的 `coerce_numeric`；`analyse_group_compare` / `analyse_correlation` / `analyse_paired` 输出 `unit`（及 `unit_x`/`unit_y`），无量纲写 `unitless`。`c0-p3-textnumeric` 的 C1/C2 `unit=mg/L`、`desc_stats.csv` 2 行、单位映射对账通过；全 TEXT 非数值 `c0-b2-nonnumeric` 仍 `status=failed`、rc=1、desc_stats 0 行。
-- **零回退**：缺 `analysis_plan` type 仅按契约字段推断、非数组/项非对象仅 warning、缺单位/类型漂移不降级、正常输入 `status=ok`、`result.json` 原 11 必填键齐全均保持；包内 49 个文本文件；未提交平台、未推 GitHub、未填表。
+- **零回退**：缺 `analysis_plan` type 仅按契约字段推断、非数组/项非对象仅 warning、缺单位/类型漂移不降级、正常输入 `status=ok`、`result.json` 原 11 必填键齐全均保持；包内 49 个文本文件；未提交平台、未填表，GitHub 发布状态以统一同步清单为准。
+
+
+## 0.7.5 — 2026-12-19（窄范围收尾：derive 缺源列告警、边界自测固化与文档校正）
+
+- `scripts/stats_pipeline.py`：`derive.source` 缺失时在 `result.json.warnings` 与 `schema.json.warnings` 写入去重后的 `derive_source_missing`，`uncertainties` 写一条可定位说明，`run.jsonl` 写一条 `derive_warning` 审计事件；`LIMITS.md` 同步为已落地现状。
+- `selftest/input_shape.py` 新增缺 derive 源列场景（17/17）；`selftest/edge_cases.py` 扩为 20 用例，覆盖 paired wide/long、高缺失、单位冲突、SQLite 只读/不可读/损坏/缺失 DB、重复值与哨兵值、derive_source_missing、Welch eta² 与配对 bootstrap CI 固定数值对照；结果合并写入 `selftest/extra_report.json`（不新增文件）。
+- 修正 `SUBMISSION.md` 对 `GITHUB_URL.txt` 行数的错误描述（实际仅 1 行，无第二行），清理过期 GitHub 同步陈述；`baseline_compare.py` 与 `gain_report.json` 增加 `usage_gain=0`、`usage_gain_status=unverified`，保持 non-agent 语义。
+- 包内仍 50 个文本文件；未提交平台、未填表，GitHub 发布由主控统一处理。

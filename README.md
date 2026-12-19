@@ -19,7 +19,7 @@
     python selftest\edge_cases.py
     python selftest\baseline_compare.py
 
-`edge_cases.py` 覆盖小样本、缺失组、非正态三类边界；`baseline_compare.py` 在夹具不存在时用 `cases_blob.py` 现场重建到临时目录（用后清理），输出 `gain_report.json`。
+`edge_cases.py` 覆盖 20 类边界（小样本/缺失组/非正态/真实 UCI 边界/paired wide 与 long/高缺失/单位冲突/SQLite 只读不可读损坏缺失/重复值哨兵值/derive_source_missing/Welch eta² 与 bootstrap CI 数值对照）；`baseline_compare.py` 在夹具不存在时用 `cases_blob.py` 现场重建到临时目录（用后清理），输出 `gain_report.json`。
 
 ## 三个真实数据集
 

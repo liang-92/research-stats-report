@@ -10,8 +10,8 @@
   "counted_files": 49,
   "text_files": 49,
   "binary_files": 0,
-  "total_bytes": 688591,
-  "text_bytes": 688591,
+  "total_bytes": 749731,
+  "text_bytes": 749731,
   "binary_bytes": 0,
   "excluded_dirs": [
     "__pycache__",
@@ -31,7 +31,7 @@
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 32118,
+      "bytes": 33338,
       "text": true,
       "utf8": true
     },
@@ -43,19 +43,19 @@
     },
     {
       "path": "LIMITS.md",
-      "bytes": 5216,
+      "bytes": 5307,
       "text": true,
       "utf8": true
     },
     {
       "path": "README.md",
-      "bytes": 3754,
+      "bytes": 3937,
       "text": true,
       "utf8": true
     },
     {
       "path": "RUBRIC.md",
-      "bytes": 16312,
+      "bytes": 16578,
       "text": true,
       "utf8": true
     },
@@ -67,13 +67,13 @@
     },
     {
       "path": "SUBMISSION.md",
-      "bytes": 24091,
+      "bytes": 25406,
       "text": true,
       "utf8": true
     },
     {
       "path": "USAGE.md",
-      "bytes": 5571,
+      "bytes": 6440,
       "text": true,
       "utf8": true
     },
@@ -127,7 +127,7 @@
     },
     {
       "path": "gain_report.json",
-      "bytes": 3539,
+      "bytes": 3582,
       "text": true,
       "utf8": true
     },
@@ -181,13 +181,13 @@
     },
     {
       "path": "scripts/stats_pipeline.py",
-      "bytes": 96025,
+      "bytes": 97432,
       "text": true,
       "utf8": true
     },
     {
       "path": "selftest/baseline_compare.py",
-      "bytes": 10506,
+      "bytes": 10560,
       "text": true,
       "utf8": true
     },
@@ -223,7 +223,7 @@
     },
     {
       "path": "selftest/edge_cases.py",
-      "bytes": 14270,
+      "bytes": 55804,
       "text": true,
       "utf8": true
     },
@@ -235,7 +235,7 @@
     },
     {
       "path": "selftest/extra_report.json",
-      "bytes": 6846,
+      "bytes": 18103,
       "text": true,
       "utf8": true
     },
@@ -253,7 +253,7 @@
     },
     {
       "path": "selftest/input_shape.py",
-      "bytes": 20072,
+      "bytes": 22973,
       "text": true,
       "utf8": true
     },

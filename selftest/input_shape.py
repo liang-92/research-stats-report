@@ -422,6 +422,58 @@ def main() -> int:
                 f"missing={missing} keys={sorted(good_res)}",
             )
         )
+
+        # 17 缺 derive 源列：两条规则缺列只记一次去重代码，写入 result/schema warnings、
+        #    uncertainties 与 run.jsonl 审计；依赖项 not_applicable，整单 partial、rc=0
+        d = work / "derive_source_missing"
+        (d / "input").mkdir(parents=True)
+        build_db(d / "input" / "shape.db")
+        derive_case = json.loads(json.dumps(GOOD_CASE))
+        derive_case["derive"] = [
+            {"kind": "bin", "name": "dose_band_a", "source": "missing_dose_a", "bins": [0, 10, 20], "labels": ["low", "high"]},
+            {"kind": "bin", "name": "dose_band_b", "source": "missing_dose_b", "bins": [0, 10, 20], "labels": ["low", "high"]},
+        ]
+        derive_case["analysis_plan"] = [
+            {"id": "A1", "type": "group_compare", "outcome": "value", "group": "dose_band_a"},
+            {"id": "A2", "type": "correlation", "x": "base", "y": "value"},
+        ]
+        write_case(d / "input", derive_case)
+        write_dictionary(d / "input")
+        rc, res, ev = run(d / "input", d / "out")
+        tests = load_tests(d / "out")
+        schema = json.loads((d / "out" / "schema.json").read_text(encoding="utf-8")) if (d / "out" / "schema.json").exists() else {}
+        warnings = res.get("warnings") or []
+        schema_warnings = schema.get("warnings") or []
+        derive_rules = schema.get("derives") or []
+        derive_events = [e for e in ev if e.get("step") == "derive_warning"]
+        unc_texts = [str(x) for x in (res.get("uncertainties") or []) if "derive_source_missing" in str(x)]
+        first = tests[0] if tests else {}
+        second = tests[1] if len(tests) > 1 else {}
+        derive_ok = (
+            rc == 0
+            and res.get("status") == "partial"
+            and warnings == ["derive_source_missing"]
+            and schema_warnings == ["derive_source_missing"]
+            and len(unc_texts) == 1
+            and "2 条" in unc_texts[0]
+            and len(derive_events) == 1
+            and (derive_events[0].get("detail") or {}).get("code") == "derive_source_missing"
+            and (derive_events[0].get("detail") or {}).get("count") == 2
+            and len(derive_rules) == 2
+            and all(r.get("reason_code") == "derive_source_missing" and r.get("status") == "skipped" for r in derive_rules)
+            and first.get("status") == "not_applicable"
+            and second.get("status") == "ok"
+        )
+        checks.append(
+            check(
+                "derive_source_missing_dedup_warning",
+                derive_ok,
+                f"rc={rc} status={res.get('status')} warnings={warnings} schema_warnings={schema_warnings} "
+                f"unc_count={len(unc_texts)} derive_events={len(derive_events)} "
+                f"rule_codes={[r.get('reason_code') for r in derive_rules]} "
+                f"items={[first.get('status'), second.get('status')]}",
+            )
+        )
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
